@@ -3,6 +3,7 @@ import { Registerable } from '@baserow/modules/core/registry'
 import ICalCalendarDataSync from '@baserow/modules/database/components/dataSync/ICalCalendarDataSync'
 import PostgreSQLDataSync from '@baserow/modules/database/components/dataSync/PostgreSQLDataSync'
 import BaserowDataSync from '@baserow/modules/database/components/dataSync/BaserowDataSync'
+import GithubDataSync from '@baserow/modules/database/components/dataSync/GithubDataSync'
 
 export class DataSyncType extends Registerable {
   /**
@@ -123,5 +124,24 @@ export class BaserowDataSyncType extends DataSyncType {
 
   getFormComponent() {
     return BaserowDataSync
+  }
+}
+
+export class GithubDataSyncType extends DataSyncType {
+  static getType() {
+    return 'github'
+  }
+
+  getIconClass() {
+    return 'iconoir-github'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('dataSyncType.github')
+  }
+
+  getFormComponent() {
+    return GithubDataSync
   }
 }

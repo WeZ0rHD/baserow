@@ -1100,7 +1100,14 @@
         "icalCalendar": "Synchronisation du flux iCal",
         "postgresql": "Synchroniser une table PostgreSQL",
         "baserow": "Synchroniser une table Baserow",
+        "github": "Synchroniser des issues GitHub",
         "syncError": "Erreur de synchronisation"
+    },
+    "githubDataSync": {
+        "repository": "Dépôt GitHub",
+        "repositoryDescription": "Le dépôt dont synchroniser les issues, au format 'owner/name'.",
+        "token": "Token GitHub",
+        "tokenDescription": "Un token avec accès en lecture aux issues du dépôt."
     },
     "baserowDataSync": {
         "url": "URL Baserow",

@@ -151,6 +151,7 @@ import {
   ICalCalendarDataSyncType,
   PostgreSQLDataSyncType,
   BaserowDataSyncType,
+  GithubDataSyncType,
 } from '@baserow/modules/database/dataSyncTypes'
 import {
   RowsCreatedWebhookEventType,
@@ -753,6 +754,7 @@ export default defineNuxtPlugin({
     $registry.register('dataSync', new ICalCalendarDataSyncType(context))
     $registry.register('dataSync', new PostgreSQLDataSyncType(context))
     $registry.register('dataSync', new BaserowDataSyncType(context))
+    $registry.register('dataSync', new GithubDataSyncType(context))
     $registry.register('settings', new APITokenSettingsType(context))
     $registry.register('exporter', new CSVTableExporterType(context))
     $registry.register('exporter', new JsonTableExporterType(context))

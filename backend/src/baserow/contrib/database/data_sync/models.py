@@ -135,3 +135,11 @@ class BaserowDataSync(DataSync):
     baserow_url = models.URLField(max_length=2000)
     baserow_token = models.CharField(max_length=255)
     baserow_table_id = models.PositiveIntegerField()
+
+
+class GithubDataSync(DataSync):
+    github_token = models.CharField(max_length=255)
+    github_repository = models.CharField(
+        max_length=255,
+        help_text="The GitHub repository in the 'owner/name' format.",
+    )

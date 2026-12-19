@@ -762,6 +762,10 @@ class DatabaseConfig(AppConfig):
 
         data_sync_type_registry.register(BaserowDataSyncType())
 
+        from .data_sync.github_data_sync_type import GithubDataSyncType
+
+        data_sync_type_registry.register(GithubDataSyncType())
+
         from baserow.contrib.database.table.usage_types import (
             TableWorkspaceStorageUsageItemType,
         )

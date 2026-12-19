@@ -1091,7 +1091,14 @@
     "syncError": "Sync error",
     "icalCalendar": "Sync iCal feed",
     "postgresql": "Sync PostgreSQL table",
-    "baserow": "Sync Baserow table"
+    "baserow": "Sync Baserow table",
+    "github": "Sync GitHub issues"
+  },
+  "githubDataSync": {
+    "repository": "GitHub repository",
+    "repositoryDescription": "The repository to sync the issues from, in the 'owner/name' format.",
+    "token": "GitHub token",
+    "tokenDescription": "A token with read access to the repository issues."
   },
   "baserowDataSync": {
     "url": "Baserow URL",
