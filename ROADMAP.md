@@ -1,0 +1,85 @@
+# Roadmap - Baserow Full (fork OSS)
+
+Toutes les fonctionnalites verrouillees par le premium/enterprise, a
+reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
+
+## Vues (database)
+
+- [x] Vue Kanban (2026-12-18)
+- [x] Options de champs sur les cartes Kanban + menu de personnalisation (2026-12-19)
+- [x] Vue Calendar (2026-12-18)
+- [x] Vue Timeline (2026-12-18)
+- [x] Vue Survey : mode "survey" du formulaire, une question à la fois + barre de progression (2026-12-19)
+  - Limite connue : l'aperçu dans l'éditeur réutilise la mise en page du mode Form.
+- [x] Vues privees (ownership "personal", filtrage liste/acces, test backend, type frontend) (2026-12-19)
+- [x] Coloration des lignes (2026-12-19) : décorateur "row" + fournisseur "single_select"
+- [x] Commentaires de ligne (2026-12-19) : modèle, API, onglet sidebar dans le modal de ligne, tests backend
+- [x] Mentions dans les commentaires + notification in-app (2026-12-19)
+- [x] Notifications email / mentions dans les champs rich text (2026-12-19)
+- [ ] Champs fichier avances / dependance de date
+- [x] Export Excel / JSON / XML (2026-12-19)
+
+## Dashboards
+
+- [x] Widget graphique (barres/ligne/camembert, agrégation distribution) (2026-12-19)
+- [x] Partage public (page /public/dashboard/:slug sans auth, bouton Partager dans le header) (2026-12-19)
+- [x] Filtres dynamiques (backend + URL `filter__field_{id}__{type}` sur la page publique et l'app, 2026-12-19)
+- [x] Interface visuelle de construction de filtres dans l'application dashboard (2026-12-19)
+- [ ] Retirer le logo Baserow des dashboards partages
+
+## IA
+
+- [x] Champ IA (backend : génération par prompt/région, endpoint + 3 tests ; frontend : type, formulaire prompt/fournisseur/modèle, bouton Générer) (2026-12-19)
+- [ ] Assistant Kuma
+- [ ] Serveur MCP
+
+## Automations
+
+- [ ] Noeuds IA
+- [ ] Code runner / lecteur Excel
+- [ ] Trigger commentaire de ligne
+
+## Permissions / securite
+
+- [ ] RBAC (roles, equipes)
+  - [x] Modele WorkspaceRole + migration (verifie en base)
+  - [x] WorkspaceRoleHandler admin-only + assignation (3 tests)
+  - [x] API CRUD /api/workspaces/{id}/roles/ + assignation (7 tests avec le handler)
+  - [x] RolePermissionManager (permissions du role appliquees via check_permissions) + test
+  - [x] UI des reglages : liste / creation / suppression / assignation aux membres (verifiee dans le navigateur)
+  - [ ] UI : edition des permissions d'un role
+- [ ] Permissions par colonne
+- [ ] SSO
+- [x] Journaux d'audit : endpoint API par workspace (admins uniquement, pagination, filtre par type) + 2 tests (2026-12-19)
+- [x] Journaux d'audit : interface de consultation dans les réglages du workspace (page, route, tableau, pagination) - vérifiée dans le navigateur (2026-12-19)
+- [ ] Data scanner
+
+## Data / integrations
+
+- [x] Data sync Baserow : type backend `baserow` (URL, token, table distante, mapping de champs, pagination) + test (2026-12-19)
+- [x] Data sync Baserow : formulaire de configuration frontend (2026-12-19)
+- [ ] Data sync Jira/GitHub/GitLab/HubSpot
+- [ ] Data sync planifiee
+- [x] Webhook d'entree de vue (events "rows.entered_view" + selection de vues, backend + UI) (2026-12-19)
+- [ ] Webhooks avances (autres personnalisations)
+
+## App builder
+
+- [ ] Branding de l'application / code personnalise
+- [ ] SSO pour les utilisateurs d'application
+- [ ] Elements fichier / graph
+
+## Divers
+
+- [x] Retirer le logo public des vues partagees (switch "Afficher le logo Baserow" + PATCH public/show_logo repare et teste) (2026-12-19)
+- [ ] Co-branding / remplacement du logo
+- [ ] Chapters et assistant de support
+
+## Infra / qualite
+
+- [x] Mode OSS pur (BASEROW_OSS_ONLY)
+- [x] Environnement dev Docker Windows documente (LOCAL-DEV-NOTES.md)
+- [x] Projet relocalise vers `K:\DEV\Projects\baserow-full` (ORG-04, 2026-12-19)
+- [x] Passe de validation elargie (1358 passes) : echecs restants tries = artefacts OSS-only connus (types premium `ai`/`restricted` absents, semantique ownership premium) + 2 compteurs de requetes ajustes et documentes
+- [x] Ruff (backend) et ESLint (frontend) propres sur les fichiers du fork
+- [ ] CI de tests du fork
