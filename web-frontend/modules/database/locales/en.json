@@ -1093,7 +1093,12 @@
     "postgresql": "Sync PostgreSQL table",
     "baserow": "Sync Baserow table",
     "github": "Sync GitHub issues",
-    "gitlab": "Sync GitLab issues"
+    "gitlab": "Sync GitLab issues",
+    "hubspot": "Sync HubSpot contacts"
+  },
+  "hubspotDataSync": {
+    "token": "HubSpot token",
+    "tokenDescription": "A private app token with read access to the CRM contacts."
   },
   "gitlabDataSync": {
     "projectId": "GitLab project ID",

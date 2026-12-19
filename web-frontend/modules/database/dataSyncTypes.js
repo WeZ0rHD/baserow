@@ -5,6 +5,7 @@ import PostgreSQLDataSync from '@baserow/modules/database/components/dataSync/Po
 import BaserowDataSync from '@baserow/modules/database/components/dataSync/BaserowDataSync'
 import GithubDataSync from '@baserow/modules/database/components/dataSync/GithubDataSync'
 import GitlabDataSync from '@baserow/modules/database/components/dataSync/GitlabDataSync'
+import HubspotDataSync from '@baserow/modules/database/components/dataSync/HubspotDataSync'
 
 export class DataSyncType extends Registerable {
   /**
@@ -163,5 +164,24 @@ export class GitlabDataSyncType extends DataSyncType {
 
   getFormComponent() {
     return GitlabDataSync
+  }
+}
+
+export class HubspotDataSyncType extends DataSyncType {
+  static getType() {
+    return 'hubspot'
+  }
+
+  getIconClass() {
+    return 'iconoir-megaphone'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('dataSyncType.hubspot')
+  }
+
+  getFormComponent() {
+    return HubspotDataSync
   }
 }

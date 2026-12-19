@@ -1102,7 +1102,12 @@
         "baserow": "Synchroniser une table Baserow",
         "github": "Synchroniser des issues GitHub",
         "gitlab": "Synchroniser des issues GitLab",
+        "hubspot": "Synchroniser des contacts HubSpot",
         "syncError": "Erreur de synchronisation"
+    },
+    "hubspotDataSync": {
+        "token": "Token HubSpot",
+        "tokenDescription": "Un token d'application privée avec accès en lecture aux contacts CRM."
     },
     "gitlabDataSync": {
         "projectId": "ID du projet GitLab",
