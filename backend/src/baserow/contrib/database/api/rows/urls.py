@@ -3,6 +3,7 @@ from django.urls import re_path
 from .views import (
     BatchDeleteRowsView,
     BatchRowsView,
+    DataScanView,
     RowAdjacentView,
     RowCommentItemView,
     RowCommentView,
@@ -51,6 +52,11 @@ urlpatterns = [
         r"table/(?P<table_id>[0-9]+)/(?P<row_id>[0-9]+)/history/$",
         RowHistoryView.as_view(),
         name="history",
+    ),
+    re_path(
+        r"table/(?P<table_id>[0-9]+)/data-scan/$",
+        DataScanView.as_view(),
+        name="data_scan",
     ),
     re_path(
         r"table/(?P<table_id>[0-9]+)/(?P<row_id>[0-9]+)/comments/$",

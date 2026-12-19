@@ -2115,3 +2115,33 @@ class RowCommentItemView(APIView):
         comment = RowCommentHandler().get_comment(request.user, table, comment_id)
         RowCommentHandler().delete_comment(request.user, comment)
         return Response(status=HTTP_204_NO_CONTENT)
+
+
+class DataScanView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="table_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the table to scan.",
+            ),
+        ],
+        tags=["Database table rows"],
+        operation_id="scan_database_table_data",
+        description="Scans the rows of the table for potentially sensitive data "
+        "(emails, phone numbers, credit cards, IBANs) and returns masked findings "
+        "per field.",
+        responses={
+            200: None,
+            404: get_error_schema(["ERROR_TABLE_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions({TableDoesNotExist: ERROR_TABLE_DOES_NOT_EXIST})
+    def post(self, request: Request, table_id: int) -> Response:
+        from baserow.contrib.database.rows.data_scanner import DataScanner
+
+        table = TableHandler().get_table(table_id)
+        return Response(DataScanner().scan_table(request.user, table))

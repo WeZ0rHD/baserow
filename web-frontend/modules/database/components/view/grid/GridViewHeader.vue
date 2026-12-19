@@ -17,6 +17,7 @@
         :read-only="readOnly"
       ></GridViewRowHeight>
     </li>
+    <DataScanContext :table-id="view.table_id" :fields="fields" />
     <li class="header__filter-item header__filter-item--full-width">
       <ViewSearch
         :view="view"
@@ -34,10 +35,11 @@ import { mapState } from 'vuex'
 import GridViewRowHeight from '@baserow/modules/database/components/view/grid/GridViewRowHeight'
 import GridViewHide from '@baserow/modules/database/components/view/grid/GridViewHide'
 import ViewSearch from '@baserow/modules/database/components/view/ViewSearch'
+import DataScanContext from '@baserow/modules/database/components/table/DataScanContext'
 
 export default {
   name: 'GridViewHeader',
-  components: { GridViewRowHeight, GridViewHide, ViewSearch },
+  components: { GridViewRowHeight, GridViewHide, ViewSearch, DataScanContext },
   props: {
     database: {
       type: Object,
