@@ -1147,7 +1147,6 @@ class ViewHandler(metaclass=baserow_trace_methods(tracer)):
             "filter_type",
             "filters_disabled",
             "public_view_password",
-            "public",
             "show_logo",
             "allow_public_export",
         ] + view_type.allowed_fields
