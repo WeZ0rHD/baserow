@@ -6,6 +6,7 @@ import BaserowDataSync from '@baserow/modules/database/components/dataSync/Baser
 import GithubDataSync from '@baserow/modules/database/components/dataSync/GithubDataSync'
 import GitlabDataSync from '@baserow/modules/database/components/dataSync/GitlabDataSync'
 import HubspotDataSync from '@baserow/modules/database/components/dataSync/HubspotDataSync'
+import JiraDataSync from '@baserow/modules/database/components/dataSync/JiraDataSync'
 
 export class DataSyncType extends Registerable {
   /**
@@ -183,5 +184,24 @@ export class HubspotDataSyncType extends DataSyncType {
 
   getFormComponent() {
     return HubspotDataSync
+  }
+}
+
+export class JiraDataSyncType extends DataSyncType {
+  static getType() {
+    return 'jira'
+  }
+
+  getIconClass() {
+    return 'iconoir-ticket'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('dataSyncType.jira')
+  }
+
+  getFormComponent() {
+    return JiraDataSync
   }
 }

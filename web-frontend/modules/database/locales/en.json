@@ -1094,7 +1094,16 @@
     "baserow": "Sync Baserow table",
     "github": "Sync GitHub issues",
     "gitlab": "Sync GitLab issues",
-    "hubspot": "Sync HubSpot contacts"
+    "hubspot": "Sync HubSpot contacts",
+    "jira": "Sync Jira issues"
+  },
+  "jiraDataSync": {
+    "url": "Jira URL",
+    "urlDescription": "The URL of your Jira instance, for example https://your-domain.atlassian.net.",
+    "email": "Jira account email",
+    "token": "Jira API token",
+    "tokenDescription": "An API token created from your Atlassian account.",
+    "projectKey": "Project key (optional)"
   },
   "hubspotDataSync": {
     "token": "HubSpot token",

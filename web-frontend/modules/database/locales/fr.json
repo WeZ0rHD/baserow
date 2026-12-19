@@ -1103,7 +1103,16 @@
         "github": "Synchroniser des issues GitHub",
         "gitlab": "Synchroniser des issues GitLab",
         "hubspot": "Synchroniser des contacts HubSpot",
+        "jira": "Synchroniser des issues Jira",
         "syncError": "Erreur de synchronisation"
+    },
+    "jiraDataSync": {
+        "url": "URL Jira",
+        "urlDescription": "L'URL de votre instance Jira, par exemple https://votre-domaine.atlassian.net.",
+        "email": "Email du compte Jira",
+        "token": "Token API Jira",
+        "tokenDescription": "Un token API créé depuis votre compte Atlassian.",
+        "projectKey": "Clé de projet (optionnel)"
     },
     "hubspotDataSync": {
         "token": "Token HubSpot",
