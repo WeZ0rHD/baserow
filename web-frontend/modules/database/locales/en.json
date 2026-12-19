@@ -1092,7 +1092,14 @@
     "icalCalendar": "Sync iCal feed",
     "postgresql": "Sync PostgreSQL table",
     "baserow": "Sync Baserow table",
-    "github": "Sync GitHub issues"
+    "github": "Sync GitHub issues",
+    "gitlab": "Sync GitLab issues"
+  },
+  "gitlabDataSync": {
+    "projectId": "GitLab project ID",
+    "projectIdDescription": "The id of the GitLab project to sync the issues from.",
+    "token": "GitLab token",
+    "tokenDescription": "A token with read access to the project issues."
   },
   "githubDataSync": {
     "repository": "GitHub repository",

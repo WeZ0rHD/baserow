@@ -1101,7 +1101,14 @@
         "postgresql": "Synchroniser une table PostgreSQL",
         "baserow": "Synchroniser une table Baserow",
         "github": "Synchroniser des issues GitHub",
+        "gitlab": "Synchroniser des issues GitLab",
         "syncError": "Erreur de synchronisation"
+    },
+    "gitlabDataSync": {
+        "projectId": "ID du projet GitLab",
+        "projectIdDescription": "L'identifiant du projet GitLab dont synchroniser les issues.",
+        "token": "Token GitLab",
+        "tokenDescription": "Un token avec accès en lecture aux issues du projet."
     },
     "githubDataSync": {
         "repository": "Dépôt GitHub",

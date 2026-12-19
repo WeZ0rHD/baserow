@@ -4,6 +4,7 @@ import ICalCalendarDataSync from '@baserow/modules/database/components/dataSync/
 import PostgreSQLDataSync from '@baserow/modules/database/components/dataSync/PostgreSQLDataSync'
 import BaserowDataSync from '@baserow/modules/database/components/dataSync/BaserowDataSync'
 import GithubDataSync from '@baserow/modules/database/components/dataSync/GithubDataSync'
+import GitlabDataSync from '@baserow/modules/database/components/dataSync/GitlabDataSync'
 
 export class DataSyncType extends Registerable {
   /**
@@ -143,5 +144,24 @@ export class GithubDataSyncType extends DataSyncType {
 
   getFormComponent() {
     return GithubDataSync
+  }
+}
+
+export class GitlabDataSyncType extends DataSyncType {
+  static getType() {
+    return 'gitlab'
+  }
+
+  getIconClass() {
+    return 'iconoir-code'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('dataSyncType.gitlab')
+  }
+
+  getFormComponent() {
+    return GitlabDataSync
   }
 }
