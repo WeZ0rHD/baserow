@@ -151,3 +151,7 @@ class GitlabDataSync(DataSync):
         max_length=255,
         help_text="The id of the GitLab project to sync the issues from.",
     )
+
+
+class HubspotDataSync(DataSync):
+    hubspot_token = models.CharField(max_length=255)

@@ -770,6 +770,10 @@ class DatabaseConfig(AppConfig):
 
         data_sync_type_registry.register(GitlabDataSyncType())
 
+        from .data_sync.hubspot_data_sync_type import HubspotDataSyncType
+
+        data_sync_type_registry.register(HubspotDataSyncType())
+
         from baserow.contrib.database.table.usage_types import (
             TableWorkspaceStorageUsageItemType,
         )
