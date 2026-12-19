@@ -589,6 +589,10 @@
         "create": "Créer le rôle",
         "name": "Nom",
         "permissions": "Permissions",
+        "permissionsPlaceholder": "database.table.read, database.table.update_row",
+        "editPermissions": "Modifier les permissions",
+        "save": "Enregistrer",
+        "delete": "Supprimer",
         "assignTo": "Assigner à...",
         "empty": "Aucun rôle personnalisé pour le moment."
     },

@@ -599,6 +599,10 @@
     "create": "Create role",
     "name": "Name",
     "permissions": "Permissions",
+    "permissionsPlaceholder": "database.table.read, database.table.update_row",
+    "editPermissions": "Edit permissions",
+    "save": "Save",
+    "delete": "Delete",
     "assignTo": "Assign to...",
     "empty": "No custom role yet."
   },

@@ -31,7 +31,18 @@
       <tbody>
         <tr v-for="role in roles" :key="role.id">
           <td>{{ role.name }}</td>
-          <td>{{ (role.permissions || []).join(', ') || '-' }}</td>
+          <td>
+            <template v-if="editingRoleId === role.id">
+              <FormInput
+                v-model="editingPermissions"
+                :placeholder="$t('workspaceRoles.permissionsPlaceholder')"
+                class="margin-bottom-1"
+              />
+            </template>
+            <template v-else>
+              {{ (role.permissions || []).join(', ') || '-' }}
+            </template>
+          </td>
           <td class="workspace-roles__assign">
             <Dropdown
               :placeholder="$t('workspaceRoles.assignTo')"
@@ -47,7 +58,23 @@
             </Dropdown>
           </td>
           <td class="workspace-roles__actions">
-            <a @click="deleteRole(role)"><i class="iconoir-bin"></i></a>
+            <a
+              v-if="editingRoleId === role.id"
+              :title="$t('workspaceRoles.save')"
+              @click="saveRole(role)"
+            >
+              <i class="iconoir-check"></i>
+            </a>
+            <a
+              v-else
+              :title="$t('workspaceRoles.editPermissions')"
+              @click="startEditing(role)"
+            >
+              <i class="iconoir-edit-pencil"></i>
+            </a>
+            <a :title="$t('workspaceRoles.delete')" @click="deleteRole(role)">
+              <i class="iconoir-bin"></i>
+            </a>
           </td>
         </tr>
       </tbody>
@@ -75,6 +102,8 @@ export default {
       roles: [],
       newRoleName: '',
       creating: false,
+      editingRoleId: null,
+      editingPermissions: '',
     }
   },
   computed: {
@@ -139,6 +168,31 @@ export default {
           role.id,
           userId
         )
+      } catch (error) {
+        notifyIf(error, 'workspace')
+      }
+    },
+    startEditing(role) {
+      this.editingRoleId = role.id
+      this.editingPermissions = (role.permissions || []).join(', ')
+    },
+    async saveRole(role) {
+      const permissions = this.editingPermissions
+        .split(',')
+        .map((permission) => permission.trim())
+        .filter((permission) => permission !== '')
+      try {
+        const { data } = await WorkspaceRoleService(this.$client).update(
+          this.workspace.id,
+          role.id,
+          { permissions }
+        )
+        const index = this.roles.findIndex((item) => item.id === role.id)
+        if (index !== -1) {
+          this.roles.splice(index, 1, data)
+        }
+        this.editingRoleId = null
+        this.editingPermissions = ''
       } catch (error) {
         notifyIf(error, 'workspace')
       }
