@@ -65,7 +65,7 @@ export default defineNuxtConfig({
   i18n: {
     strategy: 'no_prefix',
     defaultLocale: 'en',
-    langDir: 'locales',
+    langDir: '../locales',
     locales,
     trailingSlash: true,
     detectBrowserLanguage: {
