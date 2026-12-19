@@ -21,6 +21,7 @@ from baserow.contrib.database.fields.field_types import (
     TextFieldType,
     URLFieldType,
 )
+from baserow.contrib.database.fields.exceptions import IncompatibleField
 from baserow.contrib.database.fields.registries import FieldAggregationType
 from baserow.contrib.database.formula import (
     BaserowFormulaBooleanType,
@@ -32,9 +33,13 @@ from baserow.contrib.database.formula import (
 from baserow.contrib.database.formula.types.formula_types import (
     BaserowFormulaSingleFileType,
 )
+from baserow.contrib.database.views.registries import (
+    view_aggregation_type_registry,
+)
 from baserow.contrib.database.views.view_aggregations import (
     AverageViewAggregationType,
     CountViewAggregationType,
+    DistributionViewAggregationType,
     EmptyCountViewAggregationType,
     MaxViewAggregationType,
     MedianViewAggregationType,
@@ -341,3 +346,25 @@ class MedianFieldAggregationType(FieldAggregationType):
     type = "median"
     raw_type = MedianViewAggregationType
     compatible_field_types = raw_type.compatible_field_types
+
+
+class DistributionFieldAggregationType(FieldAggregationType):
+    """
+    Distribution aggregation.
+    """
+
+    type = "distribution"
+    raw_type = DistributionViewAggregationType
+    compatible_field_types = raw_type.compatible_field_types
+    result_type = "array"
+
+    def aggregate(self, queryset, model_field, field):
+        if self.field_is_compatible(field) is False:
+            raise IncompatibleField()
+
+        aggregation = (
+            view_aggregation_type_registry.get(self.type).get_aggregation(
+                field.db_column, model_field, field
+            )
+        )
+        return aggregation.calculate(queryset.all())

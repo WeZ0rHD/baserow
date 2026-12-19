@@ -68,6 +68,11 @@
 @import 'views/grid/duration';
 @import 'views/grid/password';
 @import 'views/gallery';
+@import 'views/kanban';
+@import 'views/calendar';
+@import 'views/timeline';
+@import 'views/survey';
+@import 'views/ai_field';
 @import 'views/sharing';
 @import 'views/public';
 @import 'views/rich_text_modal';
@@ -130,6 +135,9 @@
 @import 'row_edit_modal';
 @import 'row_edit_modal_sidebar';
 @import 'row_history';
+@import 'row_comments';
+@import 'public_dashboard';
+@import 'dashboard_filters';
 @import 'row_history_entry';
 @import 'row_history_field_boolean';
 @import 'row_history_field_multiple_collaborators';

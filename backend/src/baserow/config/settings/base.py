@@ -1269,6 +1269,7 @@ PERMISSION_MANAGERS = [
     "allow_public_builder",
     "element_visibility",
     "member",
+    "workspace_role",
     "token",
     "write_field_values",
     "role",

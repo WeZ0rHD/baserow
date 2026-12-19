@@ -17,6 +17,7 @@ from baserow.api.decorators import (
     require_request_data_type,
     validate_body,
     validate_body_custom_fields,
+    validate_data,
     validate_query_parameters,
 )
 from baserow.api.errors import ERROR_USER_NOT_IN_GROUP
@@ -104,7 +105,7 @@ from baserow.contrib.database.fields.exceptions import (
 )
 from baserow.contrib.database.fields.handler import FieldHandler
 from baserow.contrib.database.fields.job_types import DuplicateFieldJobType
-from baserow.contrib.database.fields.models import PasswordField
+from baserow.contrib.database.fields.models import AiField, PasswordField
 from baserow.contrib.database.fields.operations import (
     CreateFieldOperationType,
     ListFieldsOperationType,
@@ -139,9 +140,11 @@ from baserow.core.jobs.registries import job_type_registry
 from baserow.core.trash.exceptions import CannotDeleteAlreadyDeletedItem
 from baserow.core.types import PermissionCheck
 
+from ...rows.ai_field_handler import AiFieldHandler
 from ...rows.handler import RowHandler
 from ..views.errors import ERROR_VIEW_DOES_NOT_EXIST
 from .serializers import (
+    AiFieldGenerateSerializer,
     ChangePrimaryFieldParamsSerializer,
     CreateFieldSerializer,
     DuplicateFieldParamsSerializer,
@@ -839,3 +842,49 @@ class PasswordFieldAuthenticationView(APIView):
 
         serializer = PasswordFieldAuthenticationResponseSerializer({"is_correct": True})
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class AiFieldGenerateView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="field_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the AI field to generate the values for.",
+            ),
+        ],
+        tags=["Database table fields"],
+        operation_id="generate_ai_field_values",
+        description=(
+            "Generates the values of the provided AI field by prompting the "
+            "configured generative AI model for each targeted row. The prompt can "
+            "reference other fields of the row using the `field_{id}` syntax."
+        ),
+        request=AiFieldGenerateSerializer,
+        responses={
+            200: AiFieldGenerateSerializer,
+            400: get_error_schema(["ERROR_USER_NOT_IN_GROUP"]),
+            404: get_error_schema(["ERROR_FIELD_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions(
+        {
+            UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
+            FieldDoesNotExist: ERROR_FIELD_DOES_NOT_EXIST,
+        }
+    )
+    def post(self, request: Request, field_id: int) -> Response:
+        field = FieldHandler().get_field(field_id, AiField)
+        data = validate_data(
+            AiFieldGenerateSerializer, request.data, return_validated=True
+        )
+        updated, values = AiFieldHandler().generate_values(
+            request.user,
+            field,
+            row_ids=data.get("row_ids"),
+            limit=data.get("limit"),
+        )
+        return Response({"updated": updated, "values": values})

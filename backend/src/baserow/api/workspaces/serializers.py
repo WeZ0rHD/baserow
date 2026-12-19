@@ -1,7 +1,8 @@
 from rest_framework import serializers
 
+from baserow.core.action.models import Action
 from baserow.core.generative_ai.registries import generative_ai_model_type_registry
-from baserow.core.models import Workspace
+from baserow.core.models import Workspace, WorkspaceRole
 
 from .users.serializers import WorkspaceUserSerializer, WorkspaceUserWorkspaceSerializer
 
@@ -55,4 +56,34 @@ class OrderWorkspacesSerializer(serializers.Serializer):
     workspaces = serializers.ListField(
         child=serializers.IntegerField(),
         help_text="Workspace ids in the desired order.",
+    )
+
+class ActionSerializer(serializers.ModelSerializer):
+    user = serializers.SerializerMethodField(
+        help_text="The user who performed the action."
+    )
+
+    class Meta:
+        model = Action
+        fields = ("id", "type", "user", "created_on", "undone_at", "action_group")
+
+    def get_user(self, instance):
+        if instance.user is None:
+            return None
+        return {"id": instance.user.id, "name": instance.user.first_name}
+
+
+class WorkspaceRoleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = WorkspaceRole
+        fields = ("id", "name", "permissions", "order")
+        extra_kwargs = {
+            "id": {"read_only": True},
+            "order": {"read_only": True},
+        }
+
+
+class WorkspaceRoleAssignSerializer(serializers.Serializer):
+    user_id = serializers.IntegerField(
+        help_text="The id of the workspace member to assign the role to."
     )

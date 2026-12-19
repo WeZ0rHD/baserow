@@ -1,8 +1,41 @@
+from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
 from baserow.core.action.signals import ActionCommandType
 from baserow.core.encoders import JSONEncoderSupportingDataClasses
+
+
+class RowComment(models.Model):
+    """
+    A comment written by a user on a specific row of a table.
+    """
+
+    table = models.ForeignKey(
+        "database.Table",
+        on_delete=models.CASCADE,
+        help_text="The table the commented row belongs to.",
+    )
+    row_id = models.PositiveIntegerField(
+        help_text="The id of the row this comment belongs to.",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        help_text="The user who wrote the comment.",
+    )
+    message = models.TextField(
+        help_text="The content of the comment.",
+    )
+    created_on = models.DateTimeField(auto_now_add=True)
+    updated_on = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("id",)
+        indexes = [
+            models.Index(fields=["table", "row_id"]),
+        ]
 
 
 class RowHistory(models.Model):

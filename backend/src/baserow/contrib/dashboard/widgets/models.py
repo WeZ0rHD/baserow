@@ -99,3 +99,11 @@ class SummaryWidget(Widget):
         on_delete=models.PROTECT,
         help_text="Data source for fetching the result to display.",
     )
+
+
+class ChartWidget(SummaryWidget):
+    chart_type = models.CharField(
+        max_length=20,
+        default="bar",
+        help_text="The type of chart to display (bar, line or pie).",
+    )

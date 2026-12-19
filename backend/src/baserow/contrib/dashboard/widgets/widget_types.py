@@ -11,7 +11,7 @@ from baserow.contrib.integrations.local_baserow.service_types import (
 )
 from baserow.core.services.registries import service_type_registry
 
-from .models import SummaryWidget
+from .models import ChartWidget, SummaryWidget
 from .registries import WidgetType
 
 
@@ -96,3 +96,19 @@ class SummaryWidgetType(WidgetType):
             storage=storage,
             cache=cache,
         )
+
+
+class ChartWidgetType(SummaryWidgetType):
+    type = "chart"
+    model_class = ChartWidget
+    serializer_field_names = SummaryWidgetType.serializer_field_names + [
+        "chart_type"
+    ]
+    serializer_field_overrides = {
+        **SummaryWidgetType.serializer_field_overrides,
+        "chart_type": serializers.ChoiceField(
+            choices=["bar", "line", "pie"],
+            default="bar",
+            help_text="The type of chart to display (bar, line or pie).",
+        ),
+    }

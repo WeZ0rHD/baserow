@@ -722,6 +722,164 @@ class GalleryViewFieldOptions(HierarchicalModelMixin, models.Model):
         unique_together = ("gallery_view", "field")
 
 
+class KanbanView(View):
+    field_options = models.ManyToManyField(Field, through="KanbanViewFieldOptions")
+    single_select_field = models.ForeignKey(
+        Field,
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="kanban_view_single_select_field",
+        help_text="References the single select field used to group the rows into "
+        "columns.",
+    )
+
+
+class KanbanViewFieldOptionsManager(models.Manager):
+    """
+    The View can be trashed and the field options are not deleted, therefore
+    we need to filter out the trashed views.
+    """
+
+    def get_queryset(self):
+        trashed_Q = Q(kanban_view__trashed=True) | Q(field__trashed=True)
+        return super().get_queryset().filter(~trashed_Q)
+
+
+class KanbanViewFieldOptions(HierarchicalModelMixin, models.Model):
+    objects = KanbanViewFieldOptionsManager()
+    objects_and_trash = models.Manager()
+
+    kanban_view = models.ForeignKey(KanbanView, on_delete=models.CASCADE)
+    field = models.ForeignKey(Field, on_delete=models.CASCADE)
+    hidden = models.BooleanField(
+        default=True,
+        help_text="Whether or not the field should be hidden in the card.",
+    )
+    # The default value is the maximum value of the small integer field because a newly
+    # created field must always be last.
+    order = models.SmallIntegerField(
+        default=32767,
+        help_text="The order that the field has in the card. Lower value is first.",
+    )
+
+    def get_parent(self):
+        return self.kanban_view
+
+    class Meta:
+        ordering = ("order", "field_id")
+        unique_together = ("kanban_view", "field")
+
+
+class CalendarView(View):
+    field_options = models.ManyToManyField(
+        Field, through="CalendarViewFieldOptions"
+    )
+    date_field = models.ForeignKey(
+        Field,
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="calendar_view_date_field",
+        help_text="References the date field used to place the rows on the "
+        "calendar.",
+    )
+
+
+class CalendarViewFieldOptionsManager(models.Manager):
+    """
+    The View can be trashed and the field options are not deleted, therefore
+    we need to filter out the trashed views.
+    """
+
+    def get_queryset(self):
+        trashed_Q = Q(calendar_view__trashed=True) | Q(field__trashed=True)
+        return super().get_queryset().filter(~trashed_Q)
+
+
+class CalendarViewFieldOptions(HierarchicalModelMixin, models.Model):
+    objects = CalendarViewFieldOptionsManager()
+    objects_and_trash = models.Manager()
+
+    calendar_view = models.ForeignKey(CalendarView, on_delete=models.CASCADE)
+    field = models.ForeignKey(Field, on_delete=models.CASCADE)
+    hidden = models.BooleanField(
+        default=True,
+        help_text="Whether or not the field should be hidden in the card.",
+    )
+    # The default value is the maximum value of the small integer field because a newly
+    # created field must always be last.
+    order = models.SmallIntegerField(
+        default=32767,
+        help_text="The order that the field has in the card. Lower value is first.",
+    )
+
+    def get_parent(self):
+        return self.calendar_view
+
+    class Meta:
+        ordering = ("order", "field_id")
+        unique_together = ("calendar_view", "field")
+
+
+class TimelineView(View):
+    field_options = models.ManyToManyField(
+        Field, through="TimelineViewFieldOptions"
+    )
+    start_date_field = models.ForeignKey(
+        Field,
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="timeline_view_start_date_field",
+        help_text="References the date field used as the start of the timeline bars.",
+    )
+    end_date_field = models.ForeignKey(
+        Field,
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="timeline_view_end_date_field",
+        help_text="References the date field used as the end of the timeline bars.",
+    )
+
+
+class TimelineViewFieldOptionsManager(models.Manager):
+    """
+    The View can be trashed and the field options are not deleted, therefore
+    we need to filter out the trashed views.
+    """
+
+    def get_queryset(self):
+        trashed_Q = Q(timeline_view__trashed=True) | Q(field__trashed=True)
+        return super().get_queryset().filter(~trashed_Q)
+
+
+class TimelineViewFieldOptions(HierarchicalModelMixin, models.Model):
+    objects = TimelineViewFieldOptionsManager()
+    objects_and_trash = models.Manager()
+
+    timeline_view = models.ForeignKey(TimelineView, on_delete=models.CASCADE)
+    field = models.ForeignKey(Field, on_delete=models.CASCADE)
+    hidden = models.BooleanField(
+        default=True,
+        help_text="Whether or not the field should be hidden in the card.",
+    )
+    # The default value is the maximum value of the small integer field because a newly
+    # created field must always be last.
+    order = models.SmallIntegerField(
+        default=32767,
+        help_text="The order that the field has in the card. Lower value is first.",
+    )
+
+    def get_parent(self):
+        return self.timeline_view
+
+    class Meta:
+        ordering = ("order", "field_id")
+        unique_together = ("timeline_view", "field")
+
+
 class FormView(View):
     field_options = models.ManyToManyField(Field, through="FormViewFieldOptions")
     title = models.TextField(

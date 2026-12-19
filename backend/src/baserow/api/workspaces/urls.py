@@ -9,10 +9,14 @@ from .views import (
     ImportExportResourceUploadFileView,
     ImportExportResourceView,
     ListExportWorkspaceApplicationsView,
+    WorkspaceAuditLogsView,
     WorkspaceGenerativeAISettingsView,
     WorkspaceLeaveView,
     WorkspaceOrderView,
     WorkspacePermissionsView,
+    WorkspaceRoleAssignView,
+    WorkspaceRoleView,
+    WorkspaceRolesView,
     WorkspacesView,
     WorkspaceView,
 )
@@ -27,6 +31,26 @@ urlpatterns = [
         r"(?P<workspace_id>[0-9]+)/permissions/$",
         WorkspacePermissionsView.as_view(),
         name="permissions",
+    ),
+    re_path(
+        r"(?P<workspace_id>[0-9]+)/audit-logs/$",
+        WorkspaceAuditLogsView.as_view(),
+        name="audit_logs",
+    ),
+    re_path(
+        r"(?P<workspace_id>[0-9]+)/roles/$",
+        WorkspaceRolesView.as_view(),
+        name="roles",
+    ),
+    re_path(
+        r"(?P<workspace_id>[0-9]+)/roles/(?P<role_id>[0-9]+)/$",
+        WorkspaceRoleView.as_view(),
+        name="role",
+    ),
+    re_path(
+        r"(?P<workspace_id>[0-9]+)/roles/(?P<role_id>[0-9]+)/assign/$",
+        WorkspaceRoleAssignView.as_view(),
+        name="role_assign",
     ),
     re_path(
         r"(?P<workspace_id>[0-9]+)/leave/$", WorkspaceLeaveView.as_view(), name="leave"

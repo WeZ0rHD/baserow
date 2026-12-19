@@ -16,6 +16,9 @@ export const state = () => ({
   // returned as a result of dispatching
   // a data source. The keys are data source ids.
   data: {},
+  // Ad hoc filters applied to every dispatched data source, as a list of
+  // `{ field_id, type, value }` objects.
+  adhocFilters: [],
 })
 
 let debouncedWidgetUpdate = null
@@ -29,6 +32,10 @@ export const mutations = {
     state.dataSources = []
     state.integrations = []
     state.data = {}
+    state.adhocFilters = []
+  },
+  SET_ADHOC_FILTERS(state, filters) {
+    state.adhocFilters = filters
   },
   SET_DASHBOARD_ID(state, dashboardId) {
     state.dashboardId = dashboardId
@@ -211,18 +218,28 @@ export const actions = {
     dispatch('selectWidget', createdWidget.id)
     await dispatch('fetchNewDataSources', createdWidget.dashboard_id)
   },
-  async dispatchDataSource({ commit }, dataSourceId) {
+  async dispatchDataSource({ commit, getters }, dataSourceId) {
     const { $client } = this
     commit('UPDATE_DATA', { dataSourceId, values: null })
     try {
-      const { data } = await DataSourceService($client).dispatch(dataSourceId)
+      const { data } = await DataSourceService($client).dispatch(
+        dataSourceId,
+        getters.getAdhocQueryParams
+      )
       commit('UPDATE_DATA', { dataSourceId, values: data })
     } catch (error) {
       commit('UPDATE_DATA', { dataSourceId, values: { _error: true } })
     }
   },
-  async deleteWidget({ dispatch }, widgetId) {
-    const { $client } = this
+  async setAdhocFilters({ commit, dispatch, state }, filters) {
+    commit('SET_ADHOC_FILTERS', filters)
+    await Promise.all(
+      state.dataSources.map((dataSource) =>
+        dispatch('dispatchDataSource', dataSource.id)
+      )
+    )
+  },
+  async deleteWidget({ dispatch }, widgetId) {    const { $client } = this
     await WidgetService($client).delete(widgetId)
     dispatch('handleWidgetDeleted', widgetId)
   },
@@ -232,6 +249,16 @@ export const actions = {
 }
 
 export const getters = {
+  getAdhocFilters(state) {
+    return state.adhocFilters
+  },
+  getAdhocQueryParams(state) {
+    const params = {}
+    state.adhocFilters.forEach(({ field_id, type, value }) => {
+      params[`filter__field_${field_id}__${type}`] = value
+    })
+    return params
+  },
   getDashboardId(state) {
     return state.dashboardId
   },

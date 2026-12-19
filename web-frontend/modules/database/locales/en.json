@@ -45,7 +45,9 @@
       "activate": "Activate"
     },
     "triggerWhenFieldsHaveChanged": "Trigger when fields have changed",
-    "helpTriggerWhenFieldsHaveChanged": "Will only be triggered if the cell value of the chosen fields changes."
+    "helpTriggerWhenFieldsHaveChanged": "Will only be triggered if the cell value of the chosen fields changes.",
+    "triggerWhenRowEnterView": "Trigger when a row enters a view",
+    "helpTriggerWhenRowEnterView": "Will only be triggered if the row matches the filters of one of the chosen views."
   },
   "webhook": {
     "details": "details",
@@ -546,6 +548,7 @@
     "shareView": "Share {viewTypeSharingLinkName}",
     "createPrivateLink": "Create a private link",
     "shareViewTitle": "You have not yet shared the view",
+    "showLogo": "Show Baserow logo",
     "sharedViewTitle": "This {viewTypeSharingLinkName} is currently shared via a private link",
     "sharedViewDescription": "People who have the link can see the {viewTypeSharingLinkName}.",
     "disableLink": "Disable shared link",
@@ -660,7 +663,9 @@
   },
   "viewOwnershipType": {
     "collaborative": "Collaborative",
-    "collaborativeDescription": "Everyone can see all the data and change the properties if they have the permissions."
+    "personal": "Personal",
+    "collaborativeDescription": "Everyone can see all the data and change the properties if they have the permissions.",
+    "personalDescription": "Only you can see this view and its data."
   },
   "galleryViewHeader": {
     "customizeCards": "Customize cards"
@@ -900,7 +905,15 @@
   },
   "formViewModeType": {
     "form": "Form",
-    "formDescription": "All fields are visible and vertically stacked."
+    "formDescription": "All fields are visible and vertically stacked.",
+    "survey": "Survey",
+    "surveyDescription": "One question at a time, with a progress bar."
+  },
+  "formViewModeSurvey": {
+    "question": "Question {current} of {total}",
+    "next": "Next",
+    "previous": "Previous",
+    "noFields": "This form doesn't have any visible fields yet."
   },
   "formViewHeader": {
     "mode": "Mode",
@@ -1077,7 +1090,16 @@
   "dataSyncType": {
     "syncError": "Sync error",
     "icalCalendar": "Sync iCal feed",
-    "postgresql": "Sync PostgreSQL table"
+    "postgresql": "Sync PostgreSQL table",
+    "baserow": "Sync Baserow table"
+  },
+  "baserowDataSync": {
+    "url": "Baserow URL",
+    "urlDescription": "The URL of the Baserow instance to sync from, without any path.",
+    "token": "Database token",
+    "tokenDescription": "A token with read access to the table to sync.",
+    "tableId": "Table ID",
+    "tableIdDescription": "The id of the remote table to sync."
   },
   "iCalCalendarDataSync": {
     "name": "iCal URL",

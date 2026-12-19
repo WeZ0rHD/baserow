@@ -129,3 +129,9 @@ class PostgreSQLDataSync(DataSync):
             ("verify-full", "verify-full"),
         ),
     )
+
+
+class BaserowDataSync(DataSync):
+    baserow_url = models.URLField(max_length=2000)
+    baserow_token = models.CharField(max_length=255)
+    baserow_table_id = models.PositiveIntegerField()

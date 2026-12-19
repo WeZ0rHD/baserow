@@ -168,7 +168,7 @@
     "password": "Password",
     "formViewEditRow": "Edit row link",
     "formViewEditRowShareWarning": "Anyone with the shared link can edit rows via the {formNames} form through the publicly visible edit row link fields.|Anyone with the shared link can edit rows via the {formNames} forms through the publicly visible edit row link field.",
-    "ai": "AI prompt",
+    "ai": "AI",
     "multipleCollaboratorsDropdown": "Dropdown",
     "multipleCollaboratorsCheckboxes": "Checkboxes",
     "defaultValueFunctionNow": "Current date"
@@ -338,10 +338,33 @@
     "grid": "Grid",
     "gallery": "Gallery",
     "form": "Form",
+    "kanban": "Kanban",
+    "calendar": "Calendar",
+    "timeline": "Timeline",
     "sharing": {
       "linkName": "view",
       "formLinkName": "form"
     }
+  },
+  "kanbanView": {
+    "noValue": "No value"
+  },
+  "kanbanViewHeader": {
+    "groupBy": "Group by",
+    "customizeCards": "Customize cards"
+  },
+  "calendarViewHeader": {
+    "dateField": "Date field"
+  },
+  "timelineViewHeader": {
+    "startDateField": "Start date field",
+    "endDateField": "End date field"
+  },
+  "calendarView": {
+    "today": "Today"
+  },
+  "timelineView": {
+    "noDateField": "This timeline view needs a date field to place the rows. Add a date field or configure one in the view settings."
   },
   "trashType": {
     "workspace": "workspace",
@@ -374,6 +397,7 @@
       "rowsUpdated": "Rows are updated",
       "rowDeleted": "When a row is deleted",
       "rowsDeleted": "Rows are deleted",
+      "rowsEnteredView": "Row enters a view",
       "fieldCreated": "Field is created",
       "fieldUpdated": "Field is updated",
       "fieldDeleted": "Field is deleted",
@@ -511,7 +535,79 @@
     "apiDocs": "List all tables"
   },
   "exporterType": {
-    "csv": "Export to CSV"
+    "csv": "Export to CSV",
+    "json": "Export to JSON",
+    "xml": "Export to XML",
+    "excel": "Export to Excel"
+  },
+  "viewDecoratorType": {
+    "row": "Row color",
+    "rowDescription": "Colors the entire row based on a field value."
+  },
+  "decoratorValueProviderType": {
+    "singleSelect": "Single select",
+    "singleSelectDescription": "Uses the color of a single select option."
+  },
+  "singleSelectValueProviderForm": {
+    "field": "Field"
+  },
+  "aiField": {
+    "generate": "Generate"
+  },
+  "aiFieldForm": {
+    "prompt": "Prompt",
+    "promptPlaceholder": "Describe what the AI should generate. Use field_{id} to reference another field of the row.",
+    "provider": "AI provider",
+    "defaultProvider": "Default provider",
+    "model": "AI model",
+    "modelPlaceholder": "e.g. gpt-4"
+  },
+  "rowComments": {
+    "empty": "No comments yet.",
+    "placeholder": "Write a comment...",
+    "mention": "Mention someone...",
+    "submit": "Comment",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "rowCommentsSidebar": {
+    "name": "Comments"
+  },
+  "dashboardFilters": {
+    "filters": "Filters",
+    "field": "Field",
+    "type": "Filter type",
+    "value": "Value",
+    "valuePlaceholder": "Filter value",
+    "add": "Add filter"
+  },
+  "workspaceSettingType": {
+    "auditLogs": "Audit logs",
+    "roles": "Roles"
+  },
+  "workspaceRoles": {
+    "title": "Custom roles",
+    "description": "Roles give additional permissions to workspace members.",
+    "namePlaceholder": "Role name",
+    "create": "Create role",
+    "name": "Name",
+    "permissions": "Permissions",
+    "assignTo": "Assign to...",
+    "empty": "No custom role yet."
+  },
+  "auditLogs": {
+    "title": "Audit logs",
+    "description": "The actions performed by the members of this workspace.",
+    "user": "User",
+    "action": "Action",
+    "date": "Date",
+    "empty": "No action recorded yet.",
+    "loadMore": "Load more"
+  },
+  "rowCommentMentionNotification": {
+    "title": "{sender} mentioned you in a comment"
   },
   "previewType": {
     "imageBrowser": "Open in browser",

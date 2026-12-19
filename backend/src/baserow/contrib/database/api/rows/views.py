@@ -52,6 +52,8 @@ from baserow.contrib.database.api.rows.errors import (
     ERROR_CANNOT_CREATE_ROWS_IN_TABLE,
     ERROR_CANNOT_DELETE_ROWS_IN_TABLE,
     ERROR_INVALID_JOIN_PARAMETER,
+    ERROR_ROW_COMMENT_DOES_NOT_EXIST,
+    ERROR_ROW_COMMENT_NOT_OWNED,
     ERROR_ROW_DOES_NOT_EXIST,
     ERROR_ROW_IDS_NOT_UNIQUE,
 )
@@ -59,6 +61,9 @@ from baserow.contrib.database.api.rows.exceptions import InvalidJoinParameterExc
 from baserow.contrib.database.api.rows.serializers import (
     GetRowAdjacentSerializer,
     GetRowQueryParamsSerializer,
+    RowCommentCreateSerializer,
+    RowCommentSerializer,
+    RowCommentUpdateSerializer,
 )
 from baserow.contrib.database.api.tables.errors import ERROR_TABLE_DOES_NOT_EXIST
 from baserow.contrib.database.api.tokens.authentications import TokenAuthentication
@@ -102,9 +107,12 @@ from baserow.contrib.database.rows.actions import (
 from baserow.contrib.database.rows.exceptions import (
     CannotCreateRowsInTable,
     CannotDeleteRowsInTable,
+    RowCommentDoesNotExist,
+    RowCommentNotOwned,
     RowDoesNotExist,
     RowIdsNotUnique,
 )
+from baserow.contrib.database.rows.comment_handler import RowCommentHandler
 from baserow.contrib.database.rows.handler import RowHandler
 from baserow.contrib.database.rows.history import RowHistoryHandler
 from baserow.contrib.database.rows.operations import (
@@ -1917,3 +1925,193 @@ class RowHistoryView(APIView):
         return paginator.get_paginated_response(
             RowHistorySerializer(page, many=True).data
         )
+
+
+class RowCommentView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="table_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the table the row belongs to.",
+            ),
+            OpenApiParameter(
+                name="row_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the row to list the comments of.",
+            ),
+        ],
+        tags=["Database table rows"],
+        operation_id="list_database_table_row_comments",
+        description="Lists the comments of the provided row.",
+        responses={
+            200: RowCommentSerializer(many=True),
+            400: get_error_schema(["ERROR_USER_NOT_IN_GROUP"]),
+            404: get_error_schema(["ERROR_TABLE_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions(
+        {
+            UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
+            TableDoesNotExist: ERROR_TABLE_DOES_NOT_EXIST,
+        }
+    )
+    def get(self, request: Request, table_id: int, row_id: int) -> Response:
+        table = TableHandler().get_table(table_id)
+        comments = RowCommentHandler().list_comments(request.user, table, row_id)
+        return Response(RowCommentSerializer(comments, many=True).data)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="table_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the table the row belongs to.",
+            ),
+            OpenApiParameter(
+                name="row_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the row to comment.",
+            ),
+        ],
+        tags=["Database table rows"],
+        operation_id="create_database_table_row_comment",
+        description="Creates a new comment on the provided row.",
+        request=RowCommentCreateSerializer,
+        responses={
+            200: RowCommentSerializer,
+            400: get_error_schema(["ERROR_USER_NOT_IN_GROUP"]),
+            404: get_error_schema(["ERROR_TABLE_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions(
+        {
+            UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
+            TableDoesNotExist: ERROR_TABLE_DOES_NOT_EXIST,
+        }
+    )
+    def post(self, request: Request, table_id: int, row_id: int) -> Response:
+        table = TableHandler().get_table(table_id)
+        data = validate_data(
+            RowCommentCreateSerializer, request.data, return_validated=True
+        )
+        comment = RowCommentHandler().create_comment(
+            request.user,
+            table,
+            row_id,
+            data["message"],
+            mentioned_user_ids=data.get("mentioned_user_ids"),
+        )
+        return Response(RowCommentSerializer(comment).data)
+
+
+class RowCommentItemView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="table_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the table the row belongs to.",
+            ),
+            OpenApiParameter(
+                name="row_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the row the comment belongs to.",
+            ),
+            OpenApiParameter(
+                name="comment_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the comment to update.",
+            ),
+        ],
+        tags=["Database table rows"],
+        operation_id="update_database_table_row_comment",
+        description="Updates the message of an existing row comment. Only the author "
+        "of the comment can update it.",
+        request=RowCommentCreateSerializer,
+        responses={
+            200: RowCommentSerializer,
+            403: get_error_schema(["ERROR_ROW_COMMENT_NOT_OWNED"]),
+            404: get_error_schema(
+                ["ERROR_TABLE_DOES_NOT_EXIST", "ERROR_ROW_COMMENT_DOES_NOT_EXIST"]
+            ),
+        },
+    )
+    @map_exceptions(
+        {
+            TableDoesNotExist: ERROR_TABLE_DOES_NOT_EXIST,
+            RowCommentDoesNotExist: ERROR_ROW_COMMENT_DOES_NOT_EXIST,
+            RowCommentNotOwned: ERROR_ROW_COMMENT_NOT_OWNED,
+        }
+    )
+    def patch(
+        self, request: Request, table_id: int, row_id: int, comment_id: int
+    ) -> Response:
+        table = TableHandler().get_table(table_id)
+        comment = RowCommentHandler().get_comment(request.user, table, comment_id)
+        data = validate_data(
+            RowCommentUpdateSerializer, request.data, return_validated=True
+        )
+        comment = RowCommentHandler().update_comment(
+            request.user, comment, data["message"]
+        )
+        return Response(RowCommentSerializer(comment).data)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="table_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the table the row belongs to.",
+            ),
+            OpenApiParameter(
+                name="row_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the row the comment belongs to.",
+            ),
+            OpenApiParameter(
+                name="comment_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the comment to delete.",
+            ),
+        ],
+        tags=["Database table rows"],
+        operation_id="delete_database_table_row_comment",
+        description="Deletes an existing row comment. Only the author of the comment "
+        "can delete it.",
+        responses={
+            204: None,
+            403: get_error_schema(["ERROR_ROW_COMMENT_NOT_OWNED"]),
+            404: get_error_schema(
+                ["ERROR_TABLE_DOES_NOT_EXIST", "ERROR_ROW_COMMENT_DOES_NOT_EXIST"]
+            ),
+        },
+    )
+    @map_exceptions(
+        {
+            TableDoesNotExist: ERROR_TABLE_DOES_NOT_EXIST,
+            RowCommentDoesNotExist: ERROR_ROW_COMMENT_DOES_NOT_EXIST,
+            RowCommentNotOwned: ERROR_ROW_COMMENT_NOT_OWNED,
+        }
+    )
+    def delete(
+        self, request: Request, table_id: int, row_id: int, comment_id: int
+    ) -> Response:
+        table = TableHandler().get_table(table_id)
+        comment = RowCommentHandler().get_comment(request.user, table, comment_id)
+        RowCommentHandler().delete_comment(request.user, comment)
+        return Response(status=HTTP_204_NO_CONTENT)

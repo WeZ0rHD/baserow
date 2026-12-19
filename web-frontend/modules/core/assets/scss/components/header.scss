@@ -167,6 +167,16 @@
   }
 }
 
+.header__select {
+  margin-left: 8px;
+  padding: 2px 6px;
+  border: 1px solid $palette-neutral-300;
+  border-radius: 4px;
+  background-color: $white;
+  font-size: 12px;
+  max-width: 160px;
+}
+
 .header--overflow .header__filter-name {
   &:not(.header__filter-name--forced) {
     display: none;

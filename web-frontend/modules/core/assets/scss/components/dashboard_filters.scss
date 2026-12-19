@@ -1,0 +1,37 @@
+.dashboard-filters {
+  min-width: 360px;
+  padding: 12px;
+}
+
+.dashboard-filters__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.dashboard-filters__chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background-color: $palette-neutral-50;
+  border: 1px solid $palette-neutral-300;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.dashboard-filters__remove {
+  display: flex;
+  color: $palette-neutral-500;
+  cursor: pointer;
+
+  &:hover {
+    color: $palette-neutral-900;
+  }
+}
+
+.dashboard-filters__form {
+  padding-top: 8px;
+  border-top: 1px solid $palette-neutral-300;
+}

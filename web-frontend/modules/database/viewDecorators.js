@@ -1,4 +1,5 @@
 import { Registerable } from '@baserow/modules/core/registry'
+import RowDecorator from '@baserow/modules/database/components/view/decorators/RowDecorator'
 
 export class ViewDecoratorType extends Registerable {
   /**
@@ -90,5 +91,39 @@ export class ViewDecoratorType extends Registerable {
       type: this.type,
       name: this.getName(),
     }
+  }
+}
+
+export class RowViewDecoratorType extends ViewDecoratorType {
+  static getType() {
+    return 'row'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('viewDecoratorType.row')
+  }
+
+  getDescription() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('viewDecoratorType.rowDescription')
+  }
+
+  canAdd({ view }) {
+    return [true, '']
+  }
+
+  isCompatible(view) {
+    return ['grid', 'gallery', 'kanban', 'calendar', 'timeline'].includes(
+      view.type
+    )
+  }
+
+  getComponent() {
+    return RowDecorator
+  }
+
+  getPlace() {
+    return 'wrapper'
   }
 }

@@ -56,17 +56,31 @@ useHead(() => ({
 }))
 
 // Mounted logic
-onMounted(() => {
+onMounted(async () => {
   const forEditing = $hasPermission(
     'application.update',
     dashboard.value,
     workspace.value.id
   )
 
-  store.dispatch('dashboardApplication/fetchInitial', {
+  await store.dispatch('dashboardApplication/fetchInitial', {
     dashboardId: dashboard.value.id,
     forEditing,
   })
+
+  // Apply the ad hoc filters provided in the URL query parameters to every
+  // dispatched data source.
+  const adhocFilters = Object.entries(route.query)
+    .map(([key, value]) => {
+      const match = key.match(/^filter__field_(\d+)__(.+)$/)
+      return match
+        ? { field_id: parseInt(match[1]), type: match[2], value }
+        : null
+    })
+    .filter((filter) => filter !== null)
+  if (adhocFilters.length > 0) {
+    store.dispatch('dashboardApplication/setAdhocFilters', adhocFilters)
+  }
 
   if (dashboard.value) {
     $realtime.subscribe('dashboard', { dashboard_id: dashboard.value.id })

@@ -11,7 +11,10 @@
     "addWidget": "Add widget"
   },
   "dashboardHeaderMenuItems": {
-    "editMode": "Edit mode"
+    "editMode": "Edit mode",
+    "share": "Share",
+    "publicLink": "Public link",
+    "copyLink": "Copy"
   },
   "createWidgetModal": {
     "title": "Add new widget"
@@ -21,6 +24,14 @@
   },
   "summaryWidget": {
     "name": "Summary"
+  },
+  "chartWidget": {
+    "name": "Chart",
+    "noData": "No data to display yet.",
+    "chartType": "Chart type",
+    "bar": "Bar",
+    "line": "Line",
+    "pie": "Pie"
   },
   "emptyDashboardSidebar": {
     "title": "No element selected",

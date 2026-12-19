@@ -2,6 +2,7 @@ import { Registerable } from '@baserow/modules/core/registry'
 
 import FormViewModePreviewForm from '@baserow/modules/database/components/view/form/FormViewModePreviewForm'
 import FormViewModeForm from '@baserow/modules/database/components/view/form/FormViewModeForm'
+import FormViewModeSurvey from '@baserow/modules/database/components/view/form/FormViewModeSurvey'
 
 export class FormViewModeType extends Registerable {
   constructor(...args) {
@@ -96,5 +97,33 @@ export class FormViewFormModeType extends FormViewModeType {
 
   getFormComponent() {
     return FormViewModeForm
+  }
+}
+
+export class SurveyFormModeType extends FormViewModeType {
+  static getType() {
+    return 'survey'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('formViewModeType.survey')
+  }
+
+  getDescription() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('formViewModeType.surveyDescription')
+  }
+
+  getIconClass() {
+    return 'iconoir-clipboard-check'
+  }
+
+  getPreviewComponent() {
+    return FormViewModePreviewForm
+  }
+
+  getFormComponent() {
+    return FormViewModeSurvey
   }
 }

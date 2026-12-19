@@ -155,6 +155,12 @@ class CoreConfig(AppConfig):
         permission_manager_type_registry.register(CorePermissionManagerType())
         permission_manager_type_registry.register(StaffOnlyPermissionManagerType())
         permission_manager_type_registry.register(BasicPermissionManagerType())
+
+        from .permission_manager import WorkspaceRolePermissionManagerType
+
+        permission_manager_type_registry.register(
+            WorkspaceRolePermissionManagerType()
+        )
         permission_manager_type_registry.register(
             WorkspaceMemberOnlyPermissionManagerType()
         )

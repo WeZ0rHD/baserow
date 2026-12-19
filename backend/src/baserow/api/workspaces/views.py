@@ -754,3 +754,273 @@ class AsyncImportApplicationsView(APIView):
 
         serializer = job_type_registry.get_serializer(job, JobSerializer)
         return Response(serializer.data, status=HTTP_202_ACCEPTED)
+
+
+from .serializers import ActionSerializer
+
+
+class WorkspaceAuditLogsView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="workspace_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the workspace.",
+            ),
+            OpenApiParameter(
+                name="limit",
+                location=OpenApiParameter.QUERY,
+                type=OpenApiTypes.INT,
+                description="The maximum number of entries to return (default 50, max 200).",
+            ),
+            OpenApiParameter(
+                name="offset",
+                location=OpenApiParameter.QUERY,
+                type=OpenApiTypes.INT,
+                description="The offset of the first entry to return.",
+            ),
+            OpenApiParameter(
+                name="action_type",
+                location=OpenApiParameter.QUERY,
+                type=OpenApiTypes.STR,
+                description="Only return entries of this action type.",
+            ),
+        ],
+        tags=["Workspaces"],
+        operation_id="list_workspace_audit_logs",
+        description="Lists the actions performed in the workspace. Only the workspace "
+        "admins can access the audit logs.",
+        responses={
+            200: ActionSerializer(many=True),
+            404: get_error_schema(["ERROR_GROUP_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions({WorkspaceDoesNotExist: ERROR_GROUP_DOES_NOT_EXIST})
+    def get(self, request, workspace_id: int):
+        from baserow.core.action.audit import AuditLogHandler
+
+        workspace = CoreHandler().get_workspace(workspace_id)
+        limit = min(int(request.GET.get("limit", 50)), 200)
+        offset = int(request.GET.get("offset", 0))
+        action_type = request.GET.get("action_type")
+        actions = AuditLogHandler().list_actions(
+            request.user,
+            workspace,
+            limit=limit,
+            offset=offset,
+            action_type=action_type,
+        )
+        return Response(ActionSerializer(actions, many=True).data)
+
+
+from .serializers import WorkspaceRoleAssignSerializer, WorkspaceRoleSerializer
+
+
+class WorkspaceRolesView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="workspace_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the workspace.",
+            ),
+        ],
+        tags=["Workspaces"],
+        operation_id="list_workspace_roles",
+        description="Lists the custom roles of the workspace. Only the workspace "
+        "admins can access them.",
+        responses={
+            200: WorkspaceRoleSerializer(many=True),
+            404: get_error_schema(["ERROR_GROUP_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions({WorkspaceDoesNotExist: ERROR_GROUP_DOES_NOT_EXIST})
+    def get(self, request, workspace_id: int):
+        from baserow.core.workspace_roles import WorkspaceRoleHandler
+
+        from .serializers import WorkspaceRoleAssignSerializer, WorkspaceRoleSerializer
+
+        workspace = CoreHandler().get_workspace(workspace_id)
+        roles = WorkspaceRoleHandler().list_roles(request.user, workspace)
+        return Response(WorkspaceRoleSerializer(roles, many=True).data)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="workspace_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the workspace.",
+            ),
+        ],
+        tags=["Workspaces"],
+        operation_id="create_workspace_role",
+        description="Creates a custom role in the workspace. Only the workspace "
+        "admins can create roles.",
+        request=WorkspaceRoleSerializer,
+        responses={
+            200: WorkspaceRoleSerializer,
+            404: get_error_schema(["ERROR_GROUP_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions({WorkspaceDoesNotExist: ERROR_GROUP_DOES_NOT_EXIST})
+    def post(self, request, workspace_id: int):
+        from rest_framework.exceptions import ValidationError as DRFValidationError
+
+        from baserow.core.models import WorkspaceRole
+        from baserow.core.workspace_roles import WorkspaceRoleHandler
+
+        from .serializers import WorkspaceRoleAssignSerializer, WorkspaceRoleSerializer
+
+        workspace = CoreHandler().get_workspace(workspace_id)
+        data = validate_data(
+            WorkspaceRoleSerializer, request.data, return_validated=True
+        )
+        if WorkspaceRole.objects.filter(
+            workspace=workspace, name=data["name"]
+        ).exists():
+            raise DRFValidationError(
+                {"name": ["A role with this name already exists."]}
+            )
+        role = WorkspaceRoleHandler().create_role(
+            request.user, workspace, data["name"], data.get("permissions")
+        )
+        return Response(WorkspaceRoleSerializer(role).data)
+
+
+class WorkspaceRoleView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def _get_role(self, workspace_id: int, role_id: int):
+        from django.http import Http404
+
+        from baserow.core.models import WorkspaceRole
+
+        try:
+            return WorkspaceRole.objects.get(pk=role_id, workspace_id=workspace_id)
+        except WorkspaceRole.DoesNotExist:
+            raise Http404()
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="workspace_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the workspace.",
+            ),
+            OpenApiParameter(
+                name="role_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the role.",
+            ),
+        ],
+        tags=["Workspaces"],
+        operation_id="update_workspace_role",
+        description="Updates a custom role of the workspace. Only the workspace "
+        "admins can update roles.",
+        request=WorkspaceRoleSerializer,
+        responses={200: WorkspaceRoleSerializer},
+    )
+    def patch(self, request, workspace_id: int, role_id: int):
+        from baserow.core.workspace_roles import WorkspaceRoleHandler
+
+        from .serializers import WorkspaceRoleAssignSerializer, WorkspaceRoleSerializer
+
+        role = self._get_role(workspace_id, role_id)
+        data = validate_data(
+            WorkspaceRoleSerializer,
+            request.data,
+            partial=True,
+            return_validated=True,
+        )
+        role = WorkspaceRoleHandler().update_role(
+            request.user,
+            role,
+            name=data.get("name"),
+            permissions=data.get("permissions"),
+        )
+        return Response(WorkspaceRoleSerializer(role).data)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="workspace_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the workspace.",
+            ),
+            OpenApiParameter(
+                name="role_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the role.",
+            ),
+        ],
+        tags=["Workspaces"],
+        operation_id="delete_workspace_role",
+        description="Deletes a custom role of the workspace. Only the workspace "
+        "admins can delete roles.",
+        responses={204: None},
+    )
+    def delete(self, request, workspace_id: int, role_id: int):
+        from baserow.core.workspace_roles import WorkspaceRoleHandler
+
+        role = self._get_role(workspace_id, role_id)
+        WorkspaceRoleHandler().delete_role(request.user, role)
+        return Response(status=204)
+
+class WorkspaceRoleAssignView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="workspace_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the workspace.",
+            ),
+            OpenApiParameter(
+                name="role_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the role.",
+            ),
+        ],
+        tags=["Workspaces"],
+        operation_id="assign_workspace_role",
+        description="Assigns a custom role to a workspace member. Only the workspace "
+        "admins can do this.",
+        request=WorkspaceRoleAssignSerializer,
+        responses={204: None},
+    )
+    def post(self, request, workspace_id: int, role_id: int):
+        from django.http import Http404
+
+        from baserow.core.models import WorkspaceRole, WorkspaceUser
+        from baserow.core.workspace_roles import WorkspaceRoleHandler
+
+        workspace = CoreHandler().get_workspace(workspace_id)
+        try:
+            role = WorkspaceRole.objects.get(pk=role_id, workspace=workspace)
+        except WorkspaceRole.DoesNotExist:
+            raise Http404()
+
+        data = validate_data(
+            WorkspaceRoleAssignSerializer, request.data, return_validated=True
+        )
+        try:
+            WorkspaceRoleHandler().assign_role(
+                request.user, workspace, data["user_id"], role
+            )
+        except WorkspaceUser.DoesNotExist:
+            raise Http404()
+        return Response(status=204)

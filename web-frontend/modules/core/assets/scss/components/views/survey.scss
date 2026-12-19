@@ -1,0 +1,33 @@
+.survey-view__progress {
+  height: 6px;
+  margin: 0 auto 24px;
+  max-width: 640px;
+  background-color: $palette-neutral-300;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.survey-view__progress-bar {
+  height: 100%;
+  background-color: $palette-blue-500;
+  transition: width 0.2s ease-out;
+}
+
+.survey-view__step {
+  max-width: 640px;
+  margin: 0 auto 24px;
+}
+
+.survey-view__step-counter {
+  margin-bottom: 12px;
+  color: $palette-neutral-500;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.survey-view__navigation {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}

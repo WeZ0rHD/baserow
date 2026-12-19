@@ -1,5 +1,6 @@
 import { SettingsType } from '@baserow/modules/core/settingsTypes'
 import GenerativeAIWorkspaceSettings from '@baserow/modules/core/components/workspace/GenerativeAIWorkspaceSettings'
+import AuditLogsWorkspaceSettings from '@baserow/modules/core/components/workspace/AuditLogsWorkspaceSettings'
 
 export class GenerativeAIWorkspaceSettingsType extends SettingsType {
   static getType() {

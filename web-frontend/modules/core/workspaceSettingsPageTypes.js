@@ -100,3 +100,43 @@ export class InvitesWorkspaceSettingsPageType extends WorkspaceSettingsPageType 
     }
   }
 }
+
+export class AuditLogsWorkspaceSettingsPageType extends WorkspaceSettingsPageType {
+  static getType() {
+    return 'audit-logs'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('workspaceSettingType.auditLogs')
+  }
+
+  getRoute(workspace) {
+    return {
+      name: 'settings-audit-logs',
+      params: {
+        workspaceId: workspace.id,
+      },
+    }
+  }
+}
+
+export class RolesWorkspaceSettingsPageType extends WorkspaceSettingsPageType {
+  static getType() {
+    return 'roles'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('workspaceSettingType.roles')
+  }
+
+  getRoute(workspace) {
+    return {
+      name: 'settings-roles',
+      params: {
+        workspaceId: workspace.id,
+      },
+    }
+  }
+}

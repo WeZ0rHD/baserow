@@ -427,3 +427,55 @@ class StaffOnlySettingOperationPermissionManagerType(PermissionManagerType):
             "staff_only_operations": staff_only_ops,
             "always_allowed_operations": always_allowed_ops,
         }
+
+
+class WorkspaceRolePermissionManagerType(PermissionManagerType):
+    """
+    Grants the operations allowed by the custom workspace role assigned to the
+    user, on top of the permissions they already have.
+    """
+
+    type = "workspace_role"
+    supported_actor_types = [UserSubjectType.type]
+
+    def get_role_permissions(self, actor, workspace) -> set:
+        """
+        Returns the set of operation types granted by the custom role of the actor
+        in the provided workspace.
+
+        :param actor: The actor to get the role permissions for.
+        :param workspace: The workspace to get the role permissions in.
+        :return: A set of operation type names.
+        """
+
+        if (
+            workspace is None
+            or actor is None
+            or not getattr(actor, "is_authenticated", False)
+        ):
+            return set()
+
+        workspace_user = (
+            WorkspaceUser.objects.filter(workspace=workspace, user=actor)
+            .select_related("role")
+            .first()
+        )
+        if workspace_user is None or workspace_user.role is None:
+            return set()
+
+        return set(workspace_user.role.permissions or [])
+
+    def check_multiple_permissions(self, checks, workspace=None, include_trash=False):
+        result = {}
+        for check in checks:
+            role_permissions = self.get_role_permissions(check.actor, workspace)
+            if check.operation_name in role_permissions:
+                result[check] = True
+        return result
+
+    def get_permissions_object(self, actor, workspace=None):
+        return {
+            "workspace_role_permissions": sorted(
+                self.get_role_permissions(actor, workspace)
+            ),
+        }

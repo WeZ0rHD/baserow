@@ -16,6 +16,9 @@ from baserow.contrib.database.api.fields.errors import (
     ERROR_INCOMPATIBLE_FIELD,
     ERROR_SELECT_OPTION_DOES_NOT_BELONG_TO_FIELD,
 )
+from baserow.contrib.database.api.views.calendar.serializers import (
+    CalendarViewFieldOptionsSerializer,
+)
 from baserow.contrib.database.api.views.form.errors import (
     ERROR_FORM_VIEW_FIELD_OPTIONS_CONDITION_GROUP_DOES_NOT_EXIST,
     ERROR_FORM_VIEW_FIELD_TYPE_IS_NOT_SUPPORTED,
@@ -36,6 +39,12 @@ from baserow.contrib.database.api.views.grid.errors import (
 )
 from baserow.contrib.database.api.views.grid.serializers import (
     GridViewFieldOptionsSerializer,
+)
+from baserow.contrib.database.api.views.kanban.serializers import (
+    KanbanViewFieldOptionsSerializer,
+)
+from baserow.contrib.database.api.views.timeline.serializers import (
+    TimelineViewFieldOptionsSerializer,
 )
 from baserow.contrib.database.fields.exceptions import (
     FieldNotInTable,
@@ -60,6 +69,8 @@ from .exceptions import (
 )
 from .handler import ViewHandler
 from .models import (
+    CalendarView,
+    CalendarViewFieldOptions,
     FormView,
     FormViewFieldOptions,
     FormViewFieldOptionsAllowedSelectOptions,
@@ -69,6 +80,10 @@ from .models import (
     GalleryViewFieldOptions,
     GridView,
     GridViewFieldOptions,
+    KanbanView,
+    KanbanViewFieldOptions,
+    TimelineView,
+    TimelineViewFieldOptions,
     View,
 )
 from .registries import ViewType, form_view_mode_registry, view_filter_type_registry
@@ -603,6 +618,247 @@ class GalleryViewType(ViewType):
             GalleryView.objects.filter(card_cover_image_field_id=field.id).update(
                 card_cover_image_field_id=None
             )
+
+
+class KanbanViewType(ViewType):
+    type = "kanban"
+    model_class = KanbanView
+    field_options_model_class = KanbanViewFieldOptions
+    field_options_serializer_class = KanbanViewFieldOptionsSerializer
+    allowed_fields = ["single_select_field"]
+    field_options_allowed_fields = ["hidden", "order"]
+    serializer_field_names = ["single_select_field"]
+    serializer_field_overrides = {
+        "single_select_field": serializers.PrimaryKeyRelatedField(
+            queryset=Field.objects.all(),
+            required=False,
+            default=None,
+            allow_null=True,
+            help_text="References the single select field used to group the rows into "
+            "columns.",
+        )
+    }
+    api_exceptions_map = {
+        FieldNotInTable: ERROR_FIELD_NOT_IN_TABLE,
+        IncompatibleField: ERROR_INCOMPATIBLE_FIELD,
+    }
+    can_decorate = True
+    can_share = False
+    has_public_info = False
+
+    def get_api_urls(self):
+        from baserow.contrib.database.api.views.kanban import urls as api_urls
+
+        return [
+            path("kanban/", include(api_urls, namespace=self.type)),
+        ]
+
+    def prepare_values(self, values, table, user):
+        """
+        Check if the provided single select field belongs to the same table and is
+        actually a single select field.
+        """
+
+        name = "single_select_field"
+
+        if values.get(name, None) is not None:
+            if isinstance(values[name], int):
+                values[name] = Field.objects.get(pk=values[name])
+
+            field_type = field_type_registry.get_by_model(values[name].specific)
+            if field_type.type != "single_select":
+                raise IncompatibleField(
+                    "The provided field cannot be used as a single select field."
+                )
+            elif values[name].table_id != table.id:
+                raise FieldNotInTable(
+                    "The provided single select field id does not belong to the "
+                    "kanban view's table."
+                )
+
+        return super().prepare_values(values, table, user)
+
+    def after_field_delete(self, field):
+        KanbanView.objects.filter(single_select_field_id=field.id).update(
+            single_select_field_id=None
+        )
+
+    def get_hidden_fields(
+        self,
+        view: KanbanView,
+        field_ids_to_check: Optional[List[int]] = None,
+    ) -> Set[int]:
+        return set()
+
+    def export_prepared_values(self, view: KanbanView) -> Dict[str, Any]:
+        values = super().export_prepared_values(view)
+        values["single_select_field"] = view.single_select_field_id
+        return values
+
+
+class CalendarViewType(ViewType):
+    type = "calendar"
+    model_class = CalendarView
+    field_options_model_class = CalendarViewFieldOptions
+    field_options_serializer_class = CalendarViewFieldOptionsSerializer
+    allowed_fields = ["date_field"]
+    field_options_allowed_fields = ["hidden", "order"]
+    serializer_field_names = ["date_field"]
+    serializer_field_overrides = {
+        "date_field": serializers.PrimaryKeyRelatedField(
+            queryset=Field.objects.all(),
+            required=False,
+            default=None,
+            allow_null=True,
+            help_text="References the date field used to place the rows on the "
+            "calendar.",
+        )
+    }
+    api_exceptions_map = {
+        FieldNotInTable: ERROR_FIELD_NOT_IN_TABLE,
+        IncompatibleField: ERROR_INCOMPATIBLE_FIELD,
+    }
+    can_decorate = True
+    can_share = False
+    has_public_info = False
+
+    def get_api_urls(self):
+        from baserow.contrib.database.api.views.calendar import urls as api_urls
+
+        return [
+            path("calendar/", include(api_urls, namespace=self.type)),
+        ]
+
+    def prepare_values(self, values, table, user):
+        """
+        Check if the provided date field belongs to the same table and is actually
+        a date field.
+        """
+
+        name = "date_field"
+
+        if values.get(name, None) is not None:
+            if isinstance(values[name], int):
+                values[name] = Field.objects.get(pk=values[name])
+
+            field_type = field_type_registry.get_by_model(values[name].specific)
+            if field_type.type != "date":
+                raise IncompatibleField(
+                    "The provided field cannot be used as a date field."
+                )
+            elif values[name].table_id != table.id:
+                raise FieldNotInTable(
+                    "The provided date field id does not belong to the calendar "
+                    "view's table."
+                )
+
+        return super().prepare_values(values, table, user)
+
+    def after_field_delete(self, field):
+        CalendarView.objects.filter(date_field_id=field.id).update(
+            date_field_id=None
+        )
+
+    def get_hidden_fields(
+        self,
+        view: CalendarView,
+        field_ids_to_check: Optional[List[int]] = None,
+    ) -> Set[int]:
+        return set()
+
+    def export_prepared_values(self, view: CalendarView) -> Dict[str, Any]:
+        values = super().export_prepared_values(view)
+        values["date_field"] = view.date_field_id
+        return values
+
+
+class TimelineViewType(ViewType):
+    type = "timeline"
+    model_class = TimelineView
+    field_options_model_class = TimelineViewFieldOptions
+    field_options_serializer_class = TimelineViewFieldOptionsSerializer
+    allowed_fields = ["start_date_field", "end_date_field"]
+    field_options_allowed_fields = ["hidden", "order"]
+    serializer_field_names = ["start_date_field", "end_date_field"]
+    serializer_field_overrides = {
+        "start_date_field": serializers.PrimaryKeyRelatedField(
+            queryset=Field.objects.all(),
+            required=False,
+            default=None,
+            allow_null=True,
+            help_text="References the date field used as the start of the timeline "
+            "bars.",
+        ),
+        "end_date_field": serializers.PrimaryKeyRelatedField(
+            queryset=Field.objects.all(),
+            required=False,
+            default=None,
+            allow_null=True,
+            help_text="References the date field used as the end of the timeline "
+            "bars.",
+        ),
+    }
+    api_exceptions_map = {
+        FieldNotInTable: ERROR_FIELD_NOT_IN_TABLE,
+        IncompatibleField: ERROR_INCOMPATIBLE_FIELD,
+    }
+    can_decorate = True
+    can_share = False
+    has_public_info = False
+
+    def get_api_urls(self):
+        from baserow.contrib.database.api.views.timeline import urls as api_urls
+
+        return [
+            path("timeline/", include(api_urls, namespace=self.type)),
+        ]
+
+    def prepare_values(self, values, table, user):
+        """
+        Check if the provided start and end date fields belong to the same table and
+        are actually date fields.
+        """
+
+        for name in ["start_date_field", "end_date_field"]:
+            if values.get(name, None) is not None:
+                if isinstance(values[name], int):
+                    values[name] = Field.objects.get(pk=values[name])
+
+                field_type = field_type_registry.get_by_model(
+                    values[name].specific
+                )
+                if field_type.type != "date":
+                    raise IncompatibleField(
+                        f"The provided field cannot be used as a {name}."
+                    )
+                elif values[name].table_id != table.id:
+                    raise FieldNotInTable(
+                        f"The provided {name} id does not belong to the timeline "
+                        "view's table."
+                    )
+
+        return super().prepare_values(values, table, user)
+
+    def after_field_delete(self, field):
+        TimelineView.objects.filter(start_date_field_id=field.id).update(
+            start_date_field_id=None
+        )
+        TimelineView.objects.filter(end_date_field_id=field.id).update(
+            end_date_field_id=None
+        )
+
+    def get_hidden_fields(
+        self,
+        view: TimelineView,
+        field_ids_to_check: Optional[List[int]] = None,
+    ) -> Set[int]:
+        return set()
+
+    def export_prepared_values(self, view: TimelineView) -> Dict[str, Any]:
+        values = super().export_prepared_values(view)
+        values["start_date_field"] = view.start_date_field_id
+        values["end_date_field"] = view.end_date_field_id
+        return values
 
 
 class FormViewType(ViewType):

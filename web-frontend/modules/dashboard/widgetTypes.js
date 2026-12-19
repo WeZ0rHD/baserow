@@ -1,7 +1,10 @@
 import { Registerable } from '@baserow/modules/core/registry'
 import SummaryWidgetSvg from '@baserow/modules/dashboard/assets/images/widgets/summary_widget.svg?url'
+import ChartWidgetSvg from '@baserow/modules/dashboard/assets/images/widgets/chart_widget.svg?url'
 import SummaryWidget from '@baserow/modules/dashboard/components/widget/SummaryWidget'
 import SummaryWidgetSettings from '@baserow/modules/dashboard/components/widget/SummaryWidgetSettings'
+import ChartWidget from '@baserow/modules/dashboard/components/widget/ChartWidget'
+import ChartWidgetSettings from '@baserow/modules/dashboard/components/widget/ChartWidgetSettings'
 
 export class WidgetType extends Registerable {
   constructor(...args) {
@@ -95,5 +98,40 @@ export class SummaryWidgetType extends WidgetType {
       return false
     }
     return true
+  }
+}
+
+export class ChartWidgetType extends WidgetType {
+  static getType() {
+    return 'chart'
+  }
+
+  get name() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('chartWidget.name')
+  }
+
+  get createWidgetImage() {
+    return ChartWidgetSvg
+  }
+
+  get component() {
+    return ChartWidget
+  }
+
+  get settingsComponent() {
+    return ChartWidgetSettings
+  }
+
+  isLoading(widget, data) {
+    const dataSourceId = widget.data_source_id
+    if (data[dataSourceId] && Object.keys(data[dataSourceId]).length !== 0) {
+      return false
+    }
+    return true
+  }
+
+  getOrder() {
+    return 10
   }
 }

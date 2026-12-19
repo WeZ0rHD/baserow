@@ -72,9 +72,6 @@ from baserow.contrib.database.views.exceptions import (
 )
 from baserow.contrib.database.views.models import DEFAULT_SORT_TYPE_KEY
 from baserow.contrib.database.views.service import ViewService
-from baserow.contrib.database.views.view_aggregations import (
-    DistributionViewAggregationType,
-)
 from baserow.contrib.integrations.local_baserow.api.serializers import (
     LocalBaserowTableServiceFieldMappingSerializer,
 )
@@ -1198,9 +1195,9 @@ class LocalBaserowAggregateRowsUserServiceType(
     ]
     serializer_mixins = LocalBaserowTableServiceFilterableMixin.mixin_serializer_mixins
 
-    # Local Baserow aggregate rows does not currently support the distribution
-    # aggregation type, this will be resolved in a future release.
-    unsupported_aggregation_types = [DistributionViewAggregationType.type]
+    # All aggregation types are supported, including the distribution
+    # aggregation that powers chart widgets.
+    unsupported_aggregation_types = []
 
     def get_schema_name(self, service: LocalBaserowAggregateRows) -> str:
         """

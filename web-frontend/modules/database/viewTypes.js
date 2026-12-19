@@ -4,6 +4,12 @@ import GridView from '@baserow/modules/database/components/view/grid/GridView'
 import GridViewHeader from '@baserow/modules/database/components/view/grid/GridViewHeader'
 import GalleryView from '@baserow/modules/database/components/view/gallery/GalleryView'
 import GalleryViewHeader from '@baserow/modules/database/components/view/gallery/GalleryViewHeader'
+import KanbanView from '@baserow/modules/database/components/view/kanban/KanbanView'
+import KanbanViewHeader from '@baserow/modules/database/components/view/kanban/KanbanViewHeader'
+import CalendarView from '@baserow/modules/database/components/view/calendar/CalendarView'
+import CalendarViewHeader from '@baserow/modules/database/components/view/calendar/CalendarViewHeader'
+import TimelineView from '@baserow/modules/database/components/view/timeline/TimelineView'
+import TimelineViewHeader from '@baserow/modules/database/components/view/timeline/TimelineViewHeader'
 import FormView from '@baserow/modules/database/components/view/form/FormView'
 import FormViewHeader from '@baserow/modules/database/components/view/form/FormViewHeader'
 import { FileFieldType } from '@baserow/modules/database/fieldTypes'
@@ -1236,6 +1242,111 @@ export class GalleryViewType extends BaseBufferedRowViewTypeMixin(ViewType) {
         root: true,
       }
     )
+  }
+}
+
+export class KanbanViewType extends BaseBufferedRowViewTypeMixin(ViewType) {
+  static getType() {
+    return 'kanban'
+  }
+
+  getIconClass() {
+    return 'baserow-icon-kanban'
+  }
+
+  getColorClass() {
+    return 'color-primary'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('viewType.kanban')
+  }
+
+  getHeaderComponent() {
+    return KanbanViewHeader
+  }
+
+  getComponent() {
+    return KanbanView
+  }
+
+  canShare() {
+    return false
+  }
+
+  canShowRowModal() {
+    return true
+  }
+}
+
+export class CalendarViewType extends BaseBufferedRowViewTypeMixin(ViewType) {
+  static getType() {
+    return 'calendar'
+  }
+
+  getIconClass() {
+    return 'iconoir-calendar'
+  }
+
+  getColorClass() {
+    return 'color-success'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('viewType.calendar')
+  }
+
+  getHeaderComponent() {
+    return CalendarViewHeader
+  }
+
+  getComponent() {
+    return CalendarView
+  }
+
+  canShare() {
+    return false
+  }
+
+  canShowRowModal() {
+    return true
+  }
+}
+
+export class TimelineViewType extends BaseBufferedRowViewTypeMixin(ViewType) {
+  static getType() {
+    return 'timeline'
+  }
+
+  getIconClass() {
+    return 'iconoir-view-columns-3'
+  }
+
+  getColorClass() {
+    return 'color-warning'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('viewType.timeline')
+  }
+
+  getHeaderComponent() {
+    return TimelineViewHeader
+  }
+
+  getComponent() {
+    return TimelineView
+  }
+
+  canShare() {
+    return false
+  }
+
+  canShowRowModal() {
+    return true
   }
 }
 

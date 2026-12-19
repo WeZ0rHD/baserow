@@ -11,6 +11,7 @@ from baserow.contrib.database.api.rows.serializers import (
 )
 from baserow.contrib.database.fields.field_types import LinkRowFieldType
 from baserow.contrib.database.table.models import GeneratedTableModel, Table
+from baserow.contrib.database.webhooks.exceptions import SkipWebhookCall
 from baserow.contrib.database.webhooks.models import TableWebhook
 from baserow.contrib.database.webhooks.registries import WebhookEventType
 from baserow.contrib.database.ws.rows.signals import serialize_rows_values
@@ -449,4 +450,105 @@ class RowsDeletedEventType(RowsEventType):
             table=table,
             rows=rows,
         )
+        return payload
+
+class RowsEnteredViewEventType(RowsEventType):
+    """
+    Event type that triggers a webhook when a row enters one of the views
+    selected on the webhook event. A row enters a view when it matches the view
+    filters after being created or updated.
+    """
+
+    type = "rows.entered_view"
+    signal = rows_updated
+    should_trigger_when_all_event_types_selected = False
+
+    def __init__(self):
+        super().__init__()
+        # A row can also enter a view when it is created, so listen to that signal
+        # as well in addition to the rows updated signal.
+        rows_created.connect(self.listener)
+
+    def get_filters_for_webhooks_to_call(self, **kwargs) -> Q:
+        table = self.get_table_object(**kwargs)
+        return Q(events__event_type=self.type, events__views__isnull=False) & Q(
+            table_id=table.id, active=True
+        )
+
+    def get_payload(
+        self,
+        event_id: str,
+        webhook: TableWebhook,
+        model: GeneratedTableModel,
+        table: Table,
+        rows: List[GeneratedTableModel],
+        **kwargs,
+    ) -> Dict[str, Any]:
+        """
+        Builds a payload containing, for each view of the webhook event that
+        contains at least one of the provided rows, the serialized matching rows.
+
+        :param event_id: The id of the event.
+        :param webhook: The webhook object related to the call.
+        :param model: The model of the current table.
+        :param table: The current table.
+        :param rows: The rows that have been created or updated.
+        :param kwargs: The arguments of the signal.
+        :raises SkipWebhookCall: If no row matches any of the selected views.
+        :return: The payload for the event.
+        """
+
+        from baserow.contrib.database.views.handler import ViewHandler
+        from baserow.contrib.database.views.models import View
+
+        view_ids = [
+            view_id
+            for view_id in webhook.events.filter(event_type=self.type).values_list(
+                "views__id", flat=True
+            )
+            if view_id is not None
+        ]
+        views = View.objects.filter(id__in=view_ids).order_by("id")
+        row_serializer = self.get_row_serializer(webhook, model)
+        row_ids = [row.id for row in rows]
+        views_payload = []
+
+        for view in views:
+            queryset = ViewHandler().get_queryset(None, view, model=model)
+            matching_ids = set(
+                queryset.filter(id__in=row_ids).values_list("id", flat=True)
+            )
+            if not matching_ids:
+                continue
+            matching_rows = [row for row in rows if row.id in matching_ids]
+            views_payload.append(
+                {
+                    "id": view.id,
+                    "name": view.name,
+                    "items": row_serializer(matching_rows, many=True).data,
+                }
+            )
+
+        if not views_payload:
+            raise SkipWebhookCall()
+
+        payload = WebhookEventType.get_payload(
+            self, event_id, webhook, model=model, table=table, rows=rows, **kwargs
+        )
+        payload["views"] = views_payload
+        return payload
+
+    def get_test_call_payload(self, table, model, event_id, webhook):
+        event = webhook.events.filter(event_type=self.type).first()
+        view = event.views.first() if event else None
+        payload = WebhookEventType.get_payload(
+            self, event_id, webhook, event_type=self.type
+        )
+        payload["views"] = [
+            {
+                "id": view.id if view else 0,
+                "name": view.name if view else "",
+                "items": [],
+            }
+        ]
         return payload

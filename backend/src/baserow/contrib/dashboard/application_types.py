@@ -5,6 +5,8 @@ from django.db import transaction
 from django.db.transaction import Atomic
 from django.urls import include, path
 
+from rest_framework import serializers
+
 from baserow.contrib.dashboard.data_sources.handler import DashboardDataSourceHandler
 from baserow.contrib.dashboard.models import Dashboard
 from baserow.contrib.dashboard.types import DashboardDict
@@ -24,8 +26,11 @@ from baserow.core.utils import ChildProgressBuilder
 class DashboardApplicationType(ApplicationType):
     type = "dashboard"
     model_class = Dashboard
-    serializer_field_names = ["name", "description"]
-    allowed_fields = ["description"]
+    serializer_field_names = ["name", "description", "public", "slug"]
+    serializer_field_overrides = {
+        "slug": serializers.CharField(read_only=True),
+    }
+    allowed_fields = ["description", "public"]
     supports_integrations = True
 
     def get_api_urls(self):

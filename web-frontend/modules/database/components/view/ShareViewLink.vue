@@ -134,6 +134,22 @@
                   />
                 </div>
 
+                <div class="view-sharing__option">
+                  <SwitchInput
+                    small
+                    :value="view.show_logo"
+                    @input="updateView({ show_logo: $event })"
+                  >
+                    <i
+                      class="switch__icon view-sharing__option-icon"
+                      :class="
+                        view.show_logo ? 'iconoir-eye-empty' : 'iconoir-eye-off'
+                      "
+                    />
+                    <span>{{ $t('shareViewLink.showLogo') }}</span>
+                  </SwitchInput>
+                </div>
+
                 <component
                   :is="component"
                   v-for="(component, i) in additionalShareLinkOptions"

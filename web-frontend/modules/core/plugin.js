@@ -22,6 +22,7 @@ import {
   TwoFactorAuthSettingsType,
 } from '@baserow/modules/core/settingsTypes'
 import { GenerativeAIWorkspaceSettingsType } from '@baserow/modules/core/workspaceSettingsTypes'
+import { AuditLogsWorkspaceSettingsPageType, RolesWorkspaceSettingsPageType } from '@baserow/modules/core/workspaceSettingsPageTypes'
 import {
   OpenAIModelType,
   OllamaModelType,
@@ -169,6 +170,14 @@ export default defineNuxtPlugin({
     registry.register(
       'workspaceSettings',
       new GenerativeAIWorkspaceSettingsType(context)
+    )
+    registry.register(
+      'workspaceSettingsPage',
+      new AuditLogsWorkspaceSettingsPageType(context)
+    )
+    registry.register(
+      'workspaceSettingsPage',
+      new RolesWorkspaceSettingsPageType(context)
     )
 
     registry.register('generativeAIModel', new OpenAIModelType(context))

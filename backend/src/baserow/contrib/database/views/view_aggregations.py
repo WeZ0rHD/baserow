@@ -444,6 +444,7 @@ class DistributionViewAggregationType(ViewAggregationType):
     """
 
     type = "distribution"
+    result_type = "array"
 
     compatible_field_types = [
         TextFieldType.type,

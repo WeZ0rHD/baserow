@@ -2,6 +2,7 @@ import { Registerable } from '@baserow/modules/core/registry'
 
 import ICalCalendarDataSync from '@baserow/modules/database/components/dataSync/ICalCalendarDataSync'
 import PostgreSQLDataSync from '@baserow/modules/database/components/dataSync/PostgreSQLDataSync'
+import BaserowDataSync from '@baserow/modules/database/components/dataSync/BaserowDataSync'
 
 export class DataSyncType extends Registerable {
   /**
@@ -103,5 +104,24 @@ export class PostgreSQLDataSyncType extends DataSyncType {
 
   getFormComponent() {
     return PostgreSQLDataSync
+  }
+}
+
+export class BaserowDataSyncType extends DataSyncType {
+  static getType() {
+    return 'baserow'
+  }
+
+  getIconClass() {
+    return 'iconoir-database'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('dataSyncType.baserow')
+  }
+
+  getFormComponent() {
+    return BaserowDataSync
   }
 }

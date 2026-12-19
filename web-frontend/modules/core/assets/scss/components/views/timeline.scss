@@ -1,0 +1,86 @@
+.timeline-view {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: $white;
+
+  @include absolute(0);
+}
+
+.timeline-view__empty {
+  margin: auto;
+  max-width: 420px;
+  color: $palette-neutral-500;
+  text-align: center;
+}
+
+.timeline-view__scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+}
+
+.timeline-view__months {
+  position: relative;
+  height: 24px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid $palette-neutral-300;
+}
+
+.timeline-view__month {
+  position: absolute;
+  top: 0;
+  padding-left: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: $palette-neutral-500;
+  text-transform: capitalize;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.timeline-view__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timeline-view__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timeline-view__row-label {
+  @extend %ellipsis;
+
+  flex: 0 0 180px;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.timeline-view__track {
+  position: relative;
+  flex: 1;
+  height: 28px;
+  background-color: $palette-neutral-50;
+  border-radius: 4px;
+}
+
+.timeline-view__bar {
+  position: absolute;
+  top: 4px;
+  height: 20px;
+  background-color: $palette-blue-500;
+  border-radius: 4px;
+  cursor: pointer;
+  min-width: 4px;
+
+  &:hover {
+    background-color: $palette-blue-700;
+  }
+}

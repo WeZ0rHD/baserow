@@ -1,5 +1,6 @@
 import { Registerable } from '@baserow/modules/core/registry'
 import RowHistorySidebar from '@baserow/modules/database/components/row/RowHistorySidebar.vue'
+import RowCommentsSidebar from '@baserow/modules/database/components/row/RowCommentsSidebar.vue'
 
 export class RowModalSidebarType extends Registerable {
   /**
@@ -72,5 +73,23 @@ export class HistoryRowModalSidebarType extends RowModalSidebarType {
 
   getOrder() {
     return 10
+  }
+}
+
+export class CommentsRowModalSidebarType extends RowModalSidebarType {
+  static getType() {
+    return 'comments'
+  }
+
+  getName() {
+    return this.app.$i18n.t('rowCommentsSidebar.name')
+  }
+
+  getComponent() {
+    return RowCommentsSidebar
+  }
+
+  getOrder() {
+    return 20
   }
 }

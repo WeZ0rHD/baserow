@@ -50,7 +50,9 @@
             "description": "Ce webhook ne reçoit pas d'informations sur les lignes modifiées en une seule opération. Veuillez le convertir en un type d'événement de type lot. Cette opération modifie le contenu JSON pour un format qui permet de contenir plusieurs lignes."
         },
         "triggerWhenFieldsHaveChanged": "Déclencher en cas de modification des champs",
-        "helpTriggerWhenFieldsHaveChanged": "Ne sera déclenché que si la valeur de la cellule des champs choisis change."
+        "helpTriggerWhenFieldsHaveChanged": "Ne sera déclenché que si la valeur de la cellule des champs choisis change.",
+        "triggerWhenRowEnterView": "Déclencher quand une ligne entre dans une vue",
+        "helpTriggerWhenRowEnterView": "Ne sera déclenché que si la ligne correspond aux filtres d'une des vues choisies."
     },
     "webhook": {
         "details": "détails",
@@ -451,6 +453,7 @@
     "shareViewLink": {
         "shareView": "Partager {viewTypeSharingLinkName}",
         "shareViewTitle": "Vous n'avez pas encore partagé la vue",
+        "showLogo": "Afficher le logo Baserow",
         "sharedViewTitle": "Actuellement, {viewTypeSharingLinkName} est partagé·e via un lien privé",
         "sharedViewDescription": "Les personnes possédant le lien peuvent voir {viewTypeSharingLinkName}.",
         "disableLink": "Désactiver le lien de partage",
@@ -848,7 +851,15 @@
     },
     "formViewModeType": {
         "formDescription": "Tous les champs sont visibles et empilés verticalement.",
-        "form": "Formulaire"
+        "form": "Formulaire",
+        "survey": "Sondage",
+        "surveyDescription": "Une question à la fois, avec une barre de progression."
+    },
+    "formViewModeSurvey": {
+        "question": "Question {current} sur {total}",
+        "next": "Suivant",
+        "previous": "Précédent",
+        "noFields": "Ce formulaire n'a pas encore de champs visibles."
     },
     "duplicateTableJobType": {
         "duplicating": "Duplication",
@@ -874,7 +885,8 @@
     "viewOwnershipType": {
         "collaborative": "Collaboratif",
         "personal": "Personnel",
-        "collaborativeDescription": "Tout le monde peut voir toutes les données et changer les colonnes si elles ou ils en ont les permissions."
+        "collaborativeDescription": "Tout le monde peut voir toutes les données et changer les colonnes si elles ou ils en ont les permissions.",
+        "personalDescription": "Vous seul pouvez voir cette vue et ses données."
     },
     "fieldRollupSubForm": {
         "label": "Fonction de cumul",
@@ -1087,7 +1099,16 @@
     "dataSyncType": {
         "icalCalendar": "Synchronisation du flux iCal",
         "postgresql": "Synchroniser une table PostgreSQL",
+        "baserow": "Synchroniser une table Baserow",
         "syncError": "Erreur de synchronisation"
+    },
+    "baserowDataSync": {
+        "url": "URL Baserow",
+        "urlDescription": "L'URL de l'instance Baserow source, sans chemin.",
+        "token": "Token de base de données",
+        "tokenDescription": "Un token avec accès en lecture à la table à synchroniser.",
+        "tableId": "ID de table",
+        "tableIdDescription": "L'identifiant de la table distante à synchroniser."
     },
     "createDataSync": {
         "next": "Suivant",

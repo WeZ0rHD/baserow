@@ -5,6 +5,7 @@ import UserMentionInRichTextFieldNotification from '@baserow/modules/database/co
 import FormSubmittedNotification from '@baserow/modules/database/components/notifications/FormSubmittedNotification'
 import WebhookDeactivatedNotification from '@baserow/modules/database/components/notifications/WebhookDeactivatedNotification'
 import WebhookPayloadTooLargeNotification from '@baserow/modules/database/components/notifications/WebhookPayloadTooLargeNotification'
+import RowCommentMentionNotification from '@baserow/modules/database/components/notifications/RowCommentMentionNotification'
 import { tableRouteResetViewIfNeeded } from '@baserow/modules/database/utils/routing'
 
 export class CollaboratorAddedToRowNotificationType extends NotificationType {
@@ -120,5 +121,30 @@ export class WebhookPayloadTooLargedNotificationType extends NotificationType {
       },
       'database-table-open-webhooks'
     )
+  }
+}
+
+export class RowCommentMentionNotificationType extends NotificationType {
+  static getType() {
+    return 'row_comment_mention'
+  }
+
+  getIconComponent() {
+    return NotificationSenderInitialsIcon
+  }
+
+  getContentComponent() {
+    return RowCommentMentionNotification
+  }
+
+  getRoute(notificationData) {
+    return {
+      name: 'database-table-row',
+      params: {
+        databaseId: notificationData.database_id,
+        tableId: notificationData.table_id,
+        rowId: notificationData.row_id,
+      },
+    }
   }
 }

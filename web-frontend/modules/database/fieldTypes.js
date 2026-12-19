@@ -1,4 +1,6 @@
 import BigNumber from 'bignumber.js'
+import AiFieldForm from '@baserow/modules/database/components/field/AiFieldForm'
+import GridViewFieldAi from '@baserow/modules/database/components/view/grid/fields/GridViewFieldAi'
 import {
   DURATION_FORMATS,
   formatDurationValue,
@@ -5249,5 +5251,28 @@ export class FormViewEditRowFieldType extends FieldType {
       count: formNames.length,
       formNames: formNames.join(', '),
     })
+  }
+}
+
+export class AiFieldType extends TextFieldType {
+  static getType() {
+    return 'ai'
+  }
+
+  static getIconClass() {
+    return 'iconoir-circle-spark'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('fieldType.ai')
+  }
+
+  getFormComponent() {
+    return AiFieldForm
+  }
+
+  getGridViewFieldComponent() {
+    return GridViewFieldAi
   }
 }

@@ -1499,6 +1499,21 @@ class ViewOwnershipType(Instance):
 
         return True
 
+    def can_user_access_view(
+        self, user: Optional[AbstractUser], view: "View"
+    ) -> bool:
+        """
+        Returns whether the provided user can access the view considering its
+        ownership type. Collaborative views are accessible to everyone who can
+        access the table, personal views only to their owner.
+
+        :param user: The user for which the access is checked.
+        :param view: The view to check the access for.
+        :return: True if the user can access the view.
+        """
+
+        return True
+
     def get_trashed_item_owner(self, view):
         """Returns the owner of the trashed item."""
 

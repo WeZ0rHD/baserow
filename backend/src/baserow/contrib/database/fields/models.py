@@ -1012,3 +1012,29 @@ class DuplicateFieldJob(
 
 
 SpecificFieldForUpdate = NewType("SpecificFieldForUpdate", Field)
+
+
+class AiField(Field):
+    ai_generative_ai_type = models.CharField(
+        max_length=32,
+        blank=True,
+        null=True,
+        help_text="The generative AI provider type used to generate the values.",
+    )
+    ai_generative_ai_model = models.CharField(
+        max_length=64,
+        blank=True,
+        null=True,
+        help_text="The generative AI model used to generate the values.",
+    )
+    ai_output_type = models.CharField(
+        max_length=16,
+        default="text",
+        help_text="The type of the generated output.",
+    )
+    ai_prompt = models.TextField(
+        blank=True,
+        default="",
+        help_text="The prompt sent to the AI model. Can reference other fields "
+        "with field_{id}.",
+    )

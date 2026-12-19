@@ -595,6 +595,9 @@ class UpdateViewSerializer(serializers.ModelSerializer):
             "filter_type",
             "filters_disabled",
             "public_view_password",
+            "public",
+            "show_logo",
+            "allow_public_export",
             "ownership_type",
         )
         extra_kwargs = {

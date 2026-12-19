@@ -1,4 +1,8 @@
-from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_404_NOT_FOUND
+from rest_framework.status import (
+    HTTP_400_BAD_REQUEST,
+    HTTP_403_FORBIDDEN,
+    HTTP_404_NOT_FOUND,
+)
 
 ERROR_ROW_DOES_NOT_EXIST = (
     "ERROR_ROW_DOES_NOT_EXIST",
@@ -26,4 +30,15 @@ ERROR_CANNOT_DELETE_ROWS_IN_TABLE = (
     "ERROR_CANNOT_DELETE_ROWS_IN_TABLE",
     HTTP_400_BAD_REQUEST,
     "It is not possible to delete a row in the provided table.",
+)
+
+ERROR_ROW_COMMENT_DOES_NOT_EXIST = (
+    "ERROR_ROW_COMMENT_DOES_NOT_EXIST",
+    HTTP_404_NOT_FOUND,
+    "The row comment {e.comment_id} does not exist.",
+)
+ERROR_ROW_COMMENT_NOT_OWNED = (
+    "ERROR_ROW_COMMENT_NOT_OWNED",
+    HTTP_403_FORBIDDEN,
+    "You can only modify comments you wrote.",
 )

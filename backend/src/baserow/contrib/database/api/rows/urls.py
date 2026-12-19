@@ -4,6 +4,8 @@ from .views import (
     BatchDeleteRowsView,
     BatchRowsView,
     RowAdjacentView,
+    RowCommentItemView,
+    RowCommentView,
     RowHistoryView,
     RowMoveView,
     RowNamesView,
@@ -49,5 +51,15 @@ urlpatterns = [
         r"table/(?P<table_id>[0-9]+)/(?P<row_id>[0-9]+)/history/$",
         RowHistoryView.as_view(),
         name="history",
+    ),
+    re_path(
+        r"table/(?P<table_id>[0-9]+)/(?P<row_id>[0-9]+)/comments/$",
+        RowCommentView.as_view(),
+        name="comments",
+    ),
+    re_path(
+        r"table/(?P<table_id>[0-9]+)/(?P<row_id>[0-9]+)/comments/(?P<comment_id>[0-9]+)/$",
+        RowCommentItemView.as_view(),
+        name="comment",
     ),
 ]

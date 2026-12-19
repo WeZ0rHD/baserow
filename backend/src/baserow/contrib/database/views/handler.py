@@ -719,7 +719,15 @@ class ViewHandler(metaclass=baserow_trace_methods(tracer)):
             ),
         )
 
-        return views
+        def has_access(view):
+            ownership_type = view_ownership_type_registry.registry.get(
+                view.ownership_type
+            )
+            return ownership_type is None or ownership_type.can_user_access_view(
+                user, view
+            )
+
+        return [view for view in views if has_access(view)]
 
     def before_field_type_change(self, field: Field):
         """
@@ -828,6 +836,15 @@ class ViewHandler(metaclass=baserow_trace_methods(tracer)):
         """
 
         view = self.get_view(view_id, view_model, base_queryset, table_id=table_id)
+
+        ownership_type = view_ownership_type_registry.registry.get(
+            view.ownership_type
+        )
+        if ownership_type is not None and not ownership_type.can_user_access_view(
+            user, view
+        ):
+            raise ViewDoesNotExist(view_id)
+
         CoreHandler().check_permissions(
             user,
             ReadViewOperationType.type,
@@ -1130,6 +1147,7 @@ class ViewHandler(metaclass=baserow_trace_methods(tracer)):
             "filter_type",
             "filters_disabled",
             "public_view_password",
+            "public",
             "show_logo",
             "allow_public_export",
         ] + view_type.allowed_fields

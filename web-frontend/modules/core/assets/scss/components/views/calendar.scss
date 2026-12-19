@@ -1,0 +1,118 @@
+.calendar-view {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: $white;
+
+  @include absolute(0);
+}
+
+.calendar-view__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.calendar-view__title {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.calendar-view__navigation {
+  display: flex;
+  gap: 8px;
+}
+
+.calendar-view__navigation-button {
+  padding: 4px 10px;
+  border: 1px solid $palette-neutral-300;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $palette-neutral-50;
+  }
+}
+
+.calendar-view__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-top: 1px solid $palette-neutral-300;
+  border-bottom: 1px solid $palette-neutral-300;
+}
+
+.calendar-view__weekday {
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: $palette-neutral-500;
+  text-transform: capitalize;
+}
+
+.calendar-view__weeks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.calendar-view__week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  flex: 1;
+  min-height: 90px;
+}
+
+.calendar-view__day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-right: 1px solid $palette-neutral-300;
+  border-bottom: 1px solid $palette-neutral-300;
+  overflow-y: auto;
+
+  &--outside {
+    background-color: $palette-neutral-50;
+
+    .calendar-view__day-number {
+      color: $palette-neutral-500;
+    }
+  }
+
+  &--today .calendar-view__day-number {
+    background-color: $palette-blue-500;
+    color: $white;
+  }
+}
+
+.calendar-view__day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.calendar-view__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calendar-view__row {
+  @extend %ellipsis;
+
+  padding: 3px 6px;
+  background-color: $palette-blue-100;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $palette-blue-200;
+  }
+}

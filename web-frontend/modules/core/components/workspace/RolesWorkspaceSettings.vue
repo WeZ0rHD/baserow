@@ -1,0 +1,148 @@
+<template>
+  <div class="workspace-roles">
+    <h2 class="workspace-roles__title">{{ $t('workspaceRoles.title') }}</h2>
+    <p class="workspace-roles__description">
+      {{ $t('workspaceRoles.description') }}
+    </p>
+    <div class="workspace-roles__create margin-bottom-2">
+      <FormInput
+        v-model="newRoleName"
+        :placeholder="$t('workspaceRoles.namePlaceholder')"
+        class="margin-right-1"
+        @keydown.enter.prevent="createRole"
+      />
+      <Button
+        type="primary"
+        :disabled="newRoleName.trim() === '' || creating"
+        @click="createRole"
+      >
+        {{ $t('workspaceRoles.create') }}
+      </Button>
+    </div>
+    <table v-if="roles.length" class="workspace-roles__table">
+      <thead>
+        <tr>
+          <th>{{ $t('workspaceRoles.name') }}</th>
+          <th>{{ $t('workspaceRoles.permissions') }}</th>
+          <th></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="role in roles" :key="role.id">
+          <td>{{ role.name }}</td>
+          <td>{{ (role.permissions || []).join(', ') || '-' }}</td>
+          <td class="workspace-roles__assign">
+            <Dropdown
+              :placeholder="$t('workspaceRoles.assignTo')"
+              class="dropdown--tiny"
+              @input="assignRole(role, $event)"
+            >
+              <DropdownItem
+                v-for="member in workspaceMembers"
+                :key="member.id"
+                :name="member.name"
+                :value="member.id"
+              ></DropdownItem>
+            </Dropdown>
+          </td>
+          <td class="workspace-roles__actions">
+            <a @click="deleteRole(role)"><i class="iconoir-bin"></i></a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div v-else class="workspace-roles__empty">
+      {{ $t('workspaceRoles.empty') }}
+    </div>
+  </div>
+</template>
+
+<script>
+import WorkspaceRoleService from '@baserow/modules/core/services/workspaceRoles'
+import { notifyIf } from '@baserow/modules/core/utils/error'
+
+export default {
+  name: 'RolesWorkspaceSettings',
+  props: {
+    workspace: {
+      type: Object,
+      required: true,
+    },
+  },
+  data() {
+    return {
+      roles: [],
+      newRoleName: '',
+      creating: false,
+    }
+  },
+  computed: {
+    workspaceMembers() {
+      if (!this.workspace.users) {
+        return []
+      }
+      return this.workspace.users.map((member) => ({
+        id: member.user_id,
+        name: member.name,
+      }))
+    },
+  },
+  async mounted() {
+    await this.fetchRoles()
+  },
+  methods: {
+    async fetchRoles() {
+      try {
+        const { data } = await WorkspaceRoleService(this.$client).fetchAll(
+          this.workspace.id
+        )
+        this.roles = data
+      } catch (error) {
+        notifyIf(error, 'workspace')
+      }
+    },
+    async createRole() {
+      const name = this.newRoleName.trim()
+      if (name === '' || this.creating) {
+        return
+      }
+      this.creating = true
+      try {
+        const { data } = await WorkspaceRoleService(this.$client).create(
+          this.workspace.id,
+          { name, permissions: [] }
+        )
+        this.roles.push(data)
+        this.newRoleName = ''
+      } catch (error) {
+        notifyIf(error, 'workspace')
+      } finally {
+        this.creating = false
+      }
+    },
+    async deleteRole(role) {
+      try {
+        await WorkspaceRoleService(this.$client).delete(
+          this.workspace.id,
+          role.id
+        )
+        this.roles = this.roles.filter((item) => item.id !== role.id)
+      } catch (error) {
+        notifyIf(error, 'workspace')
+      }
+    },
+    async assignRole(role, userId) {
+      try {
+        await WorkspaceRoleService(this.$client).assign(
+          this.workspace.id,
+          role.id,
+          userId
+        )
+      } catch (error) {
+        notifyIf(error, 'workspace')
+      }
+    },
+  },
+}
+</script>

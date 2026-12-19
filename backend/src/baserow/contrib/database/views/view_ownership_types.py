@@ -66,3 +66,41 @@ class CollaborativeViewOwnershipType(ViewOwnershipType):
                 )
 
         return views
+
+
+class PersonalViewOwnershipType(ViewOwnershipType):
+    """
+    Represents views that are personal: only the user who created them can see and
+    access them.
+    """
+
+    type = "personal"
+
+    def change_ownership_type(self, user: AbstractUser, view: View) -> View:
+        view.ownership_type = self.type
+        # The previous permission check (when updating the view) was done using
+        # the old ownership_type. Verify that the user has permission to update
+        # the view with the new one as well:
+        CoreHandler().check_permissions(
+            user,
+            UpdateViewOperationType.type,
+            workspace=view.table.database.workspace,
+            context=view,
+        )
+        view.owned_by = user
+        return view
+
+    def can_user_access_view(
+        self, user: Optional[AbstractUser], view: View
+    ) -> bool:
+        if user is None or not getattr(user, "is_authenticated", False):
+            return False
+        return view.owned_by_id == user.id
+
+    def should_broadcast_signal_to(self, view: View):
+        # Personal views are only visible to their owner, so there is no need to
+        # broadcast the changes to all the users of the table.
+        return "", None
+
+    def get_trashed_item_owner(self, view):
+        return view.owned_by

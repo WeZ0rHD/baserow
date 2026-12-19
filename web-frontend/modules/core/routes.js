@@ -116,6 +116,16 @@ export const routes = [
             path: 'invites',
             file: path.resolve(__dirname, 'pages/settings/invites.vue'),
           },
+          {
+            name: 'settings-audit-logs',
+            path: 'audit-logs',
+            file: path.resolve(__dirname, 'pages/settings/auditLogs.vue'),
+          },
+          {
+            name: 'settings-roles',
+            path: 'roles',
+            file: path.resolve(__dirname, 'pages/settings/roles.vue'),
+          },
         ],
       },
     ],

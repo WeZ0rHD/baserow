@@ -288,3 +288,40 @@ export class ViewDeletedWebhookEventType extends WebhookEventType {
     return payload
   }
 }
+
+export class RowsEnteredViewWebhookEventType extends WebhookEventType {
+  static getType() {
+    return 'rows.entered_view'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('webhook.eventType.rowsEnteredView')
+  }
+
+  getExamplePayload(database, table, rowExample) {
+    const payload = super.getExamplePayload(database, table, rowExample)
+    payload.views = [
+      {
+        id: 1,
+        name: 'View',
+        items: [rowExample],
+      },
+    ]
+    return payload
+  }
+
+  getHasRelatedView() {
+    return true
+  }
+
+  getRelatedViewPlaceholder() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('webhookForm.triggerWhenRowEnterView')
+  }
+
+  getRelatedViewHelpText() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('webhookForm.helpTriggerWhenRowEnterView')
+  }
+}

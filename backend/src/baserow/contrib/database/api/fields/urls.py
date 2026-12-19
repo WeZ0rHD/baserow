@@ -3,6 +3,7 @@ from django.urls import re_path
 from baserow.contrib.database.fields.registries import field_type_registry
 
 from .views import (
+    AiFieldGenerateView,
     AsyncDuplicateFieldView,
     ChangePrimaryFieldView,
     FieldsView,
@@ -24,6 +25,11 @@ urlpatterns = field_type_registry.api_urls + [
         r"(?P<field_id>[0-9]+)/unique_row_values/$",
         UniqueRowValueFieldView.as_view(),
         name="unique_row_values",
+    ),
+    re_path(
+        r"(?P<field_id>[0-9]+)/generate/$",
+        AiFieldGenerateView.as_view(),
+        name="generate",
     ),
     re_path(r"(?P<field_id>[0-9]+)/$", FieldView.as_view(), name="item"),
     re_path(

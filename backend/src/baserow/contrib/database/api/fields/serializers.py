@@ -624,3 +624,20 @@ class PasswordFieldAuthenticationResponseSerializer(serializers.Serializer):
     is_correct = serializers.BooleanField(
         help_text="Indicates whether the provided password is correct.",
     )
+
+
+class AiFieldGenerateSerializer(serializers.Serializer):
+    row_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        required=False,
+        allow_null=True,
+        help_text="The ids of the rows to generate values for. If omitted, all "
+        "rows of the table are used.",
+    )
+    limit = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        min_value=1,
+        max_value=200,
+        help_text="The maximum number of rows to generate values for.",
+    )

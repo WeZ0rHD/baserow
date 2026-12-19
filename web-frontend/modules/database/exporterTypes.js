@@ -117,3 +117,72 @@ export class CSVTableExporterType extends TableExporterType {
     return [GridViewType.getType()]
   }
 }
+
+export class JsonTableExporterType extends TableExporterType {
+  static getType() {
+    return 'json'
+  }
+
+  getIconClass() {
+    return 'baserow-icon-file-code'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('exporterType.json')
+  }
+
+  getCanExportTable() {
+    return true
+  }
+
+  getSupportedViews() {
+    return [GridViewType.getType()]
+  }
+}
+
+export class XmlTableExporterType extends TableExporterType {
+  static getType() {
+    return 'xml'
+  }
+
+  getIconClass() {
+    return 'baserow-icon-file-code'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('exporterType.xml')
+  }
+
+  getCanExportTable() {
+    return true
+  }
+
+  getSupportedViews() {
+    return [GridViewType.getType()]
+  }
+}
+
+export class ExcelTableExporterType extends TableExporterType {
+  static getType() {
+    return 'excel'
+  }
+
+  getIconClass() {
+    return 'baserow-icon-file-excel'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('exporterType.excel')
+  }
+
+  getCanExportTable() {
+    return true
+  }
+
+  getSupportedViews() {
+    return [GridViewType.getType()]
+  }
+}

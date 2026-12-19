@@ -45,3 +45,16 @@ class InvalidRowLength(Exception):
 
     def __init__(self, row_idx: int):
         self.row_idx = row_idx
+
+class RowCommentDoesNotExist(Exception):
+    """Raised when trying to get a row comment that doesn't exist."""
+
+    def __init__(self, comment_id, *args, **kwargs):
+        self.comment_id = comment_id
+        super().__init__(
+            f"The row comment {comment_id} does not exist.", *args, **kwargs
+        )
+
+
+class RowCommentNotOwned(Exception):
+    """Raised when trying to modify a row comment the user didn't write."""

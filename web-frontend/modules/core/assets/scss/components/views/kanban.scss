@@ -1,0 +1,88 @@
+.kanban-view {
+  overflow: hidden;
+  background-color: $white;
+
+  @include absolute(0);
+}
+
+.kanban-view__columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  height: 100%;
+  padding: 16px;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+
+.kanban-view__column {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 300px;
+  max-height: 100%;
+  background-color: $palette-neutral-50;
+  border: 1px solid $palette-neutral-300;
+  border-radius: 8px;
+
+  &--drop {
+    border-color: $palette-blue-500;
+    background-color: $palette-blue-100;
+  }
+}
+
+.kanban-view__column-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  font-weight: 600;
+}
+
+.kanban-view__column-color {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: 0 0 10px;
+}
+
+.kanban-view__column-name {
+  @extend %ellipsis;
+}
+
+.kanban-view__column-count {
+  margin-left: auto;
+  color: $palette-neutral-500;
+  font-weight: 400;
+}
+
+.kanban-view__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+}
+
+.kanban-view__card {
+  background-color: $white;
+  border: 1px solid $palette-neutral-300;
+  border-radius: 6px;
+  padding: 10px 12px;
+  cursor: pointer;
+
+  @include elevation($elevation-low);
+
+  &:hover {
+    border-color: $palette-neutral-500;
+  }
+}
+
+.kanban-view__card-title {
+  font-weight: 500;
+}
+
+.kanban-view__card-field {
+  margin-top: 4px;
+  color: $palette-neutral-500;
+  font-size: 12px;
+}

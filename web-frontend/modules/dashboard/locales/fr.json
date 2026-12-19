@@ -11,7 +11,10 @@
         "addWidget": "Ajouter un widget"
     },
     "dashboardHeaderMenuItems": {
-        "editMode": "Mode édition"
+        "editMode": "Mode édition",
+        "share": "Partager",
+        "publicLink": "Lien public",
+        "copyLink": "Copier"
     },
     "createWidgetModal": {
         "title": "Ajouter un nouveau widget"
@@ -21,6 +24,14 @@
     },
     "summaryWidget": {
         "name": "Résumé"
+    },
+    "chartWidget": {
+        "name": "Graphique",
+        "noData": "Aucune donnée à afficher pour le moment.",
+        "chartType": "Type de graphique",
+        "bar": "Barres",
+        "line": "Ligne",
+        "pie": "Camembert"
     },
     "emptyDashboardSidebar": {
         "title": "Aucun élément sélectionné",

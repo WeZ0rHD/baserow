@@ -10,7 +10,6 @@ import LocalBaserowUpdateRowServiceForm from '@baserow/modules/integrations/loca
 import LocalBaserowDeleteRowServiceForm from '@baserow/modules/integrations/localBaserow/components/services/LocalBaserowDeleteRowServiceForm'
 import { uuid } from '@baserow/modules/core/utils/string'
 import LocalBaserowAdhocHeader from '@baserow/modules/integrations/localBaserow/components/integrations/LocalBaserowAdhocHeader'
-import { DistributionViewAggregationType } from '@baserow/modules/database/viewAggregationTypes'
 import LocalBaserowSignalTriggerServiceForm from '@baserow/modules/integrations/localBaserow/components/services/LocalBaserowSignalTriggerServiceForm'
 import LocalBaserowGetRowForm from '@baserow/modules/integrations/localBaserow/components/services/LocalBaserowGetRowForm'
 import LocalBaserowListRowsForm from '@baserow/modules/integrations/localBaserow/components/services/LocalBaserowListRowsForm'
@@ -342,11 +341,11 @@ export class LocalBaserowAggregateRowsServiceType extends DataSourceLocalBaserow
   }
 
   /**
-   * Local Baserow aggregate rows does not currently support the distribution
-   * aggregation type, this will be resolved in a future release.
+   * All aggregation types are supported, including the distribution
+   * aggregation that powers chart widgets.
    */
   get unsupportedAggregationTypes() {
-    return [DistributionViewAggregationType.getType()]
+    return []
   }
 
   getResult(service, data) {

@@ -11,9 +11,13 @@ import {
   GridViewType,
   GalleryViewType,
   FormViewType,
+  KanbanViewType,
+  CalendarViewType,
+  TimelineViewType,
 } from '@baserow/modules/database/viewTypes'
 import {
   TextFieldType,
+  AiFieldType,
   LongTextFieldType,
   URLFieldType,
   EmailFieldType,
@@ -146,11 +150,13 @@ import {
 import {
   ICalCalendarDataSyncType,
   PostgreSQLDataSyncType,
+  BaserowDataSyncType,
 } from '@baserow/modules/database/dataSyncTypes'
 import {
   RowsCreatedWebhookEventType,
   RowsUpdatedWebhookEventType,
   RowsDeletedWebhookEventType,
+  RowsEnteredViewWebhookEventType,
   FieldCreatedWebhookEventType,
   FieldUpdatedWebhookEventType,
   FieldDeletedWebhookEventType,
@@ -174,7 +180,18 @@ import {
 
 import { APITokenSettingsType } from '@baserow/modules/database/settingsTypes'
 
-import { CSVTableExporterType } from '@baserow/modules/database/exporterTypes'
+import {
+  CSVTableExporterType,
+  JsonTableExporterType,
+  XmlTableExporterType,
+  ExcelTableExporterType,
+} from '@baserow/modules/database/exporterTypes'
+import {
+  RowViewDecoratorType,
+} from '@baserow/modules/database/viewDecorators'
+import {
+  SingleSelectDecoratorValueProviderType,
+} from '@baserow/modules/database/decoratorValueProviders'
 import {
   BaserowAdd,
   BaserowAnd,
@@ -319,17 +336,27 @@ import {
   MedianViewAggregationType,
   DistributionViewAggregationType,
 } from '@baserow/modules/database/viewAggregationTypes'
-import { FormViewFormModeType } from '@baserow/modules/database/formViewModeTypes'
-import { CollaborativeViewOwnershipType } from '@baserow/modules/database/viewOwnershipTypes'
+import {
+  FormViewFormModeType,
+  SurveyFormModeType,
+} from '@baserow/modules/database/formViewModeTypes'
+import {
+  CollaborativeViewOwnershipType,
+  PersonalViewOwnershipType,
+} from '@baserow/modules/database/viewOwnershipTypes'
 import { DatabasePlugin } from '@baserow/modules/database/plugins'
 import {
   CollaboratorAddedToRowNotificationType,
   FormSubmittedNotificationType,
+  RowCommentMentionNotificationType,
   UserMentionInRichTextFieldNotificationType,
   WebhookDeactivatedNotificationType,
   WebhookPayloadTooLargedNotificationType,
 } from '@baserow/modules/database/notificationTypes'
-import { HistoryRowModalSidebarType } from '@baserow/modules/database/rowModalSidebarTypes'
+import {
+  CommentsRowModalSidebarType,
+  HistoryRowModalSidebarType,
+} from '@baserow/modules/database/rowModalSidebarTypes'
 import { FieldsDataProviderType } from '@baserow/modules/database/dataProviderTypes'
 
 import {
@@ -407,6 +434,9 @@ export default defineNuxtPlugin({
     $registry.register('view', new GridViewType(context))
     $registry.register('view', new GalleryViewType(context))
     $registry.register('view', new FormViewType(context))
+    $registry.register('view', new KanbanViewType(context))
+    $registry.register('view', new CalendarViewType(context))
+    $registry.register('view', new TimelineViewType(context))
     $registry.register('viewFilter', new EqualViewFilterType(context))
     $registry.register('viewFilter', new NotEqualViewFilterType(context))
     $registry.register(
@@ -669,8 +699,13 @@ export default defineNuxtPlugin({
       'viewOwnershipType',
       new CollaborativeViewOwnershipType(context)
     )
+    $registry.register(
+      'viewOwnershipType',
+      new PersonalViewOwnershipType(context)
+    )
 
     $registry.register('field', new TextFieldType(context))
+    $registry.register('field', new AiFieldType(context))
     $registry.register('field', new LongTextFieldType(context))
     $registry.register('field', new LinkRowFieldType(context))
     $registry.register('field', new NumberFieldType(context))
@@ -717,11 +752,25 @@ export default defineNuxtPlugin({
     $registry.register('importer', new JSONImporterType(context))
     $registry.register('dataSync', new ICalCalendarDataSyncType(context))
     $registry.register('dataSync', new PostgreSQLDataSyncType(context))
+    $registry.register('dataSync', new BaserowDataSyncType(context))
     $registry.register('settings', new APITokenSettingsType(context))
     $registry.register('exporter', new CSVTableExporterType(context))
+    $registry.register('exporter', new JsonTableExporterType(context))
+    $registry.register('exporter', new XmlTableExporterType(context))
+    $registry.register('exporter', new ExcelTableExporterType(context))
+    $registry.register('viewDecorator', new RowViewDecoratorType(context))
+    $registry.register(
+      'decoratorValueProvider',
+      new SingleSelectDecoratorValueProviderType(context)
+    )
     $registry.register('webhookEvent', new RowsCreatedWebhookEventType(context))
     $registry.register('webhookEvent', new RowsUpdatedWebhookEventType(context))
     $registry.register('webhookEvent', new RowsDeletedWebhookEventType(context))
+    $registry.register('webhookEvent', new RowsEnteredViewWebhookEventType(context))
+    $registry.register(
+      'notification',
+      new RowCommentMentionNotificationType(context)
+    )
     $registry.register(
       'webhookEvent',
       new FieldCreatedWebhookEventType(context)
@@ -973,6 +1022,7 @@ export default defineNuxtPlugin({
     )
 
     $registry.register('formViewMode', new FormViewFormModeType(context))
+    $registry.register('formViewMode', new SurveyFormModeType(context))
 
     $registry.register(
       'databaseDataProvider',
@@ -1004,6 +1054,10 @@ export default defineNuxtPlugin({
     $registry.register(
       'rowModalSidebar',
       new HistoryRowModalSidebarType(context)
+    )
+    $registry.register(
+      'rowModalSidebar',
+      new CommentsRowModalSidebarType(context)
     )
 
     $registry.register('onboarding', new DatabaseOnboardingType(context))

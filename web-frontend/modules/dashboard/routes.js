@@ -11,4 +11,9 @@ export const routes = [
     //   return p
     // },
   },
+  {
+    name: 'dashboard-public',
+    path: '/public/dashboard/:slug',
+    file: path.resolve(__dirname, 'pages/publicDashboard.vue'),
+  },
 ]

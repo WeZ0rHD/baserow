@@ -2,6 +2,7 @@ from copy import deepcopy
 from typing import Dict, List
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db.models.base import ModelBase
 
@@ -12,7 +13,7 @@ from baserow.api.search.serializers import SearchQueryParamSerializer
 from baserow.api.utils import get_serializer_class
 from baserow.contrib.database.api.rows.fields import UserFieldNamesField
 from baserow.contrib.database.fields.registries import field_type_registry
-from baserow.contrib.database.rows.models import RowHistory
+from baserow.contrib.database.rows.models import RowComment, RowHistory
 from baserow.contrib.database.rows.registries import (
     RowMetadataType,
     row_metadata_registry,
@@ -649,3 +650,41 @@ class RowHistorySerializer(serializers.ModelSerializer):
             "after",
             "fields_metadata",
         ]
+
+
+class RowCommentUserSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(source="first_name", read_only=True)
+
+    class Meta:
+        model = get_user_model()
+        fields = ("id", "name")
+
+
+class RowCommentSerializer(serializers.ModelSerializer):
+    user = RowCommentUserSerializer(read_only=True)
+
+    class Meta:
+        model = RowComment
+        fields = ("id", "row_id", "message", "user", "created_on", "updated_on")
+
+
+class RowCommentCreateSerializer(serializers.Serializer):
+    message = serializers.CharField(
+        allow_blank=False,
+        max_length=10000,
+        help_text="The content of the comment.",
+    )
+    mentioned_user_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        required=False,
+        default=list,
+        help_text="The ids of the users mentioned in the comment.",
+    )
+
+
+class RowCommentUpdateSerializer(serializers.Serializer):
+    message = serializers.CharField(
+        allow_blank=False,
+        max_length=10000,
+        help_text="The content of the comment.",
+    )

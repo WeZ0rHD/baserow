@@ -343,6 +343,13 @@ class WorkspaceUser(
         max_length=32,
         help_text="The permissions that the user has within the workspace.",
     )
+    role = models.ForeignKey(
+        "core.WorkspaceRole",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        help_text="The custom role assigned to the user in this workspace, if any.",
+    )
 
     def get_parent(self):
         return self.workspace
@@ -855,3 +862,36 @@ class SchemaOperation(CreatedAndUpdatedOnMixin, models.Model):
 
     class Meta:
         unique_together = [["content_type_id", "operation"]]
+
+
+class WorkspaceRole(models.Model):
+    """
+    A custom role defined per workspace, bundling a set of operation type
+    permissions that can be assigned to workspace members.
+    """
+
+    workspace = models.ForeignKey(
+        "core.Workspace",
+        on_delete=models.CASCADE,
+        help_text="The workspace the role belongs to.",
+    )
+    name = models.CharField(max_length=255, help_text="The name of the role.")
+    permissions = models.JSONField(
+        default=list,
+        help_text="The list of operation types allowed by this role.",
+    )
+    order = models.SmallIntegerField(
+        default=32767,
+        help_text="The order of the role in the list. Lower value is first.",
+    )
+    created_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        help_text="The user who created the role.",
+    )
+
+    class Meta:
+        ordering = ("order", "id")
+        unique_together = ("workspace", "name")

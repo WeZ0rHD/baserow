@@ -167,7 +167,7 @@
         "multipleSelectCheckboxes": "Cases à cocher",
         "duration": "Durée",
         "password": "Mot de passe",
-        "ai": "Prompt pour l'IA",
+        "ai": "IA",
         "multipleCollaboratorsCheckboxes": "Cases à cocher",
         "multipleCollaboratorsDropdown": "Liste déroulante",
         "formViewEditRow": "Lien vers un formulaire d'édition",
@@ -321,10 +321,33 @@
         "grid": "Tableau",
         "gallery": "Galerie",
         "form": "Formulaire",
+        "kanban": "Kanban",
+        "calendar": "Calendrier",
+        "timeline": "Chronologie",
         "sharing": {
             "linkName": "la vue",
             "formLinkName": "le formulaire"
         }
+    },
+    "kanbanView": {
+        "noValue": "Sans valeur"
+    },
+    "kanbanViewHeader": {
+        "groupBy": "Grouper par",
+        "customizeCards": "Personnaliser les cartes"
+    },
+    "calendarViewHeader": {
+        "dateField": "Champ date"
+    },
+    "timelineViewHeader": {
+        "startDateField": "Champ date de début",
+        "endDateField": "Champ date de fin"
+    },
+    "calendarView": {
+        "today": "Aujourd'hui"
+    },
+    "timelineView": {
+        "noDateField": "Cette vue chronologique a besoin d'un champ date pour placer les lignes. Ajoute un champ date ou configure-le dans les réglages de la vue."
     },
     "premium": {
         "deactivated": "Désactivé"
@@ -356,6 +379,7 @@
             "rowsCreated": "Des lignes sont créées",
             "rowsUpdated": "Des lignes sont mises à jour",
             "rowsDeleted": "Des lignes sont supprimées",
+            "rowsEnteredView": "Une ligne entre dans une vue",
             "fieldCreated": "Champs ajouté",
             "fieldUpdated": "Champs mis à jour",
             "fieldDeleted": "Champs supprimé",
@@ -501,7 +525,79 @@
         "apiDocs": "Liste toutes les tables"
     },
     "exporterType": {
-        "csv": "Exporter vers CSV"
+        "csv": "Exporter vers CSV",
+        "json": "Exporter vers JSON",
+        "xml": "Exporter vers XML",
+        "excel": "Exporter vers Excel"
+    },
+    "viewDecoratorType": {
+        "row": "Couleur de ligne",
+        "rowDescription": "Colore toute la ligne selon la valeur d'un champ."
+    },
+    "decoratorValueProviderType": {
+        "singleSelect": "Sélection simple",
+        "singleSelectDescription": "Utilise la couleur d'une option de sélection simple."
+    },
+    "singleSelectValueProviderForm": {
+        "field": "Champ"
+    },
+    "aiField": {
+        "generate": "Générer"
+    },
+    "aiFieldForm": {
+        "prompt": "Prompt",
+        "promptPlaceholder": "Décrivez ce que l'IA doit générer. Utilisez field_{id} pour référencer un autre champ de la ligne.",
+        "provider": "Fournisseur IA",
+        "defaultProvider": "Fournisseur par défaut",
+        "model": "Modèle IA",
+        "modelPlaceholder": "ex. gpt-4"
+    },
+    "rowComments": {
+        "empty": "Aucun commentaire pour le moment.",
+        "placeholder": "Écrire un commentaire...",
+        "mention": "Mentionner quelqu'un...",
+        "submit": "Commenter",
+        "edit": "Modifier",
+        "delete": "Supprimer",
+        "save": "Enregistrer",
+        "cancel": "Annuler"
+    },
+    "rowCommentsSidebar": {
+        "name": "Commentaires"
+    },
+    "dashboardFilters": {
+        "filters": "Filtres",
+        "field": "Champ",
+        "type": "Type de filtre",
+        "value": "Valeur",
+        "valuePlaceholder": "Valeur du filtre",
+        "add": "Ajouter le filtre"
+    },
+    "workspaceSettingType": {
+        "auditLogs": "Journaux d'audit",
+        "roles": "Rôles"
+    },
+    "workspaceRoles": {
+        "title": "Rôles personnalisés",
+        "description": "Les rôles donnent des permissions supplémentaires aux membres du workspace.",
+        "namePlaceholder": "Nom du rôle",
+        "create": "Créer le rôle",
+        "name": "Nom",
+        "permissions": "Permissions",
+        "assignTo": "Assigner à...",
+        "empty": "Aucun rôle personnalisé pour le moment."
+    },
+    "auditLogs": {
+        "title": "Journaux d'audit",
+        "description": "Les actions réalisées par les membres de ce workspace.",
+        "user": "Utilisateur",
+        "action": "Action",
+        "date": "Date",
+        "empty": "Aucune action enregistrée pour le moment.",
+        "loadMore": "Charger plus"
+    },
+    "rowCommentMentionNotification": {
+        "title": "{sender} vous a mentionné dans un commentaire"
     },
     "previewType": {
         "imageBrowser": "Ouvrir dans le navigateur",

@@ -1,4 +1,6 @@
 import { Registerable } from '@baserow/modules/core/registry'
+import SingleSelectValueProviderForm from '@baserow/modules/database/components/view/decorators/SingleSelectValueProviderForm'
+import { RowViewDecoratorType } from '@baserow/modules/database/viewDecorators'
 
 export class DecoratorValueProviderType extends Registerable {
   /**
@@ -107,5 +109,47 @@ export class DecoratorValueProviderType extends Registerable {
       type: this.type,
       name: this.getName(),
     }
+  }
+}
+
+export class SingleSelectDecoratorValueProviderType extends DecoratorValueProviderType {
+  static getType() {
+    return 'single_select'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('decoratorValueProviderType.singleSelect')
+  }
+
+  getDescription() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('decoratorValueProviderType.singleSelectDescription')
+  }
+
+  getIconClass() {
+    return 'baserow-icon-single-select'
+  }
+
+  getCompatibleDecoratorTypes() {
+    return [RowViewDecoratorType]
+  }
+
+  getFormComponent() {
+    return SingleSelectValueProviderForm
+  }
+
+  getDefaultConfiguration({ fields }) {
+    const field = fields.find((f) => f.type === 'single_select')
+    return { field_id: field ? field.id : null }
+  }
+
+  getValue({ options, fields, row }) {
+    const field = fields.find((f) => f.id === options.field_id)
+    if (!field) {
+      return null
+    }
+    const value = row[`field_${field.id}`]
+    return value && typeof value === 'object' ? value.color : null
   }
 }

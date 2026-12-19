@@ -1,0 +1,35 @@
+.grid-field-ai {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  @include absolute(0);
+}
+
+.grid-field-ai__value {
+  @extend %ellipsis;
+
+  flex: 1;
+}
+
+.grid-field-ai__generate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: $palette-neutral-500;
+  cursor: pointer;
+
+  &:hover {
+    color: $palette-blue-500;
+    background-color: $palette-neutral-50;
+  }
+
+  &--loading {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}

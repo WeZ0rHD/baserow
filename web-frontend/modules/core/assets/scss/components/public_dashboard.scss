@@ -1,0 +1,76 @@
+.public-dashboard {
+  min-height: 100vh;
+  background-color: $palette-neutral-50;
+}
+
+.public-dashboard__content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.public-dashboard__title {
+  margin-bottom: 8px;
+}
+
+.public-dashboard__description {
+  margin-bottom: 24px;
+  color: $palette-neutral-500;
+}
+
+.public-dashboard__widgets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.public-dashboard__widget {
+  background-color: $white;
+  border: 1px solid $palette-neutral-300;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.public-dashboard__widget-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.public-dashboard__widget-description {
+  color: $palette-neutral-500;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.public-dashboard__widget-summary {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.public-dashboard__widget-chart {
+  position: relative;
+  height: 220px;
+}
+
+.dashboard-share-context {
+  padding: 12px;
+  min-width: 320px;
+}
+
+.dashboard-share-context__row {
+  margin-bottom: 8px;
+}
+
+.dashboard-share-context__link {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dashboard-share-context__input {
+  flex: 1;
+  padding: 4px 8px;
+  border: 1px solid $palette-neutral-300;
+  border-radius: 4px;
+  font-size: 12px;
+}

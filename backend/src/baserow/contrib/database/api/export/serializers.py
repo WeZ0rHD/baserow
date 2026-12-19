@@ -148,8 +148,7 @@ class BaseExporterOptionsSerializer(serializers.Serializer):
     )
 
 
-class CsvExporterOptionsSerializer(BaseExporterOptionsSerializer):
-    # For ease of use we expect the JSON to contain human typeable forms of each
+class CsvExporterOptionsSerializer(BaseExporterOptionsSerializer):    # For ease of use we expect the JSON to contain human typeable forms of each
     # different separator instead of the unicode character itself. By using the
     # DisplayChoiceField we can then map this to the actual separator character by
     # having those be the second value of each choice tuple.
@@ -162,3 +161,19 @@ class CsvExporterOptionsSerializer(BaseExporterOptionsSerializer):
         default=True,
         help_text="Whether or not to generate a header row at the top of the csv file.",
     )
+
+
+class JsonExporterOptionsSerializer(BaseExporterOptionsSerializer):
+    pass
+
+
+class XmlExporterOptionsSerializer(BaseExporterOptionsSerializer):
+    xml_root_tag = fields.CharField(
+        required=False,
+        default="table",
+        help_text="The name of the root element of the generated XML document.",
+    )
+
+
+class ExcelExporterOptionsSerializer(BaseExporterOptionsSerializer):
+    pass

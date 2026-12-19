@@ -1,3 +1,5 @@
+import secrets
+
 from django.db import models
 
 from baserow.contrib.dashboard.data_sources.models import DashboardDataSource
@@ -9,6 +11,18 @@ __all__ = ["Dashboard", "DashboardDataSource", "SummaryWidget", "Widget"]
 
 class Dashboard(Application):
     description = models.TextField(blank=True, db_default="")
+    slug = models.SlugField(
+        default=secrets.token_urlsafe,
+        help_text="The unique slug where the dashboard can be accessed publicly on.",
+        unique=True,
+        db_index=True,
+    )
+    public = models.BooleanField(
+        default=False,
+        help_text="Indicates whether the dashboard is publicly accessible to "
+        "visitors.",
+        db_index=True,
+    )
 
     def get_parent(self):
         # Parent is the Application here even if it's at the "same" level

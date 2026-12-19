@@ -220,6 +220,11 @@ class DatabaseConfig(AppConfig):
         )
 
         field_type_registry.register(TextFieldType())
+
+        from .fields.ai_field_type import AiFieldType
+
+        field_type_registry.register(AiFieldType())
+
         field_type_registry.register(LongTextFieldType())
         field_type_registry.register(URLFieldType())
         field_type_registry.register(EmailFieldType())
@@ -289,6 +294,10 @@ class DatabaseConfig(AppConfig):
         field_aggregation_registry.register(VarianceFieldAggregationType())
         field_aggregation_registry.register(MedianFieldAggregationType())
 
+        from .fields.field_aggregations import DistributionFieldAggregationType
+
+        field_aggregation_registry.register(DistributionFieldAggregationType())
+
         from .fields.field_converters import (
             AutonumberFieldConverter,
             FileFieldConverter,
@@ -333,11 +342,21 @@ class DatabaseConfig(AppConfig):
         action_type_registry.register(DuplicateFieldActionType())
         action_type_registry.register(ChangePrimaryFieldActionType())
 
-        from .views.view_types import FormViewType, GalleryViewType, GridViewType
+        from .views.view_types import (
+            CalendarViewType,
+            FormViewType,
+            GalleryViewType,
+            GridViewType,
+            KanbanViewType,
+            TimelineViewType,
+        )
 
         view_type_registry.register(GridViewType())
         view_type_registry.register(GalleryViewType())
         view_type_registry.register(FormViewType())
+        view_type_registry.register(KanbanViewType())
+        view_type_registry.register(CalendarViewType())
+        view_type_registry.register(TimelineViewType())
 
         from .views.view_filters import (
             BooleanViewFilterType,
@@ -559,13 +578,21 @@ class DatabaseConfig(AppConfig):
         view_aggregation_type_registry.register(StdDevViewAggregationType())
         view_aggregation_type_registry.register(DistributionViewAggregationType())
 
-        from .views.form_view_mode_types import FormViewModeTypeForm
+        from .views.form_view_mode_types import (
+            FormViewModeTypeForm,
+            FormViewModeTypeSurvey,
+        )
 
         form_view_mode_registry.register(FormViewModeTypeForm())
+        form_view_mode_registry.register(FormViewModeTypeSurvey())
 
-        from .views.view_ownership_types import CollaborativeViewOwnershipType
+        from .views.view_ownership_types import (
+            CollaborativeViewOwnershipType,
+            PersonalViewOwnershipType,
+        )
 
         view_ownership_type_registry.register(CollaborativeViewOwnershipType())
+        view_ownership_type_registry.register(PersonalViewOwnershipType())
 
         from .application_types import DatabaseApplicationType
 
@@ -578,8 +605,20 @@ class DatabaseConfig(AppConfig):
         page_registry.register(RowPageType())
 
         from .export.table_exporters.csv_table_exporter import CsvTableExporter
+        from .export.table_exporters.excel_table_exporter import ExcelTableExporter
+        from .export.table_exporters.json_table_exporter import JsonTableExporter
+        from .export.table_exporters.xml_table_exporter import XmlTableExporter
 
         table_exporter_registry.register(CsvTableExporter())
+        table_exporter_registry.register(JsonTableExporter())
+        table_exporter_registry.register(XmlTableExporter())
+        table_exporter_registry.register(ExcelTableExporter())
+
+        from baserow.core.notifications.registries import notification_type_registry
+
+        from .rows.notification_types import RowCommentMentionNotificationType
+
+        notification_type_registry.register(RowCommentMentionNotificationType())
 
         from .trash.trash_types import (
             FieldTrashableItemType,
@@ -602,12 +641,14 @@ class DatabaseConfig(AppConfig):
         from .rows.webhook_event_types import (
             RowsCreatedEventType,
             RowsDeletedEventType,
+            RowsEnteredViewEventType,
             RowsUpdatedEventType,
         )
 
         webhook_event_type_registry.register(RowsCreatedEventType())
         webhook_event_type_registry.register(RowsUpdatedEventType())
         webhook_event_type_registry.register(RowsDeletedEventType())
+        webhook_event_type_registry.register(RowsEnteredViewEventType())
 
         from .fields.webhook_event_types import (
             FieldCreatedEventType,
@@ -716,6 +757,10 @@ class DatabaseConfig(AppConfig):
 
         data_sync_type_registry.register(ICalCalendarDataSyncType())
         data_sync_type_registry.register(PostgreSQLDataSyncType())
+
+        from .data_sync.baserow_data_sync_type import BaserowDataSyncType
+
+        data_sync_type_registry.register(BaserowDataSyncType())
 
         from baserow.contrib.database.table.usage_types import (
             TableWorkspaceStorageUsageItemType,
