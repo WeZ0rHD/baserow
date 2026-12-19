@@ -766,6 +766,10 @@ class DatabaseConfig(AppConfig):
 
         data_sync_type_registry.register(GithubDataSyncType())
 
+        from .data_sync.gitlab_data_sync_type import GitlabDataSyncType
+
+        data_sync_type_registry.register(GitlabDataSyncType())
+
         from baserow.contrib.database.table.usage_types import (
             TableWorkspaceStorageUsageItemType,
         )

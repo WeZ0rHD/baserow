@@ -143,3 +143,11 @@ class GithubDataSync(DataSync):
         max_length=255,
         help_text="The GitHub repository in the 'owner/name' format.",
     )
+
+
+class GitlabDataSync(DataSync):
+    gitlab_token = models.CharField(max_length=255)
+    gitlab_project_id = models.CharField(
+        max_length=255,
+        help_text="The id of the GitLab project to sync the issues from.",
+    )
