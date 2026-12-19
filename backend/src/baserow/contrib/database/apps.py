@@ -774,6 +774,10 @@ class DatabaseConfig(AppConfig):
 
         data_sync_type_registry.register(HubspotDataSyncType())
 
+        from .data_sync.jira_data_sync_type import JiraDataSyncType
+
+        data_sync_type_registry.register(JiraDataSyncType())
+
         from baserow.contrib.database.table.usage_types import (
             TableWorkspaceStorageUsageItemType,
         )

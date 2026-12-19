@@ -155,3 +155,10 @@ class GitlabDataSync(DataSync):
 
 class HubspotDataSync(DataSync):
     hubspot_token = models.CharField(max_length=255)
+
+
+class JiraDataSync(DataSync):
+    jira_url = models.URLField(max_length=2000)
+    jira_email = models.CharField(max_length=255)
+    jira_token = models.CharField(max_length=255)
+    jira_project_key = models.CharField(max_length=255, blank=True, default="")
