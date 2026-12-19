@@ -583,6 +583,11 @@
     "valuePlaceholder": "Filter value",
     "add": "Add filter"
   },
+  "dataScan": {
+    "button": "Scan data",
+    "summary": "{rows} rows scanned.",
+    "empty": "No sensitive data detected."
+  },
   "workspaceSettingType": {
     "auditLogs": "Audit logs",
     "roles": "Roles"

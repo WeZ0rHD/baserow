@@ -573,6 +573,11 @@
         "valuePlaceholder": "Valeur du filtre",
         "add": "Ajouter le filtre"
     },
+    "dataScan": {
+        "button": "Scanner les données",
+        "summary": "{rows} lignes scannées.",
+        "empty": "Aucune donnée sensible détectée."
+    },
     "workspaceSettingType": {
         "auditLogs": "Journaux d'audit",
         "roles": "Rôles"
