@@ -49,6 +49,9 @@ class PublicDashboardView(APIView):
         widgets = dashboard.widget_set.all().order_by("order", "id")
         serialized_widgets = []
 
+        branding = getattr(dashboard.workspace, "branding", None)
+        logo = branding.logo if branding is not None else None
+
         for widget in widgets:
             specific = widget.specific
             widget_type = widget_type_registry.get_by_model(specific)
@@ -73,11 +76,21 @@ class PublicDashboardView(APIView):
                     serialized["data"] = {"_error": True}
             serialized_widgets.append(serialized)
 
+        from baserow.core.user_files.handler import UserFileHandler
+
         return Response(
             {
                 "id": dashboard.id,
                 "name": dashboard.name,
                 "description": dashboard.description,
+                "logo": (
+                    {
+                        "name": logo.name,
+                        "url": UserFileHandler().get_user_file_url(logo),
+                    }
+                    if logo is not None
+                    else None
+                ),
                 "widgets": serialized_widgets,
             }
         )

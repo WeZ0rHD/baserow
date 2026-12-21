@@ -9,6 +9,15 @@
   padding: 32px 16px;
 }
 
+.public-dashboard__logo {
+  margin-bottom: 16px;
+
+  img {
+    max-height: 48px;
+    max-width: 240px;
+  }
+}
+
 .public-dashboard__title {
   margin-bottom: 8px;
 }

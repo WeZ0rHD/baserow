@@ -1,6 +1,9 @@
 <template>
   <div class="public-dashboard">
     <div v-if="dashboard" class="public-dashboard__content">
+      <div v-if="dashboard.logo" class="public-dashboard__logo">
+        <img :src="dashboard.logo.url" :alt="dashboard.logo.name" />
+      </div>
       <h1 class="public-dashboard__title">{{ dashboard.name }}</h1>
       <p v-if="dashboard.description" class="public-dashboard__description">
         {{ dashboard.description }}
