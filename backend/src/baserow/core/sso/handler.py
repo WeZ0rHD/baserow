@@ -7,7 +7,6 @@ from django.core import signing
 from baserow.core.models import WorkspaceSSOConfiguration, WorkspaceUser
 from baserow.core.sso.oidc import OIDCService
 from baserow.core.user.handler import UserHandler
-from baserow.core.user.utils import generate_session_tokens_for_user
 
 STATE_SALT = "baserow.sso.oidc"
 STATE_MAX_AGE = 600  # seconds
@@ -88,6 +87,4 @@ class SSOHandler:
                 },
             )
 
-        return generate_session_tokens_for_user(
-            user, include_refresh_token=True, verified_email_claim="sso"
-        )
+        return user

@@ -10,6 +10,7 @@ from baserow.api.decorators import (
     validate_query_parameters,
 )
 from baserow.api.schemas import get_error_schema
+from baserow.api.user.serializers import log_in_user
 from baserow.core.sso.handler import SSOError, SSOHandler
 
 from .errors import ERROR_SSO_LOGIN_FAILED
@@ -63,7 +64,7 @@ class SSOCallbackView(APIView):
     @map_exceptions({SSOError: ERROR_SSO_LOGIN_FAILED})
     @validate_body(SSOCallbackSerializer)
     def post(self, request, data):
-        tokens = SSOHandler().complete_login(
+        user = SSOHandler().complete_login(
             data["code"], data["state"], data["redirect_uri"]
         )
-        return Response(tokens)
+        return Response(log_in_user(request, user))

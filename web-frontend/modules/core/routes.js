@@ -137,6 +137,19 @@ export const routes = [
   },
 
   {
+    name: 'sso-callback',
+    path: '/sso/callback',
+    file: path.resolve(__dirname, 'pages/ssoCallback.vue'),
+    meta: { layout: 'login' },
+  },
+  {
+    name: 'sso-authorize',
+    path: '/sso/:workspaceId',
+    file: path.resolve(__dirname, 'pages/ssoAuthorize.vue'),
+    meta: { layout: 'login' },
+  },
+
+  {
     name: 'workspace-invitation',
     path: '/workspace-invitation/:token',
     file: path.resolve(__dirname, 'pages/workspaceInvitation.vue'),

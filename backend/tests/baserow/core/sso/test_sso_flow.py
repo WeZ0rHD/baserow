@@ -39,12 +39,11 @@ def test_complete_login_returns_tokens(data_fixture):
         "get_user_info",
         return_value={"email": user.email, "name": "Alice"},
     ):
-        tokens = SSOHandler().complete_login(
+        logged_user = SSOHandler().complete_login(
             "code", data["state"], "https://app/cb"
         )
 
-    assert "access_token" in tokens
-    assert "refresh_token" in tokens
+    assert logged_user == user
 
 
 @pytest.mark.django_db
@@ -67,9 +66,11 @@ def test_complete_login_provisions_user(data_fixture):
         "get_user_info",
         return_value={"email": "new-user@example.com", "name": "New User"},
     ):
-        tokens = SSOHandler().complete_login("code", data["state"], "https://app/cb")
+        logged_user = SSOHandler().complete_login(
+            "code", data["state"], "https://app/cb"
+        )
 
-    assert "access_token" in tokens
+    assert logged_user.email == "new-user@example.com"
 
     User = get_user_model()
     provisioned = User.objects.get(email="new-user@example.com")
