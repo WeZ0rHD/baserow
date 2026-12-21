@@ -2580,3 +2580,43 @@ class ViewDefaultValuesView(APIView):
             raise RequestBodyValidationException(detail=e.message)
 
         return Response(ViewDefaultValueSerializer(records, many=True).data)
+
+
+from .serializers import UpdateViewShowLogoSerializer
+
+
+class ViewShowLogoView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="view_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the view to update.",
+            ),
+        ],
+        tags=["Database table views"],
+        operation_id="update_database_table_view_show_logo",
+        description="Updates the show logo property of the view. This requires the "
+        "permission to update the public settings of the view.",
+        request=UpdateViewShowLogoSerializer,
+        responses={
+            200: UpdateViewShowLogoSerializer,
+            404: get_error_schema(["ERROR_VIEW_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions({ViewDoesNotExist: ERROR_VIEW_DOES_NOT_EXIST})
+    def patch(self, request: Request, view_id: int) -> Response:
+        from .serializers import UpdateViewShowLogoSerializer
+
+        view = ViewHandler().get_view_as_user(request.user, view_id)
+
+        serializer = UpdateViewShowLogoSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        view = ViewHandler().set_show_logo(
+            request.user, view, serializer.validated_data["show_logo"]
+        )
+        return Response({"show_logo": view.show_logo})

@@ -138,7 +138,7 @@
                   <SwitchInput
                     small
                     :value="view.show_logo"
-                    @input="updateView({ show_logo: $event })"
+                    @input="updateShowLogo($event)"
                   >
                     <i
                       class="switch__icon view-sharing__option-icon"
@@ -343,6 +343,23 @@ export default {
         await this.$store.dispatch('view/update', {
           view,
           values,
+        })
+      } catch (error) {
+        notifyIf(error, 'view')
+      }
+
+      this.$store.dispatch('view/setItemLoading', { view, value: false })
+    },
+    async updateShowLogo(value) {
+      const view = this.view
+      this.$store.dispatch('view/setItemLoading', { view, value: true })
+
+      try {
+        await this.viewService.updateShowLogo(view.id, value)
+        this.$store.dispatch('view/forceUpdate', {
+          view,
+          values: { show_logo: value },
+          repopulate: true,
         })
       } catch (error) {
         notifyIf(error, 'view')

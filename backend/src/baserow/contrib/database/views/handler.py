@@ -4064,6 +4064,27 @@ class ViewHandler(metaclass=baserow_trace_methods(tracer)):
 
         return result
 
+    def set_show_logo(self, user: AbstractUser, view: View, show_logo: bool) -> View:
+        """
+        Updates the `show_logo` property of the view. This is done separately from
+        the generic view update because it requires the `update_public` permission.
+
+        :param user: The user on whose behalf the change is made.
+        :param view: The view to update.
+        :param show_logo: Whether the logo should be shown in the public view.
+        :return: The updated view.
+        """
+
+        CoreHandler().check_permissions(
+            user,
+            UpdateViewPublicOperationType.type,
+            workspace=view.table.database.workspace,
+            context=view,
+        )
+        view.show_logo = show_logo
+        view.save()
+        return view
+
 
 class ViewSubscriptionHandler:
     @classmethod

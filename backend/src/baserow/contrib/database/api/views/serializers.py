@@ -925,3 +925,9 @@ def serialize_group_by_metadata(
             serialized_data[field.db_column].append(serialized_entry)
 
     return serialized_data
+
+
+class UpdateViewShowLogoSerializer(serializers.Serializer):
+    show_logo = serializers.BooleanField(
+        help_text="Whether the Baserow logo should be shown in the public view."
+    )

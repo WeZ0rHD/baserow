@@ -181,5 +181,9 @@ export default (client) => {
     updateDefaultValues(viewId, items) {
       return client.patch(`/database/views/${viewId}/default-values/`, items)
     },
-  }
+    updateShowLogo(viewId, showLogo) {
+      return client.patch(`/database/views/${viewId}/show-logo/`, {
+        show_logo: showLogo,
+      })
+    },  }
 }

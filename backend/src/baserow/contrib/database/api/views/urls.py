@@ -23,6 +23,7 @@ from .views import (
     ViewSortingsView,
     ViewSortView,
     ViewsView,
+    ViewShowLogoView,
     ViewView,
 )
 
@@ -104,6 +105,11 @@ urlpatterns = view_type_registry.api_urls + [
         r"(?P<view_id>[0-9]+)/rotate-slug/$",
         RotateViewSlugView.as_view(),
         name="rotate_slug",
+    ),
+    re_path(
+        r"(?P<view_id>[0-9]+)/show-logo/$",
+        ViewShowLogoView.as_view(),
+        name="show_logo",
     ),
     re_path(
         r"(?P<slug>[-\w]+)/public/auth/$",
