@@ -44,6 +44,7 @@ urlpatterns = (
         path("auth-provider/", include(auth_provider_urls, namespace="auth_provider")),
         path("two-factor-auth/", include(two_factor_urls, namespace="two_factor_auth")),
         path("user/", include(user_urls, namespace="user")),
+        path("sso/", include("baserow.api.sso.urls", namespace="sso")),
         path("user-files/", include(user_files_urls, namespace="user_files")),
         path("workspaces/", include(workspace_urls, namespace="workspaces")),
         path("templates/", include(templates_urls, namespace="templates")),
