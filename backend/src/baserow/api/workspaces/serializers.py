@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from baserow.core.action.models import Action
 from baserow.core.generative_ai.registries import generative_ai_model_type_registry
-from baserow.core.models import Workspace, WorkspaceRole
+from baserow.core.models import Workspace, WorkspaceRole, WorkspaceSSOConfiguration
 
 from .users.serializers import WorkspaceUserSerializer, WorkspaceUserWorkspaceSerializer
 
@@ -87,3 +87,20 @@ class WorkspaceRoleAssignSerializer(serializers.Serializer):
     user_id = serializers.IntegerField(
         help_text="The id of the workspace member to assign the role to."
     )
+
+
+class WorkspaceSSOConfigurationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = WorkspaceSSOConfiguration
+        fields = (
+            "enabled",
+            "client_id",
+            "client_secret",
+            "authorization_endpoint",
+            "token_endpoint",
+            "userinfo_endpoint",
+            "scopes",
+        )
+        extra_kwargs = {
+            "client_secret": {"write_only": True, "required": False},
+        }

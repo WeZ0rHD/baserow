@@ -1024,3 +1024,94 @@ class WorkspaceRoleAssignView(APIView):
         except WorkspaceUser.DoesNotExist:
             raise Http404()
         return Response(status=204)
+
+
+from .serializers import WorkspaceSSOConfigurationSerializer
+
+
+class WorkspaceSSOSettingsView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def _check_admin(self, user, workspace):
+        from django.core.exceptions import PermissionDenied
+
+        from baserow.core.models import WorkspaceUser
+
+        is_admin = WorkspaceUser.objects.filter(
+            workspace=workspace, user=user, permissions="ADMIN"
+        ).exists()
+        if not is_admin:
+            raise PermissionDenied(
+                "Only workspace admins can manage the single sign-on settings."
+            )
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="workspace_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the workspace.",
+            ),
+        ],
+        tags=["Workspaces"],
+        operation_id="get_workspace_sso_settings",
+        description="Returns the single sign-on configuration of the workspace. "
+        "Only the workspace admins can access it.",
+        responses={
+            200: WorkspaceSSOConfigurationSerializer,
+            404: get_error_schema(["ERROR_GROUP_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions({WorkspaceDoesNotExist: ERROR_GROUP_DOES_NOT_EXIST})
+    def get(self, request, workspace_id: int):
+        from baserow.core.models import WorkspaceSSOConfiguration
+
+        workspace = CoreHandler().get_workspace(workspace_id)
+        self._check_admin(request.user, workspace)
+        configuration, _ = WorkspaceSSOConfiguration.objects.get_or_create(
+            workspace=workspace
+        )
+        return Response(WorkspaceSSOConfigurationSerializer(configuration).data)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="workspace_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the workspace.",
+            ),
+        ],
+        tags=["Workspaces"],
+        operation_id="update_workspace_sso_settings",
+        description="Updates the single sign-on configuration of the workspace. "
+        "Only the workspace admins can update it.",
+        request=WorkspaceSSOConfigurationSerializer,
+        responses={
+            200: WorkspaceSSOConfigurationSerializer,
+            404: get_error_schema(["ERROR_GROUP_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions({WorkspaceDoesNotExist: ERROR_GROUP_DOES_NOT_EXIST})
+    def patch(self, request, workspace_id: int):
+        from baserow.core.models import WorkspaceSSOConfiguration
+
+        workspace = CoreHandler().get_workspace(workspace_id)
+        self._check_admin(request.user, workspace)
+        configuration, _ = WorkspaceSSOConfiguration.objects.get_or_create(
+            workspace=workspace
+        )
+        data = validate_data(
+            WorkspaceSSOConfigurationSerializer,
+            request.data,
+            partial=True,
+            return_validated=True,
+        )
+        # An empty client secret means "keep the current one".
+        if not data.get("client_secret"):
+            data.pop("client_secret", None)
+        for key, value in data.items():
+            setattr(configuration, key, value)
+        configuration.save()
+        return Response(WorkspaceSSOConfigurationSerializer(configuration).data)

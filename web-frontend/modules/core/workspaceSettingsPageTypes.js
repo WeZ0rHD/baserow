@@ -140,3 +140,23 @@ export class RolesWorkspaceSettingsPageType extends WorkspaceSettingsPageType {
     }
   }
 }
+
+export class SSOWorkspaceSettingsPageType extends WorkspaceSettingsPageType {
+  static getType() {
+    return 'sso'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('workspaceSettingType.sso')
+  }
+
+  getRoute(workspace) {
+    return {
+      name: 'settings-sso',
+      params: {
+        workspaceId: workspace.id,
+      },
+    }
+  }
+}

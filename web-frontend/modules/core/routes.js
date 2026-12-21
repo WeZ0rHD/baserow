@@ -126,6 +126,11 @@ export const routes = [
             path: 'roles',
             file: path.resolve(__dirname, 'pages/settings/roles.vue'),
           },
+          {
+            name: 'settings-sso',
+            path: 'sso',
+            file: path.resolve(__dirname, 'pages/settings/sso.vue'),
+          },
         ],
       },
     ],

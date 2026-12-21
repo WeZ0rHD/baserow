@@ -590,7 +590,21 @@
   },
   "workspaceSettingType": {
     "auditLogs": "Audit logs",
-    "roles": "Roles"
+    "roles": "Roles",
+    "sso": "Single sign-on"
+  },
+  "workspaceSSO": {
+    "title": "Single sign-on (OIDC)",
+    "description": "Configure an OpenID Connect provider to let users log in to this workspace with their identity provider account.",
+    "enabled": "Enable single sign-on for this workspace",
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "clientSecretDescription": "Leave empty to keep the current secret.",
+    "authorizationEndpoint": "Authorization endpoint",
+    "tokenEndpoint": "Token endpoint",
+    "userinfoEndpoint": "UserInfo endpoint",
+    "scopes": "Scopes",
+    "save": "Save settings"
   },
   "workspaceRoles": {
     "title": "Custom roles",

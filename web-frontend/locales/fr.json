@@ -580,7 +580,21 @@
     },
     "workspaceSettingType": {
         "auditLogs": "Journaux d'audit",
-        "roles": "Rôles"
+        "roles": "Rôles",
+        "sso": "Authentification unique"
+    },
+    "workspaceSSO": {
+        "title": "Authentification unique (OIDC)",
+        "description": "Configurez un fournisseur OpenID Connect pour permettre aux utilisateurs de se connecter à ce workspace avec leur compte d'identité.",
+        "enabled": "Activer l'authentification unique pour ce workspace",
+        "clientId": "Client ID",
+        "clientSecret": "Secret client",
+        "clientSecretDescription": "Laisser vide pour conserver le secret actuel.",
+        "authorizationEndpoint": "Endpoint d'autorisation",
+        "tokenEndpoint": "Endpoint de token",
+        "userinfoEndpoint": "Endpoint UserInfo",
+        "scopes": "Scopes",
+        "save": "Enregistrer"
     },
     "workspaceRoles": {
         "title": "Rôles personnalisés",
