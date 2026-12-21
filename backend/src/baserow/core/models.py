@@ -918,3 +918,25 @@ class WorkspaceSSOConfiguration(models.Model):
     token_endpoint = models.URLField(max_length=2000, blank=True, default="")
     userinfo_endpoint = models.URLField(max_length=2000, blank=True, default="")
     scopes = models.CharField(max_length=255, default="openid email profile")
+
+
+class WorkspaceBranding(models.Model):
+    """
+    The co-branding configuration of a workspace: a custom logo that can be
+    displayed instead of the Baserow logo on the public pages of the workspace.
+    """
+
+    workspace = models.OneToOneField(
+        "core.Workspace",
+        on_delete=models.CASCADE,
+        related_name="branding",
+        help_text="The workspace this branding belongs to.",
+    )
+    logo = models.ForeignKey(
+        "core.UserFile",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="The custom logo of the workspace.",
+    )

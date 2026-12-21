@@ -104,3 +104,12 @@ class WorkspaceSSOConfigurationSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             "client_secret": {"write_only": True, "required": False},
         }
+
+
+class WorkspaceBrandingSerializer(serializers.Serializer):
+    logo_file_id = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        help_text="The id of the uploaded user file to use as the workspace logo, "
+        "or null to remove it.",
+    )

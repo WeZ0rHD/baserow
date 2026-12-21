@@ -1115,3 +1115,120 @@ class WorkspaceSSOSettingsView(APIView):
             setattr(configuration, key, value)
         configuration.save()
         return Response(WorkspaceSSOConfigurationSerializer(configuration).data)
+
+
+from .serializers import WorkspaceBrandingSerializer
+
+
+def _check_workspace_admin(user, workspace):
+    from django.core.exceptions import PermissionDenied
+
+    from baserow.core.models import WorkspaceUser
+
+    is_admin = WorkspaceUser.objects.filter(
+        workspace=workspace, user=user, permissions="ADMIN"
+    ).exists()
+    if not is_admin:
+        raise PermissionDenied(
+            "Only workspace admins can manage the workspace branding."
+        )
+
+
+class WorkspaceBrandingView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def _serialize(self, branding):
+        from baserow.core.user_files.handler import UserFileHandler
+
+        logo = branding.logo
+        return {
+            "logo": (
+                None
+                if logo is None
+                else {
+                    "id": logo.id,
+                    **logo.serialize(),
+                    "url": UserFileHandler().get_user_file_url(logo),
+                }
+            )
+        }
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="workspace_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the workspace.",
+            ),
+        ],
+        tags=["Workspaces"],
+        operation_id="get_workspace_branding",
+        description="Returns the co-branding configuration of the workspace. "
+        "Only the workspace admins can access it.",
+        responses={
+            200: WorkspaceBrandingSerializer,
+            404: get_error_schema(["ERROR_GROUP_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions({WorkspaceDoesNotExist: ERROR_GROUP_DOES_NOT_EXIST})
+    def get(self, request, workspace_id: int):
+        from baserow.core.models import WorkspaceBranding
+
+        workspace = CoreHandler().get_workspace(workspace_id)
+        _check_workspace_admin(request.user, workspace)
+        branding, _ = WorkspaceBranding.objects.select_related("logo").get_or_create(
+            workspace=workspace
+        )
+        return Response(self._serialize(branding))
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="workspace_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="The id of the workspace.",
+            ),
+        ],
+        tags=["Workspaces"],
+        operation_id="update_workspace_branding",
+        description="Updates the co-branding configuration of the workspace. "
+        "Only the workspace admins can update it.",
+        request=WorkspaceBrandingSerializer,
+        responses={
+            200: WorkspaceBrandingSerializer,
+            404: get_error_schema(["ERROR_GROUP_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions({WorkspaceDoesNotExist: ERROR_GROUP_DOES_NOT_EXIST})
+    def patch(self, request, workspace_id: int):
+        from rest_framework.exceptions import ValidationError as DRFValidationError
+
+        from baserow.core.models import WorkspaceBranding
+        from baserow.core.user_files.models import UserFile
+
+        workspace = CoreHandler().get_workspace(workspace_id)
+        _check_workspace_admin(request.user, workspace)
+        branding, _ = WorkspaceBranding.objects.select_related("logo").get_or_create(
+            workspace=workspace
+        )
+        data = validate_data(
+            WorkspaceBrandingSerializer,
+            request.data,
+            partial=True,
+            return_validated=True,
+        )
+        if "logo_file_id" in data:
+            file_id = data["logo_file_id"]
+            if file_id is None:
+                branding.logo = None
+            else:
+                try:
+                    branding.logo = UserFile.objects.get(pk=file_id)
+                except UserFile.DoesNotExist:
+                    raise DRFValidationError(
+                        {"logo_file_id": ["The file does not exist."]}
+                    )
+            branding.save()
+        return Response(self._serialize(branding))

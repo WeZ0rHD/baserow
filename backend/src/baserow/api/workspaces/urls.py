@@ -18,6 +18,7 @@ from .views import (
     WorkspaceRoleView,
     WorkspaceRolesView,
     WorkspaceSSOSettingsView,
+    WorkspaceBrandingView,
     WorkspacesView,
     WorkspaceView,
 )
@@ -57,6 +58,11 @@ urlpatterns = [
         r"(?P<workspace_id>[0-9]+)/sso/$",
         WorkspaceSSOSettingsView.as_view(),
         name="sso",
+    ),
+    re_path(
+        r"(?P<workspace_id>[0-9]+)/branding/$",
+        WorkspaceBrandingView.as_view(),
+        name="branding",
     ),
     re_path(
         r"(?P<workspace_id>[0-9]+)/leave/$", WorkspaceLeaveView.as_view(), name="leave"
