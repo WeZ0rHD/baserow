@@ -591,7 +591,15 @@
   "workspaceSettingType": {
     "auditLogs": "Audit logs",
     "roles": "Roles",
-    "sso": "Single sign-on"
+    "sso": "Single sign-on",
+    "branding": "Branding"
+  },
+  "workspaceBranding": {
+    "title": "Workspace branding",
+    "description": "Upload a custom logo that is displayed instead of the Baserow logo on the public pages of this workspace.",
+    "noLogo": "No custom logo yet.",
+    "upload": "Upload a logo",
+    "remove": "Remove logo"
   },
   "workspaceSSO": {
     "title": "Single sign-on (OIDC)",

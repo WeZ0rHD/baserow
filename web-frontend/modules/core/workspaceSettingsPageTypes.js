@@ -160,3 +160,23 @@ export class SSOWorkspaceSettingsPageType extends WorkspaceSettingsPageType {
     }
   }
 }
+
+export class BrandingWorkspaceSettingsPageType extends WorkspaceSettingsPageType {
+  static getType() {
+    return 'branding'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('workspaceSettingType.branding')
+  }
+
+  getRoute(workspace) {
+    return {
+      name: 'settings-branding',
+      params: {
+        workspaceId: workspace.id,
+      },
+    }
+  }
+}

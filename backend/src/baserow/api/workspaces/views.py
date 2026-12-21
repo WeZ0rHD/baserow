@@ -1219,10 +1219,22 @@ class WorkspaceBrandingView(APIView):
             partial=True,
             return_validated=True,
         )
-        if "logo_file_id" in data:
-            file_id = data["logo_file_id"]
-            if file_id is None:
+        if "logo_file_id" in data or "logo_file_name" in data:
+            file_id = data.get("logo_file_id")
+            file_name = data.get("logo_file_name")
+            if file_id is None and not file_name:
                 branding.logo = None
+            elif file_name:
+                from baserow.core.user_files.handler import UserFileHandler
+
+                try:
+                    branding.logo = UserFileHandler().get_user_file_by_name(
+                        file_name
+                    )
+                except UserFile.DoesNotExist:
+                    raise DRFValidationError(
+                        {"logo_file_name": ["The file does not exist."]}
+                    )
             else:
                 try:
                     branding.logo = UserFile.objects.get(pk=file_id)

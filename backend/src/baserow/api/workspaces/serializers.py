@@ -113,3 +113,10 @@ class WorkspaceBrandingSerializer(serializers.Serializer):
         help_text="The id of the uploaded user file to use as the workspace logo, "
         "or null to remove it.",
     )
+    logo_file_name = serializers.CharField(
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+        help_text="The name of the uploaded user file to use as the workspace "
+        "logo. Alternative to logo_file_id.",
+    )

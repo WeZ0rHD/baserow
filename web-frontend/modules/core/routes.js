@@ -131,6 +131,11 @@ export const routes = [
             path: 'sso',
             file: path.resolve(__dirname, 'pages/settings/sso.vue'),
           },
+          {
+            name: 'settings-branding',
+            path: 'branding',
+            file: path.resolve(__dirname, 'pages/settings/branding.vue'),
+          },
         ],
       },
     ],

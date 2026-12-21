@@ -581,7 +581,15 @@
     "workspaceSettingType": {
         "auditLogs": "Journaux d'audit",
         "roles": "Rôles",
-        "sso": "Authentification unique"
+        "sso": "Authentification unique",
+        "branding": "Co-branding"
+    },
+    "workspaceBranding": {
+        "title": "Co-branding du workspace",
+        "description": "Téléversez un logo personnalisé affiché à la place du logo Baserow sur les pages publiques de ce workspace.",
+        "noLogo": "Aucun logo personnalisé pour le moment.",
+        "upload": "Téléverser un logo",
+        "remove": "Retirer le logo"
     },
     "workspaceSSO": {
         "title": "Authentification unique (OIDC)",
