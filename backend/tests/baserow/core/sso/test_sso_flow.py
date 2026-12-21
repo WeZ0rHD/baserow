@@ -2,7 +2,9 @@ from unittest.mock import patch
 
 import pytest
 
-from baserow.core.models import WorkspaceSSOConfiguration
+from django.contrib.auth import get_user_model
+
+from baserow.core.models import WorkspaceSSOConfiguration, WorkspaceUser
 from baserow.core.sso.handler import SSOError, SSOHandler
 from baserow.core.sso.oidc import OIDCService
 
@@ -54,7 +56,7 @@ def test_complete_login_invalid_state(data_fixture):
 
 
 @pytest.mark.django_db
-def test_complete_login_unknown_email(data_fixture):
+def test_complete_login_provisions_user(data_fixture):
     _, workspace, _ = _create_configuration(data_fixture)
     data = SSOHandler().get_authorization_url(workspace.id, "https://app/cb")
 
@@ -63,10 +65,17 @@ def test_complete_login_unknown_email(data_fixture):
     ), patch.object(
         OIDCService,
         "get_user_info",
-        return_value={"email": "unknown@example.com", "name": "Unknown"},
+        return_value={"email": "new-user@example.com", "name": "New User"},
     ):
-        with pytest.raises(SSOError):
-            SSOHandler().complete_login("code", data["state"], "https://app/cb")
+        tokens = SSOHandler().complete_login("code", data["state"], "https://app/cb")
+
+    assert "access_token" in tokens
+
+    User = get_user_model()
+    provisioned = User.objects.get(email="new-user@example.com")
+    assert WorkspaceUser.objects.filter(
+        workspace=workspace, user=provisioned, permissions="MEMBER"
+    ).exists()
 
 
 @pytest.mark.django_db

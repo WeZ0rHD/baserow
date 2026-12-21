@@ -4,8 +4,9 @@ from typing import Dict
 from django.contrib.auth import get_user_model
 from django.core import signing
 
-from baserow.core.models import WorkspaceSSOConfiguration
+from baserow.core.models import WorkspaceSSOConfiguration, WorkspaceUser
 from baserow.core.sso.oidc import OIDCService
+from baserow.core.user.handler import UserHandler
 from baserow.core.user.utils import generate_session_tokens_for_user
 
 STATE_SALT = "baserow.sso.oidc"
@@ -71,9 +72,20 @@ class SSOHandler:
         User = get_user_model()
         user = User.objects.filter(email=user_info["email"]).first()
         if user is None:
-            raise SSOError(
-                "No account exists for this email address. Ask a workspace "
-                "admin to invite you first."
+            # Provision the user through the regular user creation flow, then add
+            # them to the workspace the single sign-on was started from.
+            user = UserHandler().create_user(
+                name=user_info["name"],
+                email=user_info["email"],
+                password=secrets.token_urlsafe(32),
+            )
+            WorkspaceUser.objects.get_or_create(
+                workspace=configuration.workspace,
+                user=user,
+                defaults={
+                    "permissions": "MEMBER",
+                    "order": WorkspaceUser.get_last_order(user),
+                },
             )
 
         return generate_session_tokens_for_user(
