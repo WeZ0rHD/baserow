@@ -895,3 +895,26 @@ class WorkspaceRole(models.Model):
     class Meta:
         ordering = ("order", "id")
         unique_together = ("workspace", "name")
+
+
+class WorkspaceSSOConfiguration(models.Model):
+    """
+    The OIDC single sign-on configuration of a workspace.
+    """
+
+    workspace = models.OneToOneField(
+        "core.Workspace",
+        on_delete=models.CASCADE,
+        related_name="sso_configuration",
+        help_text="The workspace this configuration belongs to.",
+    )
+    enabled = models.BooleanField(
+        default=False,
+        help_text="Whether the single sign-on is enabled for this workspace.",
+    )
+    client_id = models.CharField(max_length=255, blank=True, default="")
+    client_secret = models.CharField(max_length=255, blank=True, default="")
+    authorization_endpoint = models.URLField(max_length=2000, blank=True, default="")
+    token_endpoint = models.URLField(max_length=2000, blank=True, default="")
+    userinfo_endpoint = models.URLField(max_length=2000, blank=True, default="")
+    scopes = models.CharField(max_length=255, default="openid email profile")
