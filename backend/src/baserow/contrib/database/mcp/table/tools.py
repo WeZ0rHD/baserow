@@ -3,6 +3,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     CreateDatabaseInput,
     CreateTableInput,
     DeleteTableInput,
+    GetTableInput,
     GetTableSchemaInput,
     GetDatabaseInput,
     GetWorkspaceInput,
@@ -203,3 +204,16 @@ class GetViewMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: GetViewInput) -> dict:
         return services.get_view(endpoint.user, endpoint.workspace, args.view_id)
+
+class GetTableMcpTool(MCPTool):
+    """
+    Get a single table by ID with its name and database.
+    Use list_tables first to find table IDs.
+    """
+
+    type = 'get_table'
+    input_schema = GetTableInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetTableInput) -> dict:
+        table = services.get_table(endpoint.user, endpoint.workspace, args.table_id)
+        return {'id': table.id, 'name': table.name, 'database_id': table.database_id, 'order': str(table.order)}

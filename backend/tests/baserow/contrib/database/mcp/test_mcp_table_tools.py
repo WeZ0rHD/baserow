@@ -16,7 +16,7 @@ ENABLED_TOOL_NAMES = {
     "list_databases",
     "get_database",
     "list_tables",
-    "get_table_schema",
+    "get_table_schema", "get_table",
     "list_table_rows",
     "get_row",
     "search_rows",
@@ -461,6 +461,31 @@ def test_call_tool_get_view(data_fixture):
 
                 data = json.loads(result.content[0].text)
                 assert data['id'] == grid.id
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_get_table(data_fixture):
+    endpoint = data_fixture.create_mcp_endpoint()
+    database = data_fixture.create_database_application(workspace=endpoint.workspace)
+    table = data_fixture.create_database_table(database=database, name='My Table')
+
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool('get_table', {'table_id': table.id})
+                data = json.loads(result.content[0].text)
+                assert data['id'] == table.id
+                assert data['name'] == 'My Table'
 
         with transaction.atomic():
             async_to_sync(inner)()

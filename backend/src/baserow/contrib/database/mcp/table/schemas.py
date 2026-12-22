@@ -72,3 +72,6 @@ class GetWorkspaceInput(BaseModel):
 
 class GetViewInput(BaseModel):
     view_id: int = Field(..., description='The ID of the view.')
+
+class GetTableInput(BaseModel):
+    table_id: int = Field(..., description='The ID of the table.')
