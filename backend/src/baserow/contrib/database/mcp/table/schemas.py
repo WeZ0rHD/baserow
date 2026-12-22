@@ -53,3 +53,7 @@ class GetTableSchemaInput(BaseModel):
     table_ids: list[int] = Field(
         ..., description="List of table IDs to get the schema for."
     )
+
+
+class ListViewsInput(BaseModel):
+    table_id: int = Field(..., description="The ID of the table to list the views of.")

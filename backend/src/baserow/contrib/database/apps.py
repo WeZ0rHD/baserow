@@ -1136,12 +1136,14 @@ class DatabaseConfig(AppConfig):
             GetTableSchemaMcpTool,
             ListDatabasesMcpTool,
             ListTablesMcpTool,
+            ListViewsMcpTool,
             UpdateTableMcpTool,
         )
         from baserow.core.mcp.registries import mcp_tool_registry
 
         mcp_tool_registry.register(ListDatabasesMcpTool())
         mcp_tool_registry.register(ListTablesMcpTool())
+        mcp_tool_registry.register(ListViewsMcpTool())
         mcp_tool_registry.register(GetTableSchemaMcpTool())
         mcp_tool_registry.register(ListRowsMcpTool())
         mcp_tool_registry.register(GetRowMcpTool())

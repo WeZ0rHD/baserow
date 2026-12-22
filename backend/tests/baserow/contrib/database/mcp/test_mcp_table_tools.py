@@ -19,6 +19,7 @@ ENABLED_TOOL_NAMES = {
     "list_table_rows",
     "get_row",
     "list_fields",
+    "list_views",
     "create_rows",
     "update_rows",
     "delete_rows",

@@ -6,6 +6,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     GetTableSchemaInput,
     ListDatabasesInput,
     ListTablesInput,
+    ListViewsInput,
     UpdateTableInput,
 )
 from baserow.core.mcp.models import MCPEndpoint
@@ -133,3 +134,16 @@ class GetTableSchemaMcpTool(MCPTool):
         return services.get_table_schema(
             endpoint.user, endpoint.workspace, args.table_ids
         )
+
+
+class ListViewsMcpTool(MCPTool):
+    """
+    List the views of a table with their type and order.
+    Use list_tables first to find table IDs.
+    """
+
+    type = "list_views"
+    input_schema = ListViewsInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: ListViewsInput) -> list:
+        return services.list_views(endpoint.user, endpoint.workspace, args.table_id)

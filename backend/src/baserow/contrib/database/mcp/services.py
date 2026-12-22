@@ -533,3 +533,28 @@ def list_fields(user: AbstractUser, workspace: Workspace, table_id: int) -> list
     if not schemas:
         return []
     return schemas[0]["fields"]
+
+
+def list_views(user: AbstractUser, workspace: Workspace, table_id: int) -> list:
+    """
+    Return the views of a table with their type and order.
+    """
+
+    from baserow.contrib.database.views.models import View
+    from baserow.contrib.database.views.registries import view_type_registry
+
+    table = get_table(user, workspace, table_id)
+    views = (
+        View.objects.filter(table=table)
+        .select_related("content_type")
+        .order_by("order", "id")
+    )
+    return [
+        {
+            "id": view.id,
+            "name": view.name,
+            "type": view_type_registry.get_by_model(view.specific_class).type,
+            "order": str(view.order),
+        }
+        for view in views
+    ]
