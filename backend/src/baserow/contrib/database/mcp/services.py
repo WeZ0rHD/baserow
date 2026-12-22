@@ -706,3 +706,24 @@ def list_applications(user: AbstractUser, workspace: Workspace) -> list:
         }
         for application in applications
     ]
+
+
+def list_webhooks(user: AbstractUser, workspace: Workspace, table_id: int) -> list:
+    """
+    Return the webhooks of a table with their events.
+    """
+
+    from baserow.contrib.database.webhooks.models import TableWebhook
+
+    table = get_table(user, workspace, table_id)
+    webhooks = TableWebhook.objects.filter(table=table).prefetch_related('events')
+    return [
+        {
+            'id': webhook.id,
+            'url': webhook.url,
+            'method': webhook.request_method,
+            'active': webhook.active,
+            'events': [event.event_type for event in webhook.events.all()],
+        }
+        for webhook in webhooks
+    ]

@@ -10,6 +10,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     ListApplicationsInput,
     ListDatabasesInput,
     GetViewInput,
+    ListWebhooksInput,
     ListTablesInput,
     SearchTablesInput,
     ListWorkspaceUsersInput,
@@ -241,3 +242,14 @@ class ListApplicationsMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListApplicationsInput) -> list:
         return services.list_applications(endpoint.user, endpoint.workspace)
+
+class ListWebhooksMcpTool(MCPTool):
+    """
+    List the webhooks of a table with their events.
+    """
+
+    type = 'list_webhooks'
+    input_schema = ListWebhooksInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: ListWebhooksInput) -> list:
+        return services.list_webhooks(endpoint.user, endpoint.workspace, args.table_id)

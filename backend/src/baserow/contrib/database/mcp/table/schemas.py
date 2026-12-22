@@ -81,3 +81,6 @@ class SearchTablesInput(BaseModel):
 
 class ListApplicationsInput(BaseModel):
     pass
+
+class ListWebhooksInput(BaseModel):
+    table_id: int = Field(..., description='The ID of the table.')
