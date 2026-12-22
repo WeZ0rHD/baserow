@@ -54,3 +54,7 @@ class SearchRowsInput(BaseModel):
     search: str = Field(..., description="The text to search across all fields.")
     page: int = Field(1, description="The page number (starts at 1).")
     size: int = Field(100, description="The number of rows per page (max 200).")
+
+class GetRowHistoryInput(BaseModel):
+    table_id: int = Field(..., description='The ID of the table.')
+    row_id: int = Field(..., description='The ID of the row.')

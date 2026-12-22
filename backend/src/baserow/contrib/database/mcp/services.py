@@ -660,3 +660,26 @@ def search_tables(user: AbstractUser, workspace: Workspace, search: str) -> list
         {'id': table.id, 'name': table.name, 'database_id': table.database_id}
         for table in tables
     ]
+
+def get_row_history(user: AbstractUser, workspace: Workspace, table_id: int, row_id: int, limit: int = 50) -> list:
+    """
+    Return the change history of a row.
+    """
+
+    from baserow.contrib.database.rows.history import RowHistoryHandler
+
+    get_table(user, workspace, table_id)
+    entries = RowHistoryHandler.list_row_history(workspace, table_id, row_id)[:limit]
+    return [
+        {
+            'id': entry.id,
+            'action_type': entry.action_type,
+            'user_name': entry.user_name,
+            'action_timestamp': (
+                entry.action_timestamp.isoformat()
+                if entry.action_timestamp
+                else None
+            ),
+        }
+        for entry in entries
+    ]

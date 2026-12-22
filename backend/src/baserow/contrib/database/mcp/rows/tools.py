@@ -3,6 +3,7 @@ from baserow.contrib.database.mcp.rows.schemas import (
     CreateRowsInput,
     DeleteRowsInput,
     GetRowInput,
+    GetRowHistoryInput,
     ListRowsInput,
     SearchRowsInput,
     UpdateRowsInput,
@@ -116,3 +117,15 @@ class SearchRowsMcpTool(MCPTool):
             page=args.page,
             size=args.size,
         )
+
+class GetRowHistoryMcpTool(MCPTool):
+    """
+    Get the change history of a row.
+    Use list_table_rows first to find row IDs.
+    """
+
+    type = 'get_row_history'
+    input_schema = GetRowHistoryInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetRowHistoryInput) -> list:
+        return services.get_row_history(endpoint.user, endpoint.workspace, args.table_id, args.row_id)

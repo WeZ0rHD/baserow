@@ -18,7 +18,7 @@ ENABLED_TOOL_NAMES = {
     "list_tables", "search_tables",
     "get_table_schema", "get_table",
     "list_table_rows",
-    "get_row",
+    "get_row", "get_row_history",
     "search_rows",
     "list_fields",
     "get_field",
@@ -512,6 +512,37 @@ def test_call_tool_search_tables(data_fixture):
                 data = json.loads(result.content[0].text)
                 assert len(data) == 1
                 assert data[0]['name'] == 'Alpha'
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_get_row_history(data_fixture):
+    from django.utils import timezone
+    from baserow.contrib.database.rows.models import RowHistory
+    endpoint = data_fixture.create_mcp_endpoint()
+    database = data_fixture.create_database_application(workspace=endpoint.workspace)
+    table = data_fixture.create_database_table(database=database)
+
+    model = table.get_model(attribute_names=True)
+    row = model.objects.create()
+    RowHistory.objects.create(user_id=endpoint.user.id, user_name='Dev', table=table, row_id=row.id, field_names=['Name'], fields_metadata={}, action_uuid='00000000-0000-0000-0000-000000000000', action_type='update_rows', action_timestamp=timezone.now(), before_values={}, after_values={})
+
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool('get_row_history', {'table_id': table.id, 'row_id': row.id})
+                data = json.loads(result.content[0].text)
+                assert len(data) == 1
+                assert data[0]['user_name'] == 'Dev'
 
         with transaction.atomic():
             async_to_sync(inner)()

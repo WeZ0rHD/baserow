@@ -1128,6 +1128,7 @@ class DatabaseConfig(AppConfig):
             DeleteRowsMcpTool,
             ListRowsMcpTool,
             SearchRowsMcpTool,
+            GetRowHistoryMcpTool,
             GetRowMcpTool,
             UpdateRowsMcpTool,
         )
@@ -1162,6 +1163,7 @@ class DatabaseConfig(AppConfig):
         mcp_tool_registry.register(ListRowsMcpTool())
         mcp_tool_registry.register(GetRowMcpTool())
         mcp_tool_registry.register(SearchRowsMcpTool())
+        mcp_tool_registry.register(GetRowHistoryMcpTool())
         mcp_tool_registry.register(CreateRowsMcpTool())
         mcp_tool_registry.register(UpdateRowsMcpTool())
         mcp_tool_registry.register(DeleteRowsMcpTool())
