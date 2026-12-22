@@ -1,22 +1,24 @@
 from django.db import models
 
 from rest_framework import serializers
+from baserow.contrib.database.api.fields.serializers import SelectOptionSerializer
 
-from .field_types import TextFieldType
+from .field_types import SelectOptionBaseFieldType, TextFieldType
 from .models import AiField
 
 
-class AiFieldType(TextFieldType):
+class AiFieldType(TextFieldType, SelectOptionBaseFieldType):
     type = "ai"
     model_class = AiField
     allowed_fields = [
         "ai_generative_ai_type",
         "ai_generative_ai_model",
         "ai_output_type",
-        "ai_prompt",
+        "ai_prompt", "select_options",
     ]
     serializer_field_names = allowed_fields
     serializer_field_overrides = {
+        "select_options": SelectOptionSerializer(many=True, required=False),
         "ai_generative_ai_type": serializers.CharField(
             required=False,
             allow_null=True,

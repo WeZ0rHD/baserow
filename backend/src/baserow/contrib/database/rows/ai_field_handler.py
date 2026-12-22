@@ -105,6 +105,12 @@ class AiFieldHandler:
         workspace = table.database.workspace
         table_model = table.get_model()
 
+        output_type = None
+        if ai_field.ai_output_type == 'choice':
+            choices = [option.value for option in ai_field.select_options.all()]
+            if choices:
+                output_type = choices
+
         queryset = table_model.objects.all()
         if row_ids:
             queryset = queryset.filter(id__in=row_ids)
@@ -117,7 +123,7 @@ class AiFieldHandler:
             prompt = self.render_prompt(ai_field, row)
             if not prompt:
                 continue
-            value = ai_type.prompt(model=model, prompt=prompt, workspace=workspace)
+            value = ai_type.prompt(model=model, prompt=prompt, workspace=workspace, output_type=output_type)
             if value is None:
                 continue
             table_model.objects.filter(id=row.id).update(
