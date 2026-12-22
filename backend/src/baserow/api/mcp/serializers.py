@@ -18,7 +18,7 @@ class MCPEndpointSerializer(serializers.ModelSerializer):
             "name",
             "key",
             "workspace_id",
-            "workspace_name",
+            "workspace_name", "enabled_tools",
             "created",
         )
         read_only_fields = ("id", "key", "created")
@@ -43,4 +43,4 @@ class UpdateMCPEndpointSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = MCPEndpoint
-        fields = ("name",)
+        fields = ("name", "enabled_tools")

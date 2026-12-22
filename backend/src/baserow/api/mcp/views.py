@@ -151,6 +151,10 @@ class MCPEndpointView(APIView):
         endpoint = action_type_registry.get(UpdateMCPEndpointActionType.type).do(
             request.user, endpoint, data["name"]
         )
+
+        if 'enabled_tools' in data:
+            endpoint.enabled_tools = data['enabled_tools']
+            endpoint.save(update_fields=['enabled_tools'])
         serializer = MCPEndpointSerializer(endpoint)
         return Response(serializer.data)
 

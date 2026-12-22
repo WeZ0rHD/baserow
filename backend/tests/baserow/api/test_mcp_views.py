@@ -263,3 +263,18 @@ def test_delete_endpoint(api_client, data_fixture):
     assert response.status_code == HTTP_204_NO_CONTENT
 
     assert MCPEndpoint.objects.all().count() == 2
+
+
+@pytest.mark.django_db
+def test_enabled_tools_api(api_client, data_fixture):
+    user, token = data_fixture.create_user_and_token()
+    ws = data_fixture.create_workspace(user=user)
+    ep = data_fixture.create_mcp_endpoint(user=user, workspace=ws)
+    url = f'/api/mcp/endpoint/{ep.id}/'
+    auth = {'HTTP_AUTHORIZATION': f'JWT {token}'}
+    r = api_client.patch(url, {'name': ep.name, 'enabled_tools': ['create_rows']}, format='json', **auth)
+    assert r.status_code == 200, r.content
+    ep.refresh_from_db()
+    assert ep.enabled_tools == ['create_rows']
+    r = api_client.patch(url, {'enabled_tools': ['nope']}, format='json', **auth)
+    assert r.status_code == 400
