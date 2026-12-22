@@ -44,3 +44,7 @@ class UpdateFieldsInput(BaseModel):
 
 class DeleteFieldsInput(BaseModel):
     field_ids: list[int] = Field(..., description="List of field IDs to delete.")
+
+
+class ListFieldsInput(BaseModel):
+    table_id: int = Field(..., description="The ID of the table to list the fields of.")

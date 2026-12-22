@@ -1,5 +1,6 @@
 from baserow.contrib.database.mcp import services
 from baserow.contrib.database.mcp.fields.schemas import (
+    ListFieldsInput,
     CreateFieldsInput,
     DeleteFieldsInput,
     UpdateFieldsInput,
@@ -59,3 +60,16 @@ class DeleteFieldsMcpTool(MCPTool):
     def _sync_call(self, endpoint: MCPEndpoint, args: DeleteFieldsInput) -> str:
         services.delete_fields(endpoint.user, endpoint.workspace, args.field_ids)
         return "Fields successfully deleted."
+
+
+class ListFieldsMcpTool(MCPTool):
+    """
+    List the fields of a single table with their type and options.
+    Use list_tables first to find table IDs.
+    """
+
+    type = "list_fields"
+    input_schema = ListFieldsInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: ListFieldsInput) -> list:
+        return services.list_fields(endpoint.user, endpoint.workspace, args.table_id)

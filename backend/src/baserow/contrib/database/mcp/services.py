@@ -522,3 +522,14 @@ def get_row(
         raise RowDoesNotExist(row_id)
 
     return list(serialize_rows_for_response([row], model, user_field_names=True))[0]
+
+
+def list_fields(user: AbstractUser, workspace: Workspace, table_id: int) -> list:
+    """
+    Return the field schemas of a single table.
+    """
+
+    schemas = get_table_schema(user, workspace, [table_id])
+    if not schemas:
+        return []
+    return schemas[0]["fields"]
