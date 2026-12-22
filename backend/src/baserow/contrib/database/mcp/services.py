@@ -683,3 +683,26 @@ def get_row_history(user: AbstractUser, workspace: Workspace, table_id: int, row
         }
         for entry in entries
     ]
+
+
+def list_applications(user: AbstractUser, workspace: Workspace) -> list:
+    """
+    Return the applications of the workspace with their type.
+    """
+
+    from baserow.core.handler import CoreHandler
+    from baserow.core.models import WorkspaceUser
+    from baserow.core.registries import application_type_registry
+
+    if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
+        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+
+    applications = CoreHandler().list_applications_in_workspace(workspace)
+    return [
+        {
+            'id': application.id,
+            'name': application.name,
+            'type': application_type_registry.get_by_model(application.specific).type,
+        }
+        for application in applications
+    ]

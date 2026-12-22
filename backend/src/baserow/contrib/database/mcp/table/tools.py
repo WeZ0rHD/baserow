@@ -7,6 +7,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     GetTableSchemaInput,
     GetDatabaseInput,
     GetWorkspaceInput,
+    ListApplicationsInput,
     ListDatabasesInput,
     GetViewInput,
     ListTablesInput,
@@ -229,3 +230,14 @@ class SearchTablesMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: SearchTablesInput) -> list:
         return services.search_tables(endpoint.user, endpoint.workspace, args.search)
+
+class ListApplicationsMcpTool(MCPTool):
+    """
+    List all applications of the workspace with their type.
+    """
+
+    type = 'list_applications'
+    input_schema = ListApplicationsInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: ListApplicationsInput) -> list:
+        return services.list_applications(endpoint.user, endpoint.workspace)

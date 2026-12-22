@@ -78,3 +78,6 @@ class GetTableInput(BaseModel):
 
 class SearchTablesInput(BaseModel):
     search: str = Field(..., description='The text to search in the table names.')
+
+class ListApplicationsInput(BaseModel):
+    pass

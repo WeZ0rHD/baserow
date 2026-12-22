@@ -13,7 +13,7 @@ from mcp.shared.memory import (
 from baserow.core.mcp import BaserowMCPServer, current_key
 
 ENABLED_TOOL_NAMES = {
-    "list_databases",
+    "list_databases", "list_applications",
     "get_database",
     "list_tables", "search_tables",
     "get_table_schema", "get_table",
@@ -543,6 +543,29 @@ def test_call_tool_get_row_history(data_fixture):
                 data = json.loads(result.content[0].text)
                 assert len(data) == 1
                 assert data[0]['user_name'] == 'Dev'
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_list_applications(data_fixture):
+    endpoint = data_fixture.create_mcp_endpoint()
+    data_fixture.create_database_application(workspace=endpoint.workspace, name='DB')
+
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool('list_applications', {})
+                data = json.loads(result.content[0].text)
+                assert any(a['name'] == 'DB' and a['type'] == 'database' for a in data)
 
         with transaction.atomic():
             async_to_sync(inner)()
