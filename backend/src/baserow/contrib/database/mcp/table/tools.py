@@ -4,6 +4,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     CreateTableInput,
     DeleteTableInput,
     GetTableSchemaInput,
+    GetDatabaseInput,
     ListDatabasesInput,
     ListTablesInput,
     ListWorkspaceUsersInput,
@@ -160,3 +161,19 @@ class ListWorkspaceUsersMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListWorkspaceUsersInput) -> list:
         return services.list_workspace_users(endpoint.user, endpoint.workspace)
+
+
+class GetDatabaseMcpTool(MCPTool):
+    """
+    Get a single database by ID with its name.
+    Use list_databases first to find database IDs.
+    """
+
+    type = "get_database"
+    input_schema = GetDatabaseInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetDatabaseInput) -> dict:
+        database = services.get_database(
+            endpoint.user, endpoint.workspace, args.database_id
+        )
+        return {"id": database.id, "name": database.name}

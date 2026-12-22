@@ -61,3 +61,7 @@ class ListViewsInput(BaseModel):
 
 class ListWorkspaceUsersInput(BaseModel):
     pass
+
+
+class GetDatabaseInput(BaseModel):
+    database_id: int = Field(..., description="The ID of the database.")

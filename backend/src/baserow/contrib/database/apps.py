@@ -1137,6 +1137,7 @@ class DatabaseConfig(AppConfig):
             DeleteTableMcpTool,
             GetTableSchemaMcpTool,
             ListDatabasesMcpTool,
+            GetDatabaseMcpTool,
             ListTablesMcpTool,
             ListViewsMcpTool,
             ListWorkspaceUsersMcpTool,
@@ -1145,6 +1146,7 @@ class DatabaseConfig(AppConfig):
         from baserow.core.mcp.registries import mcp_tool_registry
 
         mcp_tool_registry.register(ListDatabasesMcpTool())
+        mcp_tool_registry.register(GetDatabaseMcpTool())
         mcp_tool_registry.register(ListTablesMcpTool())
         mcp_tool_registry.register(ListViewsMcpTool())
         mcp_tool_registry.register(ListWorkspaceUsersMcpTool())

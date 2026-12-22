@@ -14,6 +14,7 @@ from baserow.core.mcp import BaserowMCPServer, current_key
 
 ENABLED_TOOL_NAMES = {
     "list_databases",
+    "get_database",
     "list_tables",
     "get_table_schema",
     "list_table_rows",
