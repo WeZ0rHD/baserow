@@ -361,7 +361,7 @@
     "endDateField": "End date field"
   },
   "calendarView": {
-    "today": "Today"
+    "today": "Today", "addRow": "Add row"
   },
   "timelineView": {
     "noDateField": "This timeline view needs a date field to place the rows. Add a date field or configure one in the view settings."

@@ -3,6 +3,13 @@
     <div class="calendar-view__header">
       <div class="calendar-view__title">{{ monthLabel }}</div>
       <div class="calendar-view__navigation">
+        <a
+          v-if="!readOnly && dateField"
+          class="calendar-view__navigation-button"
+          @click="createRow"
+        >
+          {{ $t('calendarView.addRow') }}
+        </a>
         <a class="calendar-view__navigation-button" @click="previousMonth">
           <i class="iconoir-nav-arrow-left"></i>
         </a>
@@ -203,6 +210,22 @@ export default {
     },
   },
   methods: {
+    async createRow() {
+      const field = this.dateField
+      if (!field) {
+        return
+      }
+      try {
+        await this.$store.dispatch(this.storePrefix + 'view/calendar/createNewRow', {
+          view: this.view,
+          table: this.table,
+          fields: this.fields,
+          values: { ['field_' + field.id]: this.dateKey(new Date()) },
+        })
+      } catch (error) {
+        notifyIf(error, 'row')
+      }
+    },
     dateKey(date) {
       const pad = (value) => String(value).padStart(2, '0')
       return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(

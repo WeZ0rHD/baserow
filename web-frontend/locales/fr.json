@@ -344,7 +344,7 @@
         "endDateField": "Champ date de fin"
     },
     "calendarView": {
-        "today": "Aujourd'hui"
+        "today": "Aujourd'hui", "addRow": "Ajouter une ligne"
     },
     "timelineView": {
         "noDateField": "Cette vue chronologique a besoin d'un champ date pour placer les lignes. Ajoute un champ date ou configure-le dans les réglages de la vue."
