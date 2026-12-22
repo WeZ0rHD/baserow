@@ -4,6 +4,7 @@ from baserow.contrib.database.mcp.rows.schemas import (
     DeleteRowsInput,
     GetRowInput,
     ListRowsInput,
+    SearchRowsInput,
     UpdateRowsInput,
 )
 from baserow.core.mcp.models import MCPEndpoint
@@ -94,4 +95,24 @@ class GetRowMcpTool(MCPTool):
     def _sync_call(self, endpoint: MCPEndpoint, args: GetRowInput) -> dict:
         return services.get_row(
             endpoint.user, endpoint.workspace, args.table_id, args.row_id
+        )
+
+
+class SearchRowsMcpTool(MCPTool):
+    """
+    Search rows of a table across all fields, with pagination.
+    Returns rows with user-facing field names as keys.
+    """
+
+    type = "search_rows"
+    input_schema = SearchRowsInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: SearchRowsInput) -> dict:
+        return services.search_rows(
+            endpoint.user,
+            endpoint.workspace,
+            args.table_id,
+            args.search,
+            page=args.page,
+            size=args.size,
         )

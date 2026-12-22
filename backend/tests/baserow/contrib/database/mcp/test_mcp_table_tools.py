@@ -18,6 +18,7 @@ ENABLED_TOOL_NAMES = {
     "get_table_schema",
     "list_table_rows",
     "get_row",
+    "search_rows",
     "list_fields",
     "list_views",
     "create_rows",

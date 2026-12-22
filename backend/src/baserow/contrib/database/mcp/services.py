@@ -558,3 +558,20 @@ def list_views(user: AbstractUser, workspace: Workspace, table_id: int) -> list:
         }
         for view in views
     ]
+
+
+def search_rows(
+    user: AbstractUser,
+    workspace: Workspace,
+    table_id: int,
+    search: str,
+    page: int = 1,
+    size: int = 100,
+) -> dict:
+    """
+    Search rows of a table across all its fields.
+    """
+
+    return list_rows(
+        user, workspace, table_id, search=search, page=page, size=size
+    )
