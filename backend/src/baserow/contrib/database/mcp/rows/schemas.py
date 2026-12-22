@@ -42,3 +42,8 @@ class UpdateRowsInput(BaseModel):
 class DeleteRowsInput(BaseModel):
     table_id: int = Field(..., description="The ID of the table to delete rows from.")
     row_ids: list[int] = Field(..., description="List of row IDs to delete.")
+
+
+class GetRowInput(BaseModel):
+    table_id: int = Field(..., description="The ID of the table.")
+    row_id: int = Field(..., description="The ID of the row to get.")

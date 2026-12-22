@@ -1125,6 +1125,7 @@ class DatabaseConfig(AppConfig):
             CreateRowsMcpTool,
             DeleteRowsMcpTool,
             ListRowsMcpTool,
+            GetRowMcpTool,
             UpdateRowsMcpTool,
         )
         from baserow.contrib.database.mcp.table.tools import (
@@ -1142,6 +1143,7 @@ class DatabaseConfig(AppConfig):
         mcp_tool_registry.register(ListTablesMcpTool())
         mcp_tool_registry.register(GetTableSchemaMcpTool())
         mcp_tool_registry.register(ListRowsMcpTool())
+        mcp_tool_registry.register(GetRowMcpTool())
         mcp_tool_registry.register(CreateRowsMcpTool())
         mcp_tool_registry.register(UpdateRowsMcpTool())
         mcp_tool_registry.register(DeleteRowsMcpTool())

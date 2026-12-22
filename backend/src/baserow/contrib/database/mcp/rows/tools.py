@@ -2,6 +2,7 @@ from baserow.contrib.database.mcp import services
 from baserow.contrib.database.mcp.rows.schemas import (
     CreateRowsInput,
     DeleteRowsInput,
+    GetRowInput,
     ListRowsInput,
     UpdateRowsInput,
 )
@@ -79,3 +80,18 @@ class DeleteRowsMcpTool(MCPTool):
             endpoint.user, endpoint.workspace, args.table_id, args.row_ids
         )
         return "Rows successfully deleted."
+
+
+class GetRowMcpTool(MCPTool):
+    """
+    Get a single row by ID from a table, with human readable field names.
+    Use list_table_rows first to find row IDs.
+    """
+
+    type = "get_row"
+    input_schema = GetRowInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetRowInput) -> dict:
+        return services.get_row(
+            endpoint.user, endpoint.workspace, args.table_id, args.row_id
+        )

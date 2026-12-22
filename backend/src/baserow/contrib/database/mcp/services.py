@@ -498,3 +498,27 @@ def delete_rows(
 
     table = get_table(user, workspace, table_id)
     DeleteRowsActionType.do(user, table, row_ids)
+
+
+def get_row(
+    user: AbstractUser, workspace: Workspace, table_id: int, row_id: int
+) -> dict:
+    """
+    Return a single row of a table, with user field names.
+
+    :raises RowDoesNotExist: If the row doesn't exist in the table.
+    """
+
+    from baserow.contrib.database.api.rows.serializers import (
+        serialize_rows_for_response,
+    )
+    from baserow.contrib.database.rows.exceptions import RowDoesNotExist
+
+    table = get_table(user, workspace, table_id)
+    model = table.get_model()
+    try:
+        row = model.objects.get(id=row_id, trashed=False)
+    except model.DoesNotExist:
+        raise RowDoesNotExist(row_id)
+
+    return list(serialize_rows_for_response([row], model, user_field_names=True))[0]
