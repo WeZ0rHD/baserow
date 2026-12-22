@@ -29,7 +29,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 
 ## IA
 
-- [x] Champ IA (backend : génération par prompt/région, endpoint + 3 tests ; frontend : type, formulaire prompt/fournisseur/modèle, bouton Générer) (2026-12-19)
+- [x] Champ IA (backend : génération par prompt/région, endpoint + 3 tests ; frontend : type, formulaire prompt/fournisseur/modèle, bouton Générer) (2026-12-19) - limite connue : pas de sortie choice avec options de sélection
 - [ ] Assistant Kuma
 - [x] Serveur MCP : deja present en OSS (serveur, handler, 14 outils databases/tables/champs/lignes, vues API) - verifie : 68 tests verts (2026-12-22)
 - [ ] Outils MCP supplementaires (couverture etendue) et assistant Kuma

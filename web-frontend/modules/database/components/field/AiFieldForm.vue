@@ -17,7 +17,7 @@
         <DropdownItem
           v-for="type in generativeAiTypes"
           :key="type.type"
-          :name="type.name"
+          :name="type.getName()"
           :value="type.type"
         ></DropdownItem>
       </Dropdown>
