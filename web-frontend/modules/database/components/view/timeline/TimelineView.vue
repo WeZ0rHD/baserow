@@ -4,6 +4,15 @@
       {{ $t('timelineView.noDateField') }}
     </div>
     <template v-else>
+      <div class="timeline-view__toolbar">
+        <a
+          v-if="!readOnly && startDateField"
+          class="timeline-view__add"
+          @click="createRow"
+        >
+          {{ $t('timelineView.addRow') }}
+        </a>
+      </div>
       <div class="timeline-view__scroll">
         <div class="timeline-view__months">
           <div
@@ -211,6 +220,22 @@ export default {
     },
   },
   methods: {
+    async createRow() {
+      const field = this.startDateField
+      if (!field) {
+        return
+      }
+      try {
+        await this.$store.dispatch(this.storePrefix + 'view/timeline/createNewRow', {
+          view: this.view,
+          table: this.table,
+          fields: this.fields,
+          values: { ['field_' + field.id]: new Date().toISOString().slice(0, 10) },
+        })
+      } catch (error) {
+        notifyIf(error, 'row')
+      }
+    },
     parseDate(value) {
       if (!value) {
         return null

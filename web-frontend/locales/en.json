@@ -364,6 +364,7 @@
     "today": "Today", "addRow": "Add row"
   },
   "timelineView": {
+    "addRow": "Add row",
     "noDateField": "This timeline view needs a date field to place the rows. Add a date field or configure one in the view settings."
   },
   "trashType": {
