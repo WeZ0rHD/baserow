@@ -180,3 +180,18 @@ export class BrandingWorkspaceSettingsPageType extends WorkspaceSettingsPageType
     }
   }
 }
+
+export class McpToolsWorkspaceSettingsPageType extends WorkspaceSettingsPageType {
+  static getType() {
+    return 'mcp'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('workspaceSettingType.mcp')
+  }
+
+  getRoute(workspace) {
+    return { name: 'settings-mcp', params: { workspaceId: workspace.id } }
+  }
+}

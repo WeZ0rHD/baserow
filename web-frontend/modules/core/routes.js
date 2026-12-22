@@ -136,6 +136,11 @@ export const routes = [
             path: 'branding',
             file: path.resolve(__dirname, 'pages/settings/branding.vue'),
           },
+          {
+            name: 'settings-mcp',
+            path: 'mcp',
+            file: path.resolve(__dirname, 'pages/settings/mcp.vue'),
+          },
         ],
       },
     ],

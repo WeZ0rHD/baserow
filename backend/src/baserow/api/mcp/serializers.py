@@ -4,6 +4,7 @@ from baserow.core.mcp.models import MCPEndpoint
 
 
 class MCPEndpointSerializer(serializers.ModelSerializer):
+    available_tools = serializers.SerializerMethodField()
     """
     Serializes a complete MCP endpoint object.
     """
@@ -18,10 +19,16 @@ class MCPEndpointSerializer(serializers.ModelSerializer):
             "name",
             "key",
             "workspace_id",
-            "workspace_name", "enabled_tools",
+            "workspace_name", "enabled_tools", "available_tools",
             "created",
         )
         read_only_fields = ("id", "key", "created")
+
+
+    def get_available_tools(self, instance):
+        from baserow.core.mcp.registries import mcp_tool_registry
+
+        return sorted(mcp_tool_registry.registry.keys())
 
 
 class CreateMCPEndpointSerializer(serializers.ModelSerializer):
