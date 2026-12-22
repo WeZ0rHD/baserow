@@ -22,7 +22,7 @@ ENABLED_TOOL_NAMES = {
     "search_rows",
     "list_fields",
     "get_field",
-    "list_views",
+    "list_views", "get_view",
     "list_workspace_users",
     "get_workspace",
     "create_rows",
@@ -438,5 +438,31 @@ def test_call_tool_delete_fields(data_fixture):
             async_to_sync(inner)()
 
         assert not Field.objects.filter(id=field.id, trashed=False).exists()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_get_view(data_fixture):
+    endpoint = data_fixture.create_mcp_endpoint()
+    database = data_fixture.create_database_application(workspace=endpoint.workspace)
+    table = data_fixture.create_database_table(database=database)
+
+    grid = data_fixture.create_grid_view(table=table, name='Grid')
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool('get_view', {'view_id': grid.id})
+
+                data = json.loads(result.content[0].text)
+                assert data['id'] == grid.id
+
+        with transaction.atomic():
+            async_to_sync(inner)()
     finally:
         current_key.reset(key_token)

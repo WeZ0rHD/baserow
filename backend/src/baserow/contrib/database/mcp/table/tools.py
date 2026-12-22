@@ -5,7 +5,9 @@ from baserow.contrib.database.mcp.table.schemas import (
     DeleteTableInput,
     GetTableSchemaInput,
     GetDatabaseInput,
+    GetWorkspaceInput,
     ListDatabasesInput,
+    GetViewInput,
     ListTablesInput,
     ListWorkspaceUsersInput,
     ListViewsInput,
@@ -177,3 +179,27 @@ class GetDatabaseMcpTool(MCPTool):
             endpoint.user, endpoint.workspace, args.database_id
         )
         return {"id": database.id, "name": database.name}
+
+
+class GetWorkspaceMcpTool(MCPTool):
+    """
+    Get information about the current workspace (id, name, members count).
+    """
+
+    type = "get_workspace"
+    input_schema = GetWorkspaceInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetWorkspaceInput) -> dict:
+        return services.get_workspace(endpoint.user, endpoint.workspace)
+
+class GetViewMcpTool(MCPTool):
+    """
+    Get a single view by ID with its type and its table.
+    Use list_views first to find view IDs.
+    """
+
+    type = 'get_view'
+    input_schema = GetViewInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetViewInput) -> dict:
+        return services.get_view(endpoint.user, endpoint.workspace, args.view_id)

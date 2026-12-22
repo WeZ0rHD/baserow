@@ -609,3 +609,42 @@ def list_workspace_users(user: AbstractUser, workspace: Workspace) -> list:
         .select_related("user")
         .order_by("id")
     ]
+
+
+def get_workspace(user: AbstractUser, workspace: Workspace) -> dict:
+    """
+    Return information about the current workspace.
+    """
+
+    from baserow.core.models import WorkspaceUser
+
+    if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
+        raise WorkspaceUser.DoesNotExist("You are not a member of this workspace.")
+
+    return {
+        "id": workspace.id,
+        "name": workspace.name,
+        "members_count": WorkspaceUser.objects.filter(workspace=workspace).count(),
+    }
+
+
+def get_view(user: AbstractUser, workspace: Workspace, view_id: int) -> dict:
+    """
+    Return a single view by ID with its type and table.
+    """
+
+    from baserow.contrib.database.views.models import View
+    from baserow.contrib.database.views.registries import view_type_registry
+
+    view = View.objects.select_related('content_type').filter(id=view_id).first()
+    if view is None or view.table.database.workspace_id != workspace.id:
+        raise View.DoesNotExist(f'View {view_id} not found.')
+    if not filter_tables(user, workspace).filter(id=view.table_id).exists():
+        raise View.DoesNotExist(f'View {view_id} not accessible.')
+    return {
+        'id': view.id,
+        'name': view.name,
+        'type': view_type_registry.get_by_model(view.specific_class).type,
+        'order': str(view.order),
+        'table_id': view.table_id,
+    }
