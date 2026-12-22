@@ -99,3 +99,49 @@ def test_authorize_api(api_client, data_fixture):
     data = response.json()
     assert data["authorization_url"].startswith("https://idp.example.com/authorize?")
     assert "state" in data
+
+
+@pytest.mark.django_db
+def test_sso_callback_api_logs_in_user(api_client, data_fixture):
+    user = data_fixture.create_user(email="alice@example.com")
+    workspace = data_fixture.create_workspace(user=user)
+    WorkspaceSSOConfiguration.objects.create(
+        workspace=workspace,
+        enabled=True,
+        client_id="client",
+        client_secret="secret",
+        authorization_endpoint="https://idp.example.com/authorize",
+        token_endpoint="https://idp.example.com/token",
+        userinfo_endpoint="https://idp.example.com/userinfo",
+    )
+
+    response = api_client.get(
+        f"/api/sso/{workspace.id}/authorize/?redirect_uri=https://app.example.com/cb"
+    )
+    assert response.status_code == 200, response.content
+    state = response.json()["state"]
+
+    # The OIDC network boundary is mocked: everything else (state validation,
+    # user lookup, login response) is the real code path.
+    with patch.object(
+        OIDCService, "exchange_code", return_value={"access_token": "access"}
+    ), patch.object(
+        OIDCService,
+        "get_user_info",
+        return_value={"email": "alice@example.com", "name": "Alice"},
+    ):
+        response = api_client.post(
+            "/api/sso/callback/",
+            {
+                "code": "code",
+                "state": state,
+                "redirect_uri": "https://app.example.com/cb",
+            },
+            format="json",
+        )
+
+    assert response.status_code == 200, response.content
+    data = response.json()
+    assert "access_token" in data
+    assert "refresh_token" in data
+    assert data["user"]["id"] == user.id
