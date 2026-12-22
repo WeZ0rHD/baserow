@@ -57,3 +57,7 @@ class GetTableSchemaInput(BaseModel):
 
 class ListViewsInput(BaseModel):
     table_id: int = Field(..., description="The ID of the table to list the views of.")
+
+
+class ListWorkspaceUsersInput(BaseModel):
+    pass

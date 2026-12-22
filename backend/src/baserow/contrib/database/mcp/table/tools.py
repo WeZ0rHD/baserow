@@ -6,6 +6,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     GetTableSchemaInput,
     ListDatabasesInput,
     ListTablesInput,
+    ListWorkspaceUsersInput,
     ListViewsInput,
     UpdateTableInput,
 )
@@ -147,3 +148,15 @@ class ListViewsMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListViewsInput) -> list:
         return services.list_views(endpoint.user, endpoint.workspace, args.table_id)
+
+
+class ListWorkspaceUsersMcpTool(MCPTool):
+    """
+    List the members of the workspace with their name, email and permission level.
+    """
+
+    type = "list_workspace_users"
+    input_schema = ListWorkspaceUsersInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: ListWorkspaceUsersInput) -> list:
+        return services.list_workspace_users(endpoint.user, endpoint.workspace)

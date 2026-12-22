@@ -586,3 +586,26 @@ def get_field_schema(
 
     field = get_field(user, workspace, field_id)
     return _serialize_field(field)
+
+
+def list_workspace_users(user: AbstractUser, workspace: Workspace) -> list:
+    """
+    Return the members of the workspace with their name and email.
+    """
+
+    from baserow.core.models import WorkspaceUser
+
+    if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
+        raise WorkspaceUser.DoesNotExist("You are not a member of this workspace.")
+
+    return [
+        {
+            "id": workspace_user.user_id,
+            "name": workspace_user.user.first_name,
+            "email": workspace_user.user.email,
+            "permissions": workspace_user.permissions,
+        }
+        for workspace_user in WorkspaceUser.objects.filter(workspace=workspace)
+        .select_related("user")
+        .order_by("id")
+    ]
