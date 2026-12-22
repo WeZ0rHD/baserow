@@ -20,6 +20,7 @@ ENABLED_TOOL_NAMES = {
     "get_row",
     "search_rows",
     "list_fields",
+    "get_field",
     "list_views",
     "create_rows",
     "update_rows",

@@ -575,3 +575,14 @@ def search_rows(
     return list_rows(
         user, workspace, table_id, search=search, page=page, size=size
     )
+
+
+def get_field_schema(
+    user: AbstractUser, workspace: Workspace, field_id: int
+) -> dict:
+    """
+    Return a single field schema by ID.
+    """
+
+    field = get_field(user, workspace, field_id)
+    return _serialize_field(field)

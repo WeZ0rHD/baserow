@@ -1,5 +1,6 @@
 from baserow.contrib.database.mcp import services
 from baserow.contrib.database.mcp.fields.schemas import (
+    GetFieldInput,
     ListFieldsInput,
     CreateFieldsInput,
     DeleteFieldsInput,
@@ -73,3 +74,18 @@ class ListFieldsMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListFieldsInput) -> list:
         return services.list_fields(endpoint.user, endpoint.workspace, args.table_id)
+
+
+class GetFieldMcpTool(MCPTool):
+    """
+    Get a single field by ID with its type and options.
+    Use list_fields first to find field IDs.
+    """
+
+    type = "get_field"
+    input_schema = GetFieldInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetFieldInput) -> dict:
+        return services.get_field_schema(
+            endpoint.user, endpoint.workspace, args.field_id
+        )

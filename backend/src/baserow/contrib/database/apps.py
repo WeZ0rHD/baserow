@@ -1119,6 +1119,7 @@ class DatabaseConfig(AppConfig):
         from baserow.contrib.database.mcp.fields.tools import (
             CreateFieldsMcpTool,
             ListFieldsMcpTool,
+            GetFieldMcpTool,
             DeleteFieldsMcpTool,
             UpdateFieldsMcpTool,
         )
@@ -1160,6 +1161,7 @@ class DatabaseConfig(AppConfig):
         mcp_tool_registry.register(DeleteTableMcpTool())
         mcp_tool_registry.register(CreateFieldsMcpTool())
         mcp_tool_registry.register(ListFieldsMcpTool())
+        mcp_tool_registry.register(GetFieldMcpTool())
         mcp_tool_registry.register(UpdateFieldsMcpTool())
         mcp_tool_registry.register(DeleteFieldsMcpTool())
 
