@@ -1140,6 +1140,7 @@ class DatabaseConfig(AppConfig):
             ListDatabasesMcpTool,
             GetDatabaseMcpTool,
             ListTablesMcpTool,
+            SearchTablesMcpTool,
             ListViewsMcpTool,
             GetViewMcpTool,
             ListWorkspaceUsersMcpTool,
@@ -1151,6 +1152,7 @@ class DatabaseConfig(AppConfig):
         mcp_tool_registry.register(ListDatabasesMcpTool())
         mcp_tool_registry.register(GetDatabaseMcpTool())
         mcp_tool_registry.register(ListTablesMcpTool())
+        mcp_tool_registry.register(SearchTablesMcpTool())
         mcp_tool_registry.register(ListViewsMcpTool())
         mcp_tool_registry.register(GetViewMcpTool())
         mcp_tool_registry.register(ListWorkspaceUsersMcpTool())

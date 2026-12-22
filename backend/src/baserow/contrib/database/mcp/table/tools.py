@@ -10,6 +10,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     ListDatabasesInput,
     GetViewInput,
     ListTablesInput,
+    SearchTablesInput,
     ListWorkspaceUsersInput,
     ListViewsInput,
     UpdateTableInput,
@@ -217,3 +218,14 @@ class GetTableMcpTool(MCPTool):
     def _sync_call(self, endpoint: MCPEndpoint, args: GetTableInput) -> dict:
         table = services.get_table(endpoint.user, endpoint.workspace, args.table_id)
         return {'id': table.id, 'name': table.name, 'database_id': table.database_id, 'order': str(table.order)}
+
+class SearchTablesMcpTool(MCPTool):
+    """
+    Search the tables of the workspace by name.
+    """
+
+    type = 'search_tables'
+    input_schema = SearchTablesInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: SearchTablesInput) -> list:
+        return services.search_tables(endpoint.user, endpoint.workspace, args.search)

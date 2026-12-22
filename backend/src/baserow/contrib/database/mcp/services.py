@@ -648,3 +648,15 @@ def get_view(user: AbstractUser, workspace: Workspace, view_id: int) -> dict:
         'order': str(view.order),
         'table_id': view.table_id,
     }
+
+
+def search_tables(user: AbstractUser, workspace: Workspace, search: str) -> list:
+    """
+    Search the tables of the workspace by name.
+    """
+
+    tables = filter_tables(user, workspace).filter(name__icontains=search).order_by('id')
+    return [
+        {'id': table.id, 'name': table.name, 'database_id': table.database_id}
+        for table in tables
+    ]

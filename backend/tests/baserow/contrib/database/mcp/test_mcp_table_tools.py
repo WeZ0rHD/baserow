@@ -15,7 +15,7 @@ from baserow.core.mcp import BaserowMCPServer, current_key
 ENABLED_TOOL_NAMES = {
     "list_databases",
     "get_database",
-    "list_tables",
+    "list_tables", "search_tables",
     "get_table_schema", "get_table",
     "list_table_rows",
     "get_row",
@@ -486,6 +486,32 @@ def test_call_tool_get_table(data_fixture):
                 data = json.loads(result.content[0].text)
                 assert data['id'] == table.id
                 assert data['name'] == 'My Table'
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_search_tables(data_fixture):
+    endpoint = data_fixture.create_mcp_endpoint()
+    database = data_fixture.create_database_application(workspace=endpoint.workspace)
+    data_fixture.create_database_table(database=database, name='Alpha')
+    data_fixture.create_database_table(database=database, name='Beta')
+
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool('search_tables', {'search': 'Alp'})
+                data = json.loads(result.content[0].text)
+                assert len(data) == 1
+                assert data[0]['name'] == 'Alpha'
 
         with transaction.atomic():
             async_to_sync(inner)()

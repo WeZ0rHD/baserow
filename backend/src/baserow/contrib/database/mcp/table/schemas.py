@@ -75,3 +75,6 @@ class GetViewInput(BaseModel):
 
 class GetTableInput(BaseModel):
     table_id: int = Field(..., description='The ID of the table.')
+
+class SearchTablesInput(BaseModel):
+    search: str = Field(..., description='The text to search in the table names.')
