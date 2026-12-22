@@ -330,7 +330,7 @@
         }
     },
     "kanbanView": {
-        "noValue": "Sans valeur"
+        "noValue": "Sans valeur", "addRow": "Ajouter une ligne"
     },
     "kanbanViewHeader": {
         "groupBy": "Grouper par",

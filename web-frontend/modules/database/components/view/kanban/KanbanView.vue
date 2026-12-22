@@ -20,6 +20,9 @@
             {{ column.name || $t('kanbanView.noValue') }}
           </span>
           <span class="kanban-view__column-count">{{ column.rows.length }}</span>
+          <a v-if="!readOnly && singleSelectField" class="kanban-view__add" :title="$t('kanbanView.addRow')" @click.stop="createRow(column)">
+            <i class="iconoir-plus"></i>
+          </a>
         </div>
         <div class="kanban-view__cards">
           <div
@@ -185,6 +188,25 @@ export default {
     },
   },
   methods: {
+    async createRow(column) {
+      const field = this.singleSelectField
+      if (!field) {
+        return
+      }
+      const option = field.select_options.find(
+        (selectOption) => selectOption.id === column.optionId
+      )
+      try {
+        await this.$store.dispatch(this.storePrefix + 'view/kanban/createNewRow', {
+          view: this.view,
+          table: this.table,
+          fields: this.fields,
+          values: option ? { ['field_' + field.id]: option } : {},
+        })
+      } catch (error) {
+        notifyIf(error, 'row')
+      }
+    },
     getPrimaryValue(row) {
       if (!this.primaryField) {
         return ''
