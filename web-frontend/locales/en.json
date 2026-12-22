@@ -592,9 +592,9 @@
     "auditLogs": "Audit logs",
     "roles": "Roles",
     "sso": "Single sign-on",
-    "branding": "Branding"
+    "branding": "Branding", "mcp": "MCP tools"
   },
-  "workspaceBranding": {
+  "mcpTools": { "title": "MCP tools", "description": "Choose the tools exposed by each MCP endpoint.", "empty": "No MCP endpoint in this workspace." }, "workspaceBranding": {
     "title": "Workspace branding",
     "description": "Upload a custom logo that is displayed instead of the Baserow logo on the public pages of this workspace.",
     "noLogo": "No custom logo yet.",

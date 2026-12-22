@@ -582,9 +582,9 @@
         "auditLogs": "Journaux d'audit",
         "roles": "Rôles",
         "sso": "Authentification unique",
-        "branding": "Co-branding"
+        "branding": "Co-branding", "mcp": "Outils MCP"
     },
-    "workspaceBranding": {
+    "mcpTools": { "title": "Outils MCP", "description": "Choisissez les outils exposés par chaque endpoint MCP.", "empty": "Aucun endpoint MCP dans ce workspace." }, "workspaceBranding": {
         "title": "Co-branding du workspace",
         "description": "Téléversez un logo personnalisé affiché à la place du logo Baserow sur les pages publiques de ce workspace.",
         "noLogo": "Aucun logo personnalisé pour le moment.",
