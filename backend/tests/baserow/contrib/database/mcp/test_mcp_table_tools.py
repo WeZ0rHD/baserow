@@ -24,6 +24,7 @@ ENABLED_TOOL_NAMES = {
     "get_field",
     "list_views",
     "list_workspace_users",
+    "get_workspace",
     "create_rows",
     "update_rows",
     "delete_rows",
