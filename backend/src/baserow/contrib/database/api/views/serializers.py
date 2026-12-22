@@ -744,6 +744,26 @@ class PublicViewInfoSerializer(serializers.Serializer):
     # get_fields is an actual method on serializers.Serializer so we can't override it.
     fields = serializers.SerializerMethodField(method_name="get_public_fields")
     view = serializers.SerializerMethodField()
+    workspace_logo = serializers.SerializerMethodField()
+
+    @extend_schema_field(OpenApiTypes.OBJECT)
+    def get_workspace_logo(self, instance):
+        """
+        Returns the custom logo of the workspace, if any, so the public page can
+        display it for co-branding purposes.
+        """
+
+        from baserow.core.user_files.handler import UserFileHandler
+
+        workspace = instance.table.database.workspace
+        branding = getattr(workspace, "branding", None)
+        logo = branding.logo if branding is not None else None
+        if logo is None:
+            return None
+        return {
+            "name": logo.name,
+            "url": UserFileHandler().get_user_file_url(logo),
+        }
 
     # @TODO show correct API docs discriminated by field type.
     @extend_schema_field(PublicFieldSerializer(many=True))

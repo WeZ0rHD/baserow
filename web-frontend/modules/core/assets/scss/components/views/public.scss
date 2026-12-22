@@ -2,3 +2,13 @@
   min-height: 100%;
   background-color: $white;
 }
+
+.public-view__logo {
+  padding: 16px 16px 0;
+  text-align: center;
+
+  img {
+    max-height: 48px;
+    max-width: 240px;
+  }
+}

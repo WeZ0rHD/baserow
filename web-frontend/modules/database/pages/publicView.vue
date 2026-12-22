@@ -2,6 +2,9 @@
   <div>
     <Toasts></Toasts>
     <div class="public-view__table">
+      <div v-if="workspaceLogo" class="public-view__logo">
+        <img :src="workspaceLogo.url" :alt="workspaceLogo.name" />
+      </div>
       <Table
         v-if="database && table && view"
         :database="database"
@@ -117,7 +120,7 @@ const { data, error } = await useAsyncData(
         )
       )
 
-      return { success: true, database, table }
+      return { success: true, database, table, workspace_logo: data.workspace_logo }
     } catch (e) {
       const statusCode = e.response?.status
       // password protected view requires authentication
@@ -152,6 +155,7 @@ if (data.value?.redirect) {
 
 const database = computed(() => data.value?.database)
 const table = computed(() => data.value?.table)
+const workspaceLogo = computed(() => data.value?.workspace_logo || null)
 const fields = computed(() => $store.getters['field/getAll'])
 const view = computed(() => $store.getters['view/getSelected'])
 
