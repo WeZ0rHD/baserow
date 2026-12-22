@@ -8,6 +8,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     GetDatabaseInput,
     GetWorkspaceInput,
     ListApplicationsInput,
+    ListDashboardsInput,
     ListDatabasesInput,
     GetViewInput,
     ListWebhooksInput,
@@ -253,3 +254,14 @@ class ListWebhooksMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListWebhooksInput) -> list:
         return services.list_webhooks(endpoint.user, endpoint.workspace, args.table_id)
+
+class ListDashboardsMcpTool(MCPTool):
+    """
+    List the dashboards of the workspace.
+    """
+
+    type = 'list_dashboards'
+    input_schema = ListDashboardsInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: ListDashboardsInput) -> list:
+        return services.list_dashboards(endpoint.user, endpoint.workspace)

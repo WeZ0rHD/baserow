@@ -727,3 +727,20 @@ def list_webhooks(user: AbstractUser, workspace: Workspace, table_id: int) -> li
         }
         for webhook in webhooks
     ]
+
+
+def list_dashboards(user: AbstractUser, workspace: Workspace) -> list:
+    """
+    Return the dashboards of the workspace.
+    """
+
+    from baserow.contrib.dashboard.models import Dashboard
+    from baserow.core.models import WorkspaceUser
+
+    if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
+        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+
+    return [
+        {'id': dashboard.id, 'name': dashboard.name, 'public': dashboard.public}
+        for dashboard in Dashboard.objects.filter(workspace=workspace).order_by('id')
+    ]

@@ -13,7 +13,7 @@ from mcp.shared.memory import (
 from baserow.core.mcp import BaserowMCPServer, current_key
 
 ENABLED_TOOL_NAMES = {
-    "list_databases", "list_applications",
+    "list_databases", "list_applications", "list_dashboards",
     "get_database",
     "list_tables", "search_tables",
     "get_table_schema", "get_table",
@@ -594,6 +594,29 @@ def test_call_tool_list_webhooks(data_fixture):
                 assert len(data) == 1
                 assert data[0]['url'] == 'http://localhost'
                 assert data[0]['events'] == ['rows.created']
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_list_dashboards(data_fixture):
+    endpoint = data_fixture.create_mcp_endpoint()
+    data_fixture.create_dashboard_application(workspace=endpoint.workspace, name='Dash')
+
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool('list_dashboards', {})
+                data = json.loads(result.content[0].text)
+                assert any(d['name'] == 'Dash' for d in data)
 
         with transaction.atomic():
             async_to_sync(inner)()
