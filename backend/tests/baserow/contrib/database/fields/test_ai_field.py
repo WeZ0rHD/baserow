@@ -78,3 +78,31 @@ def test_generate_ai_field_values_permission_denied(data_fixture):
 
     with pytest.raises(UserNotInWorkspace):
         AiFieldHandler().generate_values(other_user, ai_field)
+
+@pytest.mark.django_db
+def test_generate_ai_field_choice_values(data_fixture):
+    data_fixture.register_fake_generate_ai_type()
+    user = data_fixture.create_user()
+    table = data_fixture.create_database_table(user=user)
+    name_field = data_fixture.create_text_field(table=table, primary=True, name="Name")
+    ai_field = FieldHandler().create_field(
+        user,
+        table,
+        "ai",
+        name="Categorize",
+        ai_generative_ai_type="test_generative_ai",
+        ai_generative_ai_model="test_1",
+        ai_output_type="choice",
+        ai_prompt=f"Categorize field_{name_field.id}",
+        select_options=[
+            {"id": 1, "value": "A", "color": "blue"},
+            {"id": 2, "value": "B", "color": "red"},
+        ],
+    )
+    RowHandler().create_rows(user, table, [{name_field.db_column: "hello"}])
+
+    updated, values = AiFieldHandler().generate_values(user, ai_field)
+
+    assert updated == 1
+    # The fake AI model returns the first choice when a list is provided.
+    assert list(values.values())[0] == "A"
