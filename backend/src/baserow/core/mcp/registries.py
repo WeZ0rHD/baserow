@@ -106,8 +106,13 @@ class MCPToolRegistry(Registry[MCPTool]):
     async def list_all_tools(self, endpoint: MCPEndpoint) -> List["Tool"]:
         """Return only *enabled* tools available to the given endpoint user."""
         all_tools: List["Tool"] = []
+        endpoint_tools = endpoint.enabled_tools or []
         for mcp in self.registry.values():
-            if not mcp.enabled:
+            if endpoint_tools:
+                # The endpoint explicitly controls which tools are available.
+                if mcp.type not in endpoint_tools:
+                    continue
+            elif not mcp.enabled:
                 continue
             tools = await mcp.list(endpoint)
             all_tools.extend(tools)

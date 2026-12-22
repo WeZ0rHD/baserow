@@ -39,6 +39,12 @@ class MCPEndpoint(
         on_delete=models.CASCADE,
         help_text="The workspace that the MCP endpoint belongs to.",
     )
+    enabled_tools = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="The names of the tools enabled for this endpoint. If empty, "
+        "the default availability of each tool is used.",
+    )
 
     class Meta:
         ordering = ("id",)
