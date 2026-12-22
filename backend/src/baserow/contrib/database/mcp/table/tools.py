@@ -15,6 +15,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     ListTablesInput,
     SearchTablesInput,
     ListWorkspaceUsersInput,
+    SearchWorkspaceUsersInput,
     ListViewsInput,
     UpdateTableInput,
 )
@@ -265,3 +266,14 @@ class ListDashboardsMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListDashboardsInput) -> list:
         return services.list_dashboards(endpoint.user, endpoint.workspace)
+
+class SearchWorkspaceUsersMcpTool(MCPTool):
+    """
+    Search the members of the workspace by name or email.
+    """
+
+    type = 'search_workspace_users'
+    input_schema = SearchWorkspaceUsersInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: SearchWorkspaceUsersInput) -> list:
+        return services.search_workspace_users(endpoint.user, endpoint.workspace, args.search)

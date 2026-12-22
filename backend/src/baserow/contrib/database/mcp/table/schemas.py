@@ -87,3 +87,6 @@ class ListWebhooksInput(BaseModel):
 
 class ListDashboardsInput(BaseModel):
     pass
+
+class SearchWorkspaceUsersInput(BaseModel):
+    search: str = Field(..., description='The text to search in the member names or emails.')

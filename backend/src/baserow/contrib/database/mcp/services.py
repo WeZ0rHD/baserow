@@ -744,3 +744,27 @@ def list_dashboards(user: AbstractUser, workspace: Workspace) -> list:
         {'id': dashboard.id, 'name': dashboard.name, 'public': dashboard.public}
         for dashboard in Dashboard.objects.filter(workspace=workspace).order_by('id')
     ]
+
+
+def search_workspace_users(user: AbstractUser, workspace: Workspace, search: str) -> list:
+    """
+    Search the members of the workspace by name or email.
+    """
+
+    from baserow.core.models import WorkspaceUser
+
+    if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
+        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+
+    search = (search or '').lower()
+    members = WorkspaceUser.objects.filter(workspace=workspace).select_related('user').order_by('id')
+    return [
+        {
+            'id': member.user_id,
+            'name': member.user.first_name,
+            'email': member.user.email,
+        }
+        for member in members
+        if search in (member.user.first_name or '').lower()
+        or search in (member.user.email or '').lower()
+    ]

@@ -1148,6 +1148,7 @@ class DatabaseConfig(AppConfig):
             ListWebhooksMcpTool,
             GetViewMcpTool,
             ListWorkspaceUsersMcpTool,
+            SearchWorkspaceUsersMcpTool,
             GetWorkspaceMcpTool,
             UpdateTableMcpTool,
         )
@@ -1163,6 +1164,7 @@ class DatabaseConfig(AppConfig):
         mcp_tool_registry.register(ListWebhooksMcpTool())
         mcp_tool_registry.register(GetViewMcpTool())
         mcp_tool_registry.register(ListWorkspaceUsersMcpTool())
+        mcp_tool_registry.register(SearchWorkspaceUsersMcpTool())
         mcp_tool_registry.register(GetWorkspaceMcpTool())
         mcp_tool_registry.register(GetTableSchemaMcpTool())
         mcp_tool_registry.register(GetTableMcpTool())

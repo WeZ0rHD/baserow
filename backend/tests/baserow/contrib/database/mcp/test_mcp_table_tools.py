@@ -23,7 +23,7 @@ ENABLED_TOOL_NAMES = {
     "list_fields",
     "get_field",
     "list_views", "get_view", "list_webhooks",
-    "list_workspace_users",
+    "list_workspace_users", "search_workspace_users",
     "get_workspace",
     "create_rows",
     "update_rows",
@@ -617,6 +617,31 @@ def test_call_tool_list_dashboards(data_fixture):
                 result = await client.call_tool('list_dashboards', {})
                 data = json.loads(result.content[0].text)
                 assert any(d['name'] == 'Dash' for d in data)
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_search_workspace_users(data_fixture):
+    endpoint = data_fixture.create_mcp_endpoint()
+    member = data_fixture.create_user()
+
+    data_fixture.create_user_workspace(user=member, workspace=endpoint.workspace, permissions='MEMBER')
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool('search_workspace_users', {'search': member.email})
+                data = json.loads(result.content[0].text)
+                assert len(data) == 1
+                assert data[0]['id'] == member.id
 
         with transaction.atomic():
             async_to_sync(inner)()
