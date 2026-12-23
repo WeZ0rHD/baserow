@@ -25,7 +25,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 - [x] Partage public (page /public/dashboard/:slug sans auth, bouton Partager dans le header) (2026-12-19)
 - [x] Filtres dynamiques (backend + URL `filter__field_{id}__{type}` sur la page publique et l'app, 2026-12-19)
 - [x] Interface visuelle de construction de filtres dans l'application dashboard (2026-12-19)
-- [ ] Retirer le logo Baserow des dashboards partages
+- [x] Retirer le logo Baserow des dashboards partagés (vérifié 2026-12-23 : aucun logo Baserow n'est envoyé ; seul un logo de workspace configuré est affiché, test `test_public_dashboard_endpoint_without_branding_has_no_logo`)
 
 ## IA
 

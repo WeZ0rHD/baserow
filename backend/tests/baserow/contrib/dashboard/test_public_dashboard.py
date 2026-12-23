@@ -103,6 +103,19 @@ def test_dashboard_public_toggle_via_api(api_client, data_fixture):
 
 
 @pytest.mark.django_db
+def test_public_dashboard_endpoint_without_branding_has_no_logo(
+    api_client, data_fixture
+):
+    dashboard, _, _ = _create_public_dashboard_with_widget(data_fixture)
+
+    response = api_client.get(f"/api/dashboard/public/{dashboard.slug}/")
+
+    assert response.status_code == 200
+    # No Baserow logo is ever shown: only a workspace-configured logo appears.
+    assert response.json()["logo"] is None
+
+
+@pytest.mark.django_db
 def test_public_dashboard_endpoint_with_logo(api_client, data_fixture):
     from baserow.core.models import WorkspaceBranding
 
