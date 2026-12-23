@@ -108,6 +108,7 @@
         "localBaserowRowsCreatedLabel": "Des lignes sont créées dans {tableName}",
         "localBaserowRowsUpdatedLabel": "Des lignes sont mises à jour dans {tableName}",
         "localBaserowRowsDeletedLabel": "Des lignes sont supprimées dans {tableName}",
+        "localBaserowRowCommentCreatedLabel": "Un commentaire de ligne est créé dans {tableName}",
         "localBaserowCreateRowLabel": "Créer une ligne dans {tableName}",
         "localBaserowUpdateRowLabel": "Modifier une ligne dans {tableName}",
         "localBaserowDeleteRowLabel": "Supprimer une ligne dans {tableName}",

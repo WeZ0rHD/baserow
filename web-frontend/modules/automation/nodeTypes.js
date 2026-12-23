@@ -12,6 +12,7 @@ import {
   LocalBaserowRowsCreatedTriggerServiceType,
   LocalBaserowRowsDeletedTriggerServiceType,
   LocalBaserowRowsUpdatedTriggerServiceType,
+  LocalBaserowRowCommentCreatedTriggerServiceType,
   LocalBaserowGetRowServiceType,
   LocalBaserowListRowsServiceType,
   LocalBaserowAggregateRowsServiceType,
@@ -379,6 +380,29 @@ export class LocalBaserowRowsDeletedTriggerNodeType extends TriggerNodeTypeMixin
     return this.app.$registry.get(
       'service',
       LocalBaserowRowsDeletedTriggerServiceType.getType()
+    )
+  }
+}
+
+export class LocalBaserowRowCommentCreatedTriggerNodeType extends TriggerNodeTypeMixin(
+  LocalBaserowNodeType
+) {
+  static getType() {
+    return 'local_baserow_row_comment_created'
+  }
+
+  getOrder() {
+    return 5
+  }
+
+  get labelTemplateName() {
+    return 'nodeType.localBaserowRowCommentCreatedLabel'
+  }
+
+  get serviceType() {
+    return this.app.$registry.get(
+      'service',
+      LocalBaserowRowCommentCreatedTriggerServiceType.getType()
     )
   }
 }

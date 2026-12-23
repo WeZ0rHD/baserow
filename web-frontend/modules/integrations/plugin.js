@@ -13,6 +13,7 @@ import {
   LocalBaserowRowsCreatedTriggerServiceType,
   LocalBaserowRowsUpdatedTriggerServiceType,
   LocalBaserowRowsDeletedTriggerServiceType,
+  LocalBaserowRowCommentCreatedTriggerServiceType,
 } from '@baserow/modules/integrations/localBaserow/serviceTypes'
 import {
   CoreHTTPRequestServiceType,
@@ -75,6 +76,10 @@ export default defineNuxtPlugin({
     $registry.register(
       'service',
       new LocalBaserowRowsDeletedTriggerServiceType(context)
+    )
+    $registry.register(
+      'service',
+      new LocalBaserowRowCommentCreatedTriggerServiceType(context)
     )
   },
 })

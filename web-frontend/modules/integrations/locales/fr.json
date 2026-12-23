@@ -26,6 +26,8 @@
         "localBaserowRowsUpdatedDescription": "Déclenché lorsque des lignes sont modifiées dans une table Baserow.",
         "localBaserowRowsDeleted": "Les lignes sont supprimées",
         "localBaserowRowsDeletedDescription": "Déclenché lorsque des lignes sont supprimés dans une table Baserow.",
+        "localBaserowRowCommentCreated": "Commentaire de ligne créé",
+        "localBaserowRowCommentCreatedDescription": "Déclenché lorsqu'un commentaire est créé sur une ligne d'une table Baserow.",
         "coreHTTPRequestDescription": "Envoie une requête HTTP à un point d'accès spécifié.",
         "errorUrlMissing": "Propriété Url manquante",
         "errorNoTableSelected": "Aucune table sélectionnée",

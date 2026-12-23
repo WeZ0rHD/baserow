@@ -41,6 +41,8 @@
     "localBaserowRowsUpdatedDescription": "Triggered when rows are updated in a Baserow table.",
     "localBaserowRowsDeleted": "Rows are deleted",
     "localBaserowRowsDeletedDescription": "Triggered when rows are deleted in a Baserow table.",
+    "localBaserowRowCommentCreated": "Row comment created",
+    "localBaserowRowCommentCreatedDescription": "Triggered when a comment is created on a row in a Baserow table.",
     "coreHTTPTrigger": "Receive an HTTP Request",
     "coreHTTPTriggerDescription": "Triggered when an HTTP request is received.",
     "coreHTTPRequest": "Send an HTTP request",

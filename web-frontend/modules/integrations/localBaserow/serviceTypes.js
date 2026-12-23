@@ -595,3 +595,25 @@ export class LocalBaserowRowsDeletedTriggerServiceType extends LocalBaserowTrigg
     return LocalBaserowSignalTriggerServiceForm
   }
 }
+
+export class LocalBaserowRowCommentCreatedTriggerServiceType extends LocalBaserowTriggerServiceType {
+  static getType() {
+    return 'row_comment_created'
+  }
+
+  get name() {
+    return this.app.$i18n.t('serviceType.localBaserowRowCommentCreated')
+  }
+
+  get description() {
+    return this.app.$i18n.t('serviceType.localBaserowRowCommentCreatedDescription')
+  }
+
+  get icon() {
+    return 'iconoir-chat-bubble'
+  }
+
+  get formComponent() {
+    return LocalBaserowSignalTriggerServiceForm
+  }
+}

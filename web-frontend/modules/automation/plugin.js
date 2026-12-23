@@ -18,6 +18,7 @@ import {
   LocalBaserowRowsCreatedTriggerNodeType,
   LocalBaserowRowsUpdatedTriggerNodeType,
   LocalBaserowRowsDeletedTriggerNodeType,
+  LocalBaserowRowCommentCreatedTriggerNodeType,
   CoreHTTPTriggerNodeType,
   LocalBaserowAggregateRowsActionNodeType,
   CoreHttpRequestNodeType,
@@ -96,6 +97,10 @@ export default defineNuxtPlugin({
     $registry.register(
       'node',
       new LocalBaserowRowsDeletedTriggerNodeType(context)
+    )
+    $registry.register(
+      'node',
+      new LocalBaserowRowCommentCreatedTriggerNodeType(context)
     )
     $registry.register('node', new CoreHTTPTriggerNodeType(context))
     $registry.register('node', new LocalBaserowCreateRowActionNodeType(context))
