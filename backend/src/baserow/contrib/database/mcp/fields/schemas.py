@@ -50,5 +50,10 @@ class ListFieldsInput(BaseModel):
     table_id: int = Field(..., description="The ID of the table to list the fields of.")
 
 
+class SearchFieldsInput(BaseModel):
+    table_id: int = Field(..., description="The ID of the table to search in.")
+    query: str = Field(..., description="The text to search in field names.")
+
+
 class GetFieldInput(BaseModel):
     field_id: int = Field(..., description="The ID of the field.")

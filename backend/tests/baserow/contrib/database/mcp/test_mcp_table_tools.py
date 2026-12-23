@@ -13,19 +13,34 @@ from mcp.shared.memory import (
 from baserow.core.mcp import BaserowMCPServer, current_key
 
 ENABLED_TOOL_NAMES = {
-    "list_databases", "list_applications", "list_dashboards", "get_dashboard", "get_application",
+    "list_databases",
+    "list_applications",
+    "list_dashboards",
+    "get_dashboard",
+    "get_application",
     "get_database",
-    "list_tables", "search_tables",
-    "get_table_schema", "get_table",
+    "list_tables",
+    "search_tables",
+    "get_table_schema",
+    "get_table",
     "list_table_rows",
-    "get_row", "get_row_history",
-    "list_row_comments", "create_row_comment", "delete_row_comment",
-    "update_row_comment", "get_row_comment",
+    "get_row",
+    "get_row_history",
+    "list_row_comments",
+    "create_row_comment",
+    "delete_row_comment",
+    "update_row_comment",
+    "get_row_comment",
     "search_rows",
     "list_fields",
+    "search_fields",
     "get_field",
-    "list_views", "get_view", "list_webhooks", "get_webhook",
-    "list_workspace_users", "search_workspace_users",
+    "list_views",
+    "get_view",
+    "list_webhooks",
+    "get_webhook",
+    "list_workspace_users",
+    "search_workspace_users",
     "get_workspace",
     "list_roles",
     "create_rows",
@@ -451,7 +466,7 @@ def test_call_tool_get_view(data_fixture):
     database = data_fixture.create_database_application(workspace=endpoint.workspace)
     table = data_fixture.create_database_table(database=database)
 
-    grid = data_fixture.create_grid_view(table=table, name='Grid')
+    grid = data_fixture.create_grid_view(table=table, name="Grid")
 
     mcp = BaserowMCPServer()
     key_token = current_key.set(endpoint.key)
@@ -460,10 +475,10 @@ def test_call_tool_get_view(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('get_view', {'view_id': grid.id})
+                result = await client.call_tool("get_view", {"view_id": grid.id})
 
                 data = json.loads(result.content[0].text)
-                assert data['id'] == grid.id
+                assert data["id"] == grid.id
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -475,8 +490,7 @@ def test_call_tool_get_view(data_fixture):
 def test_call_tool_get_table(data_fixture):
     endpoint = data_fixture.create_mcp_endpoint()
     database = data_fixture.create_database_application(workspace=endpoint.workspace)
-    table = data_fixture.create_database_table(database=database, name='My Table')
-
+    table = data_fixture.create_database_table(database=database, name="My Table")
 
     mcp = BaserowMCPServer()
     key_token = current_key.set(endpoint.key)
@@ -485,10 +499,10 @@ def test_call_tool_get_table(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('get_table', {'table_id': table.id})
+                result = await client.call_tool("get_table", {"table_id": table.id})
                 data = json.loads(result.content[0].text)
-                assert data['id'] == table.id
-                assert data['name'] == 'My Table'
+                assert data["id"] == table.id
+                assert data["name"] == "My Table"
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -500,9 +514,8 @@ def test_call_tool_get_table(data_fixture):
 def test_call_tool_search_tables(data_fixture):
     endpoint = data_fixture.create_mcp_endpoint()
     database = data_fixture.create_database_application(workspace=endpoint.workspace)
-    data_fixture.create_database_table(database=database, name='Alpha')
-    data_fixture.create_database_table(database=database, name='Beta')
-
+    data_fixture.create_database_table(database=database, name="Alpha")
+    data_fixture.create_database_table(database=database, name="Beta")
 
     mcp = BaserowMCPServer()
     key_token = current_key.set(endpoint.key)
@@ -511,10 +524,10 @@ def test_call_tool_search_tables(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('search_tables', {'search': 'Alp'})
+                result = await client.call_tool("search_tables", {"search": "Alp"})
                 data = json.loads(result.content[0].text)
                 assert len(data) == 1
-                assert data[0]['name'] == 'Alpha'
+                assert data[0]["name"] == "Alpha"
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -525,15 +538,28 @@ def test_call_tool_search_tables(data_fixture):
 @pytest.mark.django_db
 def test_call_tool_get_row_history(data_fixture):
     from django.utils import timezone
+
     from baserow.contrib.database.rows.models import RowHistory
+
     endpoint = data_fixture.create_mcp_endpoint()
     database = data_fixture.create_database_application(workspace=endpoint.workspace)
     table = data_fixture.create_database_table(database=database)
 
     model = table.get_model(attribute_names=True)
     row = model.objects.create()
-    RowHistory.objects.create(user_id=endpoint.user.id, user_name='Dev', table=table, row_id=row.id, field_names=['Name'], fields_metadata={}, action_uuid='00000000-0000-0000-0000-000000000000', action_type='update_rows', action_timestamp=timezone.now(), before_values={}, after_values={})
-
+    RowHistory.objects.create(
+        user_id=endpoint.user.id,
+        user_name="Dev",
+        table=table,
+        row_id=row.id,
+        field_names=["Name"],
+        fields_metadata={},
+        action_uuid="00000000-0000-0000-0000-000000000000",
+        action_type="update_rows",
+        action_timestamp=timezone.now(),
+        before_values={},
+        after_values={},
+    )
 
     mcp = BaserowMCPServer()
     key_token = current_key.set(endpoint.key)
@@ -542,10 +568,12 @@ def test_call_tool_get_row_history(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('get_row_history', {'table_id': table.id, 'row_id': row.id})
+                result = await client.call_tool(
+                    "get_row_history", {"table_id": table.id, "row_id": row.id}
+                )
                 data = json.loads(result.content[0].text)
                 assert len(data) == 1
-                assert data[0]['user_name'] == 'Dev'
+                assert data[0]["user_name"] == "Dev"
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -556,8 +584,7 @@ def test_call_tool_get_row_history(data_fixture):
 @pytest.mark.django_db
 def test_call_tool_list_applications(data_fixture):
     endpoint = data_fixture.create_mcp_endpoint()
-    data_fixture.create_database_application(workspace=endpoint.workspace, name='DB')
-
+    data_fixture.create_database_application(workspace=endpoint.workspace, name="DB")
 
     mcp = BaserowMCPServer()
     key_token = current_key.set(endpoint.key)
@@ -566,9 +593,9 @@ def test_call_tool_list_applications(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('list_applications', {})
+                result = await client.call_tool("list_applications", {})
                 data = json.loads(result.content[0].text)
-                assert any(a['name'] == 'DB' and a['type'] == 'database' for a in data)
+                assert any(a["name"] == "DB" and a["type"] == "database" for a in data)
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -581,9 +608,10 @@ def test_call_tool_list_webhooks(data_fixture):
     endpoint = data_fixture.create_mcp_endpoint()
     database = data_fixture.create_database_application(workspace=endpoint.workspace)
     table = data_fixture.create_database_table(database=database)
-    webhook = data_fixture.create_table_webhook(table=table, url='http://localhost', request_method='POST')
-    webhook.events.create(event_type='rows.created')
-
+    webhook = data_fixture.create_table_webhook(
+        table=table, url="http://localhost", request_method="POST"
+    )
+    webhook.events.create(event_type="rows.created")
 
     mcp = BaserowMCPServer()
     key_token = current_key.set(endpoint.key)
@@ -592,11 +620,11 @@ def test_call_tool_list_webhooks(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('list_webhooks', {'table_id': table.id})
+                result = await client.call_tool("list_webhooks", {"table_id": table.id})
                 data = json.loads(result.content[0].text)
                 assert len(data) == 1
-                assert data[0]['url'] == 'http://localhost'
-                assert data[0]['events'] == ['rows.created']
+                assert data[0]["url"] == "http://localhost"
+                assert data[0]["events"] == ["rows.created"]
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -607,8 +635,7 @@ def test_call_tool_list_webhooks(data_fixture):
 @pytest.mark.django_db
 def test_call_tool_list_dashboards(data_fixture):
     endpoint = data_fixture.create_mcp_endpoint()
-    data_fixture.create_dashboard_application(workspace=endpoint.workspace, name='Dash')
-
+    data_fixture.create_dashboard_application(workspace=endpoint.workspace, name="Dash")
 
     mcp = BaserowMCPServer()
     key_token = current_key.set(endpoint.key)
@@ -617,9 +644,9 @@ def test_call_tool_list_dashboards(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('list_dashboards', {})
+                result = await client.call_tool("list_dashboards", {})
                 data = json.loads(result.content[0].text)
-                assert any(d['name'] == 'Dash' for d in data)
+                assert any(d["name"] == "Dash" for d in data)
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -632,7 +659,9 @@ def test_call_tool_search_workspace_users(data_fixture):
     endpoint = data_fixture.create_mcp_endpoint()
     member = data_fixture.create_user()
 
-    data_fixture.create_user_workspace(user=member, workspace=endpoint.workspace, permissions='MEMBER')
+    data_fixture.create_user_workspace(
+        user=member, workspace=endpoint.workspace, permissions="MEMBER"
+    )
 
     mcp = BaserowMCPServer()
     key_token = current_key.set(endpoint.key)
@@ -641,10 +670,12 @@ def test_call_tool_search_workspace_users(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('search_workspace_users', {'search': member.email})
+                result = await client.call_tool(
+                    "search_workspace_users", {"search": member.email}
+                )
                 data = json.loads(result.content[0].text)
                 assert len(data) == 1
-                assert data[0]['id'] == member.id
+                assert data[0]["id"] == member.id
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -656,7 +687,7 @@ def test_call_tool_search_workspace_users(data_fixture):
 def test_call_tool_get_dashboard(data_fixture):
     endpoint = data_fixture.create_mcp_endpoint()
     dashboard = data_fixture.create_dashboard_application(
-        workspace=endpoint.workspace, name='Dash'
+        workspace=endpoint.workspace, name="Dash"
     )
 
     mcp = BaserowMCPServer()
@@ -666,10 +697,12 @@ def test_call_tool_get_dashboard(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('get_dashboard', {'dashboard_id': dashboard.id})
+                result = await client.call_tool(
+                    "get_dashboard", {"dashboard_id": dashboard.id}
+                )
                 data = json.loads(result.content[0].text)
-                assert data['id'] == dashboard.id
-                assert data['name'] == 'Dash'
+                assert data["id"] == dashboard.id
+                assert data["name"] == "Dash"
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -680,8 +713,9 @@ def test_call_tool_get_dashboard(data_fixture):
 @pytest.mark.django_db
 def test_call_tool_get_application(data_fixture):
     endpoint = data_fixture.create_mcp_endpoint()
-    database = data_fixture.create_database_application(workspace=endpoint.workspace, name='App')
-
+    database = data_fixture.create_database_application(
+        workspace=endpoint.workspace, name="App"
+    )
 
     mcp = BaserowMCPServer()
     key_token = current_key.set(endpoint.key)
@@ -690,11 +724,13 @@ def test_call_tool_get_application(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('get_application', {'application_id': database.id})
+                result = await client.call_tool(
+                    "get_application", {"application_id": database.id}
+                )
                 data = json.loads(result.content[0].text)
-                assert data['id'] == database.id
-                assert data['name'] == 'App'
-                assert data['type'] == 'database'
+                assert data["id"] == database.id
+                assert data["name"] == "App"
+                assert data["type"] == "database"
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -708,9 +744,9 @@ def test_call_tool_get_webhook(data_fixture):
     database = data_fixture.create_database_application(workspace=endpoint.workspace)
     table = data_fixture.create_database_table(database=database)
     webhook = data_fixture.create_table_webhook(
-        table=table, url='http://localhost', request_method='POST'
+        table=table, url="http://localhost", request_method="POST"
     )
-    webhook.events.create(event_type='rows.created')
+    webhook.events.create(event_type="rows.created")
 
     mcp = BaserowMCPServer()
     key_token = current_key.set(endpoint.key)
@@ -719,11 +755,13 @@ def test_call_tool_get_webhook(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('get_webhook', {'webhook_id': webhook.id})
+                result = await client.call_tool(
+                    "get_webhook", {"webhook_id": webhook.id}
+                )
                 data = json.loads(result.content[0].text)
-                assert data['id'] == webhook.id
-                assert data['url'] == 'http://localhost'
-                assert data['events'] == ['rows.created']
+                assert data["id"] == webhook.id
+                assert data["url"] == "http://localhost"
+                assert data["events"] == ["rows.created"]
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -740,7 +778,7 @@ def test_call_tool_list_row_comments(data_fixture):
     table = data_fixture.create_database_table(database=database)
     model = table.get_model()
     row = model.objects.create()
-    RowCommentHandler().create_comment(endpoint.user, table, row.id, 'First comment')
+    RowCommentHandler().create_comment(endpoint.user, table, row.id, "First comment")
 
     mcp = BaserowMCPServer()
     key_token = current_key.set(endpoint.key)
@@ -750,12 +788,12 @@ def test_call_tool_list_row_comments(data_fixture):
         async def inner():
             async with client_session(mcp._mcp_server) as client:
                 result = await client.call_tool(
-                    'list_row_comments', {'table_id': table.id, 'row_id': row.id}
+                    "list_row_comments", {"table_id": table.id, "row_id": row.id}
                 )
                 data = json.loads(result.content[0].text)
                 assert len(data) == 1
-                assert data[0]['message'] == 'First comment'
-                assert data[0]['user_id'] == endpoint.user.id
+                assert data[0]["message"] == "First comment"
+                assert data[0]["user_id"] == endpoint.user.id
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -779,16 +817,16 @@ def test_call_tool_create_row_comment(data_fixture):
         async def inner():
             async with client_session(mcp._mcp_server) as client:
                 result = await client.call_tool(
-                    'create_row_comment',
+                    "create_row_comment",
                     {
-                        'table_id': table.id,
-                        'row_id': row.id,
-                        'message': 'Hello from MCP',
+                        "table_id": table.id,
+                        "row_id": row.id,
+                        "message": "Hello from MCP",
                     },
                 )
                 data = json.loads(result.content[0].text)
-                assert data['message'] == 'Hello from MCP'
-                assert data['user_id'] == endpoint.user.id
+                assert data["message"] == "Hello from MCP"
+                assert data["user_id"] == endpoint.user.id
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -802,7 +840,7 @@ def test_call_tool_list_roles(data_fixture):
 
     endpoint = data_fixture.create_mcp_endpoint()
     role = WorkspaceRole.objects.create(
-        workspace=endpoint.workspace, name='Editor', permissions=['database.list']
+        workspace=endpoint.workspace, name="Editor", permissions=["database.list"]
     )
 
     mcp = BaserowMCPServer()
@@ -812,12 +850,12 @@ def test_call_tool_list_roles(data_fixture):
 
         async def inner():
             async with client_session(mcp._mcp_server) as client:
-                result = await client.call_tool('list_roles', {})
+                result = await client.call_tool("list_roles", {})
                 data = json.loads(result.content[0].text)
                 assert len(data) == 1
-                assert data[0]['id'] == role.id
-                assert data[0]['name'] == 'Editor'
-                assert data[0]['permissions'] == ['database.list']
+                assert data[0]["id"] == role.id
+                assert data[0]["name"] == "Editor"
+                assert data[0]["permissions"] == ["database.list"]
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -836,7 +874,7 @@ def test_call_tool_delete_row_comment(data_fixture):
     model = table.get_model()
     row = model.objects.create()
     comment = RowCommentHandler().create_comment(
-        endpoint.user, table, row.id, 'To delete'
+        endpoint.user, table, row.id, "To delete"
     )
 
     mcp = BaserowMCPServer()
@@ -847,10 +885,10 @@ def test_call_tool_delete_row_comment(data_fixture):
         async def inner():
             async with client_session(mcp._mcp_server) as client:
                 result = await client.call_tool(
-                    'delete_row_comment', {'comment_id': comment.id}
+                    "delete_row_comment", {"comment_id": comment.id}
                 )
                 data = json.loads(result.content[0].text)
-                assert data == {'deleted': True, 'id': comment.id}
+                assert data == {"deleted": True, "id": comment.id}
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -870,7 +908,7 @@ def test_call_tool_update_row_comment(data_fixture):
     model = table.get_model()
     row = model.objects.create()
     comment = RowCommentHandler().create_comment(
-        endpoint.user, table, row.id, 'Old message'
+        endpoint.user, table, row.id, "Old message"
     )
 
     mcp = BaserowMCPServer()
@@ -881,11 +919,11 @@ def test_call_tool_update_row_comment(data_fixture):
         async def inner():
             async with client_session(mcp._mcp_server) as client:
                 result = await client.call_tool(
-                    'update_row_comment',
-                    {'comment_id': comment.id, 'message': 'New message'},
+                    "update_row_comment",
+                    {"comment_id": comment.id, "message": "New message"},
                 )
                 data = json.loads(result.content[0].text)
-                assert data == {'id': comment.id, 'message': 'New message'}
+                assert data == {"id": comment.id, "message": "New message"}
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -903,7 +941,7 @@ def test_call_tool_get_row_comment(data_fixture):
     model = table.get_model()
     row = model.objects.create()
     comment = RowCommentHandler().create_comment(
-        endpoint.user, table, row.id, 'Some message'
+        endpoint.user, table, row.id, "Some message"
     )
 
     mcp = BaserowMCPServer()
@@ -914,12 +952,41 @@ def test_call_tool_get_row_comment(data_fixture):
         async def inner():
             async with client_session(mcp._mcp_server) as client:
                 result = await client.call_tool(
-                    'get_row_comment', {'comment_id': comment.id}
+                    "get_row_comment", {"comment_id": comment.id}
                 )
                 data = json.loads(result.content[0].text)
-                assert data['id'] == comment.id
-                assert data['message'] == 'Some message'
-                assert data['row_id'] == row.id
+                assert data["id"] == comment.id
+                assert data["message"] == "Some message"
+                assert data["row_id"] == row.id
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_search_fields(data_fixture):
+    endpoint = data_fixture.create_mcp_endpoint()
+    database = data_fixture.create_database_application(workspace=endpoint.workspace)
+    table = data_fixture.create_database_table(database=database)
+    data_fixture.create_text_field(name="Email address", table=table)
+    data_fixture.create_text_field(name="Phone", table=table)
+    data_fixture.create_text_field(name="Email backup", table=table)
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool(
+                    "search_fields", {"table_id": table.id, "query": "email"}
+                )
+                data = json.loads(result.content[0].text)
+                names = {field["name"] for field in data}
+                assert names == {"Email address", "Email backup"}
 
         with transaction.atomic():
             async_to_sync(inner)()

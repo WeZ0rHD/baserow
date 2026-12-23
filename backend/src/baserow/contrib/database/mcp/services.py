@@ -535,6 +535,21 @@ def list_fields(user: AbstractUser, workspace: Workspace, table_id: int) -> list
     return schemas[0]["fields"]
 
 
+def search_fields(
+    user: AbstractUser, workspace: Workspace, table_id: int, query: str
+) -> list:
+    """
+    Search the fields of a table by name.
+    """
+
+    query = (query or "").lower()
+    return [
+        field
+        for field in list_fields(user, workspace, table_id)
+        if query in str(field.get("name", "")).lower()
+    ]
+
+
 def list_views(user: AbstractUser, workspace: Workspace, table_id: int) -> list:
     """
     Return the views of a table with their type and order.
@@ -572,14 +587,10 @@ def search_rows(
     Search rows of a table across all its fields.
     """
 
-    return list_rows(
-        user, workspace, table_id, search=search, page=page, size=size
-    )
+    return list_rows(user, workspace, table_id, search=search, page=page, size=size)
 
 
-def get_field_schema(
-    user: AbstractUser, workspace: Workspace, field_id: int
-) -> dict:
+def get_field_schema(user: AbstractUser, workspace: Workspace, field_id: int) -> dict:
     """
     Return a single field schema by ID.
     """
@@ -636,17 +647,17 @@ def get_view(user: AbstractUser, workspace: Workspace, view_id: int) -> dict:
     from baserow.contrib.database.views.models import View
     from baserow.contrib.database.views.registries import view_type_registry
 
-    view = View.objects.select_related('content_type').filter(id=view_id).first()
+    view = View.objects.select_related("content_type").filter(id=view_id).first()
     if view is None or view.table.database.workspace_id != workspace.id:
-        raise View.DoesNotExist(f'View {view_id} not found.')
+        raise View.DoesNotExist(f"View {view_id} not found.")
     if not filter_tables(user, workspace).filter(id=view.table_id).exists():
-        raise View.DoesNotExist(f'View {view_id} not accessible.')
+        raise View.DoesNotExist(f"View {view_id} not accessible.")
     return {
-        'id': view.id,
-        'name': view.name,
-        'type': view_type_registry.get_by_model(view.specific_class).type,
-        'order': str(view.order),
-        'table_id': view.table_id,
+        "id": view.id,
+        "name": view.name,
+        "type": view_type_registry.get_by_model(view.specific_class).type,
+        "order": str(view.order),
+        "table_id": view.table_id,
     }
 
 
@@ -655,13 +666,22 @@ def search_tables(user: AbstractUser, workspace: Workspace, search: str) -> list
     Search the tables of the workspace by name.
     """
 
-    tables = filter_tables(user, workspace).filter(name__icontains=search).order_by('id')
+    tables = (
+        filter_tables(user, workspace).filter(name__icontains=search).order_by("id")
+    )
     return [
-        {'id': table.id, 'name': table.name, 'database_id': table.database_id}
+        {"id": table.id, "name": table.name, "database_id": table.database_id}
         for table in tables
     ]
 
-def get_row_history(user: AbstractUser, workspace: Workspace, table_id: int, row_id: int, limit: int = 50) -> list:
+
+def get_row_history(
+    user: AbstractUser,
+    workspace: Workspace,
+    table_id: int,
+    row_id: int,
+    limit: int = 50,
+) -> list:
     """
     Return the change history of a row.
     """
@@ -672,13 +692,11 @@ def get_row_history(user: AbstractUser, workspace: Workspace, table_id: int, row
     entries = RowHistoryHandler.list_row_history(workspace, table_id, row_id)[:limit]
     return [
         {
-            'id': entry.id,
-            'action_type': entry.action_type,
-            'user_name': entry.user_name,
-            'action_timestamp': (
-                entry.action_timestamp.isoformat()
-                if entry.action_timestamp
-                else None
+            "id": entry.id,
+            "action_type": entry.action_type,
+            "user_name": entry.user_name,
+            "action_timestamp": (
+                entry.action_timestamp.isoformat() if entry.action_timestamp else None
             ),
         }
         for entry in entries
@@ -698,10 +716,10 @@ def list_row_comments(
     comments = RowCommentHandler().list_comments(user, table, row_id)
     return [
         {
-            'id': comment.id,
-            'message': comment.message,
-            'user_id': comment.user_id,
-            'created_on': (
+            "id": comment.id,
+            "message": comment.message,
+            "user_id": comment.user_id,
+            "created_on": (
                 comment.created_on.isoformat() if comment.created_on else None
             ),
         }
@@ -721,12 +739,10 @@ def create_row_comment(
     table = get_table(user, workspace, table_id)
     comment = RowCommentHandler().create_comment(user, table, row_id, message)
     return {
-        'id': comment.id,
-        'message': comment.message,
-        'user_id': comment.user_id,
-        'created_on': (
-            comment.created_on.isoformat() if comment.created_on else None
-        ),
+        "id": comment.id,
+        "message": comment.message,
+        "user_id": comment.user_id,
+        "created_on": (comment.created_on.isoformat() if comment.created_on else None),
     }
 
 
@@ -738,11 +754,11 @@ def list_roles(user: AbstractUser, workspace: Workspace) -> list:
     from baserow.core.models import WorkspaceRole, WorkspaceUser
 
     if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
-        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+        raise WorkspaceUser.DoesNotExist("You are not a member of this workspace.")
 
-    roles = WorkspaceRole.objects.filter(workspace=workspace).order_by('order', 'id')
+    roles = WorkspaceRole.objects.filter(workspace=workspace).order_by("order", "id")
     return [
-        {'id': role.id, 'name': role.name, 'permissions': role.permissions}
+        {"id": role.id, "name": role.name, "permissions": role.permissions}
         for role in roles
     ]
 
@@ -759,10 +775,10 @@ def delete_row_comment(
 
     comment = RowComment.objects.filter(id=comment_id).first()
     if comment is None:
-        raise RowComment.DoesNotExist(f'Comment {comment_id} not found.')
+        raise RowComment.DoesNotExist(f"Comment {comment_id} not found.")
     get_table(user, workspace, comment.table_id)
     RowCommentHandler().delete_comment(user, comment)
-    return {'deleted': True, 'id': comment_id}
+    return {"deleted": True, "id": comment_id}
 
 
 def update_row_comment(
@@ -777,10 +793,10 @@ def update_row_comment(
 
     comment = RowComment.objects.filter(id=comment_id).first()
     if comment is None:
-        raise RowComment.DoesNotExist(f'Comment {comment_id} not found.')
+        raise RowComment.DoesNotExist(f"Comment {comment_id} not found.")
     get_table(user, workspace, comment.table_id)
     comment = RowCommentHandler().update_comment(user, comment, message)
-    return {'id': comment.id, 'message': comment.message}
+    return {"id": comment.id, "message": comment.message}
 
 
 def get_row_comment(user: AbstractUser, workspace: Workspace, comment_id: int) -> dict:
@@ -792,16 +808,14 @@ def get_row_comment(user: AbstractUser, workspace: Workspace, comment_id: int) -
 
     comment = RowComment.objects.filter(id=comment_id).first()
     if comment is None:
-        raise RowComment.DoesNotExist(f'Comment {comment_id} not found.')
+        raise RowComment.DoesNotExist(f"Comment {comment_id} not found.")
     get_table(user, workspace, comment.table_id)
     return {
-        'id': comment.id,
-        'message': comment.message,
-        'user_id': comment.user_id,
-        'row_id': comment.row_id,
-        'created_on': (
-            comment.created_on.isoformat() if comment.created_on else None
-        ),
+        "id": comment.id,
+        "message": comment.message,
+        "user_id": comment.user_id,
+        "row_id": comment.row_id,
+        "created_on": (comment.created_on.isoformat() if comment.created_on else None),
     }
 
 
@@ -815,14 +829,14 @@ def list_applications(user: AbstractUser, workspace: Workspace) -> list:
     from baserow.core.registries import application_type_registry
 
     if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
-        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+        raise WorkspaceUser.DoesNotExist("You are not a member of this workspace.")
 
     applications = CoreHandler().list_applications_in_workspace(workspace)
     return [
         {
-            'id': application.id,
-            'name': application.name,
-            'type': application_type_registry.get_by_model(application.specific).type,
+            "id": application.id,
+            "name": application.name,
+            "type": application_type_registry.get_by_model(application.specific).type,
         }
         for application in applications
     ]
@@ -836,14 +850,14 @@ def list_webhooks(user: AbstractUser, workspace: Workspace, table_id: int) -> li
     from baserow.contrib.database.webhooks.models import TableWebhook
 
     table = get_table(user, workspace, table_id)
-    webhooks = TableWebhook.objects.filter(table=table).prefetch_related('events')
+    webhooks = TableWebhook.objects.filter(table=table).prefetch_related("events")
     return [
         {
-            'id': webhook.id,
-            'url': webhook.url,
-            'method': webhook.request_method,
-            'active': webhook.active,
-            'events': [event.event_type for event in webhook.events.all()],
+            "id": webhook.id,
+            "url": webhook.url,
+            "method": webhook.request_method,
+            "active": webhook.active,
+            "events": [event.event_type for event in webhook.events.all()],
         }
         for webhook in webhooks
     ]
@@ -858,15 +872,15 @@ def get_webhook(user: AbstractUser, workspace: Workspace, webhook_id: int) -> di
 
     webhook = TableWebhook.objects.filter(id=webhook_id).first()
     if webhook is None or webhook.table.database.workspace_id != workspace.id:
-        raise TableWebhook.DoesNotExist(f'Webhook {webhook_id} not found.')
+        raise TableWebhook.DoesNotExist(f"Webhook {webhook_id} not found.")
     get_table(user, workspace, webhook.table_id)
 
     return {
-        'id': webhook.id,
-        'url': webhook.url,
-        'method': webhook.request_method,
-        'active': webhook.active,
-        'events': [event.event_type for event in webhook.events.all()],
+        "id": webhook.id,
+        "url": webhook.url,
+        "method": webhook.request_method,
+        "active": webhook.active,
+        "events": [event.event_type for event in webhook.events.all()],
     }
 
 
@@ -879,15 +893,17 @@ def list_dashboards(user: AbstractUser, workspace: Workspace) -> list:
     from baserow.core.models import WorkspaceUser
 
     if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
-        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+        raise WorkspaceUser.DoesNotExist("You are not a member of this workspace.")
 
     return [
-        {'id': dashboard.id, 'name': dashboard.name, 'public': dashboard.public}
-        for dashboard in Dashboard.objects.filter(workspace=workspace).order_by('id')
+        {"id": dashboard.id, "name": dashboard.name, "public": dashboard.public}
+        for dashboard in Dashboard.objects.filter(workspace=workspace).order_by("id")
     ]
 
 
-def search_workspace_users(user: AbstractUser, workspace: Workspace, search: str) -> list:
+def search_workspace_users(
+    user: AbstractUser, workspace: Workspace, search: str
+) -> list:
     """
     Search the members of the workspace by name or email.
     """
@@ -895,19 +911,23 @@ def search_workspace_users(user: AbstractUser, workspace: Workspace, search: str
     from baserow.core.models import WorkspaceUser
 
     if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
-        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+        raise WorkspaceUser.DoesNotExist("You are not a member of this workspace.")
 
-    search = (search or '').lower()
-    members = WorkspaceUser.objects.filter(workspace=workspace).select_related('user').order_by('id')
+    search = (search or "").lower()
+    members = (
+        WorkspaceUser.objects.filter(workspace=workspace)
+        .select_related("user")
+        .order_by("id")
+    )
     return [
         {
-            'id': member.user_id,
-            'name': member.user.first_name,
-            'email': member.user.email,
+            "id": member.user_id,
+            "name": member.user.first_name,
+            "email": member.user.email,
         }
         for member in members
-        if search in (member.user.first_name or '').lower()
-        or search in (member.user.email or '').lower()
+        if search in (member.user.first_name or "").lower()
+        or search in (member.user.email or "").lower()
     ]
 
 
@@ -920,21 +940,23 @@ def get_dashboard(user: AbstractUser, workspace: Workspace, dashboard_id: int) -
     from baserow.core.models import WorkspaceUser
 
     if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
-        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+        raise WorkspaceUser.DoesNotExist("You are not a member of this workspace.")
 
     dashboard = Dashboard.objects.filter(id=dashboard_id, workspace=workspace).first()
     if dashboard is None:
-        raise Dashboard.DoesNotExist(f'Dashboard {dashboard_id} not found.')
+        raise Dashboard.DoesNotExist(f"Dashboard {dashboard_id} not found.")
 
     return {
-        'id': dashboard.id,
-        'name': dashboard.name,
-        'public': dashboard.public,
-        'slug': dashboard.slug,
+        "id": dashboard.id,
+        "name": dashboard.name,
+        "public": dashboard.public,
+        "slug": dashboard.slug,
     }
 
 
-def get_application(user: AbstractUser, workspace: Workspace, application_id: int) -> dict:
+def get_application(
+    user: AbstractUser, workspace: Workspace, application_id: int
+) -> dict:
     """
     Return a single application by ID with its type.
     """
@@ -944,14 +966,14 @@ def get_application(user: AbstractUser, workspace: Workspace, application_id: in
     from baserow.core.registries import application_type_registry
 
     if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
-        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+        raise WorkspaceUser.DoesNotExist("You are not a member of this workspace.")
 
     application = CoreHandler().get_application(application_id)
     if application.workspace_id != workspace.id:
-        raise Application.DoesNotExist(f'Application {application_id} not found.')
+        raise Application.DoesNotExist(f"Application {application_id} not found.")
 
     return {
-        'id': application.id,
-        'name': application.name,
-        'type': application_type_registry.get_by_model(application.specific).type,
+        "id": application.id,
+        "name": application.name,
+        "type": application_type_registry.get_by_model(application.specific).type,
     }

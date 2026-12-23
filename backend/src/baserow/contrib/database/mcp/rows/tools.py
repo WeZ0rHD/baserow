@@ -5,8 +5,8 @@ from baserow.contrib.database.mcp.rows.schemas import (
     DeleteRowCommentInput,
     DeleteRowsInput,
     GetRowCommentInput,
-    GetRowInput,
     GetRowHistoryInput,
+    GetRowInput,
     ListRowCommentsInput,
     ListRowsInput,
     SearchRowsInput,
@@ -123,17 +123,20 @@ class SearchRowsMcpTool(MCPTool):
             size=args.size,
         )
 
+
 class GetRowHistoryMcpTool(MCPTool):
     """
     Get the change history of a row.
     Use list_table_rows first to find row IDs.
     """
 
-    type = 'get_row_history'
+    type = "get_row_history"
     input_schema = GetRowHistoryInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: GetRowHistoryInput) -> list:
-        return services.get_row_history(endpoint.user, endpoint.workspace, args.table_id, args.row_id)
+        return services.get_row_history(
+            endpoint.user, endpoint.workspace, args.table_id, args.row_id
+        )
 
 
 class ListRowCommentsMcpTool(MCPTool):
@@ -142,7 +145,7 @@ class ListRowCommentsMcpTool(MCPTool):
     Use list_table_rows first to find row IDs.
     """
 
-    type = 'list_row_comments'
+    type = "list_row_comments"
     input_schema = ListRowCommentsInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListRowCommentsInput) -> list:
@@ -157,7 +160,7 @@ class CreateRowCommentMcpTool(MCPTool):
     Use list_table_rows first to find row IDs.
     """
 
-    type = 'create_row_comment'
+    type = "create_row_comment"
     input_schema = CreateRowCommentInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: CreateRowCommentInput) -> dict:
@@ -172,7 +175,7 @@ class DeleteRowCommentMcpTool(MCPTool):
     Use list_row_comments first to find comment IDs.
     """
 
-    type = 'delete_row_comment'
+    type = "delete_row_comment"
     input_schema = DeleteRowCommentInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: DeleteRowCommentInput) -> dict:
@@ -187,7 +190,7 @@ class UpdateRowCommentMcpTool(MCPTool):
     Use list_row_comments first to find comment IDs.
     """
 
-    type = 'update_row_comment'
+    type = "update_row_comment"
     input_schema = UpdateRowCommentInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: UpdateRowCommentInput) -> dict:
@@ -202,7 +205,7 @@ class GetRowCommentMcpTool(MCPTool):
     Use list_row_comments first to find comment IDs.
     """
 
-    type = 'get_row_comment'
+    type = "get_row_comment"
     input_schema = GetRowCommentInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: GetRowCommentInput) -> dict:

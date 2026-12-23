@@ -1118,47 +1118,48 @@ class DatabaseConfig(AppConfig):
 
         from baserow.contrib.database.mcp.fields.tools import (
             CreateFieldsMcpTool,
-            ListFieldsMcpTool,
-            GetFieldMcpTool,
             DeleteFieldsMcpTool,
+            GetFieldMcpTool,
+            ListFieldsMcpTool,
+            SearchFieldsMcpTool,
             UpdateFieldsMcpTool,
         )
         from baserow.contrib.database.mcp.rows.tools import (
+            CreateRowCommentMcpTool,
             CreateRowsMcpTool,
+            DeleteRowCommentMcpTool,
             DeleteRowsMcpTool,
+            GetRowCommentMcpTool,
+            GetRowHistoryMcpTool,
+            GetRowMcpTool,
+            ListRowCommentsMcpTool,
             ListRowsMcpTool,
             SearchRowsMcpTool,
-            GetRowHistoryMcpTool,
-            ListRowCommentsMcpTool,
-            CreateRowCommentMcpTool,
-            DeleteRowCommentMcpTool,
             UpdateRowCommentMcpTool,
-            GetRowCommentMcpTool,
-            GetRowMcpTool,
             UpdateRowsMcpTool,
         )
         from baserow.contrib.database.mcp.table.tools import (
             CreateDatabaseMcpTool,
             CreateTableMcpTool,
             DeleteTableMcpTool,
-            GetTableSchemaMcpTool,
+            GetApplicationMcpTool,
+            GetDashboardMcpTool,
+            GetDatabaseMcpTool,
             GetTableMcpTool,
+            GetTableSchemaMcpTool,
+            GetViewMcpTool,
+            GetWebhookMcpTool,
+            GetWorkspaceMcpTool,
+            ListApplicationsMcpTool,
+            ListDashboardsMcpTool,
             ListDatabasesMcpTool,
             ListRolesMcpTool,
-            ListDashboardsMcpTool,
-            GetDashboardMcpTool,
-            ListApplicationsMcpTool,
-            GetApplicationMcpTool,
-            GetDatabaseMcpTool,
             ListTablesMcpTool,
-            SearchTablesMcpTool,
             ListViewsMcpTool,
             ListWebhooksMcpTool,
-            GetWebhookMcpTool,
-            GetViewMcpTool,
             ListWorkspaceUsersMcpTool,
+            SearchTablesMcpTool,
             SearchWorkspaceUsersMcpTool,
-            GetWorkspaceMcpTool,
             UpdateTableMcpTool,
         )
         from baserow.core.mcp.registries import mcp_tool_registry
@@ -1201,6 +1202,7 @@ class DatabaseConfig(AppConfig):
         mcp_tool_registry.register(DeleteTableMcpTool())
         mcp_tool_registry.register(CreateFieldsMcpTool())
         mcp_tool_registry.register(ListFieldsMcpTool())
+        mcp_tool_registry.register(SearchFieldsMcpTool())
         mcp_tool_registry.register(GetFieldMcpTool())
         mcp_tool_registry.register(UpdateFieldsMcpTool())
         mcp_tool_registry.register(DeleteFieldsMcpTool())

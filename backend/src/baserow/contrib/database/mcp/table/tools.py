@@ -3,24 +3,24 @@ from baserow.contrib.database.mcp.table.schemas import (
     CreateDatabaseInput,
     CreateTableInput,
     DeleteTableInput,
+    GetApplicationInput,
+    GetDashboardInput,
+    GetDatabaseInput,
     GetTableInput,
     GetTableSchemaInput,
-    GetDatabaseInput,
+    GetViewInput,
+    GetWebhookInput,
     GetWorkspaceInput,
     ListApplicationsInput,
     ListDashboardsInput,
-    GetDashboardInput,
-    GetApplicationInput,
     ListDatabasesInput,
     ListRolesInput,
-    GetViewInput,
-    GetWebhookInput,
-    ListWebhooksInput,
     ListTablesInput,
-    SearchTablesInput,
-    ListWorkspaceUsersInput,
-    SearchWorkspaceUsersInput,
     ListViewsInput,
+    ListWebhooksInput,
+    ListWorkspaceUsersInput,
+    SearchTablesInput,
+    SearchWorkspaceUsersInput,
     UpdateTableInput,
 )
 from baserow.core.mcp.models import MCPEndpoint
@@ -214,17 +214,19 @@ class GetWorkspaceMcpTool(MCPTool):
     def _sync_call(self, endpoint: MCPEndpoint, args: GetWorkspaceInput) -> dict:
         return services.get_workspace(endpoint.user, endpoint.workspace)
 
+
 class GetViewMcpTool(MCPTool):
     """
     Get a single view by ID with its type and its table.
     Use list_views first to find view IDs.
     """
 
-    type = 'get_view'
+    type = "get_view"
     input_schema = GetViewInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: GetViewInput) -> dict:
         return services.get_view(endpoint.user, endpoint.workspace, args.view_id)
+
 
 class GetTableMcpTool(MCPTool):
     """
@@ -232,41 +234,49 @@ class GetTableMcpTool(MCPTool):
     Use list_tables first to find table IDs.
     """
 
-    type = 'get_table'
+    type = "get_table"
     input_schema = GetTableInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: GetTableInput) -> dict:
         table = services.get_table(endpoint.user, endpoint.workspace, args.table_id)
-        return {'id': table.id, 'name': table.name, 'database_id': table.database_id, 'order': str(table.order)}
+        return {
+            "id": table.id,
+            "name": table.name,
+            "database_id": table.database_id,
+            "order": str(table.order),
+        }
+
 
 class SearchTablesMcpTool(MCPTool):
     """
     Search the tables of the workspace by name.
     """
 
-    type = 'search_tables'
+    type = "search_tables"
     input_schema = SearchTablesInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: SearchTablesInput) -> list:
         return services.search_tables(endpoint.user, endpoint.workspace, args.search)
+
 
 class ListApplicationsMcpTool(MCPTool):
     """
     List all applications of the workspace with their type.
     """
 
-    type = 'list_applications'
+    type = "list_applications"
     input_schema = ListApplicationsInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListApplicationsInput) -> list:
         return services.list_applications(endpoint.user, endpoint.workspace)
+
 
 class ListWebhooksMcpTool(MCPTool):
     """
     List the webhooks of a table with their events.
     """
 
-    type = 'list_webhooks'
+    type = "list_webhooks"
     input_schema = ListWebhooksInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListWebhooksInput) -> list:
@@ -279,33 +289,40 @@ class GetWebhookMcpTool(MCPTool):
     Use list_webhooks first to find webhook IDs.
     """
 
-    type = 'get_webhook'
+    type = "get_webhook"
     input_schema = GetWebhookInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: GetWebhookInput) -> dict:
         return services.get_webhook(endpoint.user, endpoint.workspace, args.webhook_id)
+
 
 class ListDashboardsMcpTool(MCPTool):
     """
     List the dashboards of the workspace.
     """
 
-    type = 'list_dashboards'
+    type = "list_dashboards"
     input_schema = ListDashboardsInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListDashboardsInput) -> list:
         return services.list_dashboards(endpoint.user, endpoint.workspace)
+
 
 class SearchWorkspaceUsersMcpTool(MCPTool):
     """
     Search the members of the workspace by name or email.
     """
 
-    type = 'search_workspace_users'
+    type = "search_workspace_users"
     input_schema = SearchWorkspaceUsersInput
 
-    def _sync_call(self, endpoint: MCPEndpoint, args: SearchWorkspaceUsersInput) -> list:
-        return services.search_workspace_users(endpoint.user, endpoint.workspace, args.search)
+    def _sync_call(
+        self, endpoint: MCPEndpoint, args: SearchWorkspaceUsersInput
+    ) -> list:
+        return services.search_workspace_users(
+            endpoint.user, endpoint.workspace, args.search
+        )
+
 
 class GetDashboardMcpTool(MCPTool):
     """
@@ -313,11 +330,14 @@ class GetDashboardMcpTool(MCPTool):
     Use list_dashboards first to find dashboard IDs.
     """
 
-    type = 'get_dashboard'
+    type = "get_dashboard"
     input_schema = GetDashboardInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: GetDashboardInput) -> dict:
-        return services.get_dashboard(endpoint.user, endpoint.workspace, args.dashboard_id)
+        return services.get_dashboard(
+            endpoint.user, endpoint.workspace, args.dashboard_id
+        )
+
 
 class GetApplicationMcpTool(MCPTool):
     """
@@ -325,8 +345,10 @@ class GetApplicationMcpTool(MCPTool):
     Use list_applications first to find application IDs.
     """
 
-    type = 'get_application'
+    type = "get_application"
     input_schema = GetApplicationInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: GetApplicationInput) -> dict:
-        return services.get_application(endpoint.user, endpoint.workspace, args.application_id)
+        return services.get_application(
+            endpoint.user, endpoint.workspace, args.application_id
+        )

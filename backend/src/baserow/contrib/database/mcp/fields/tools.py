@@ -1,9 +1,10 @@
 from baserow.contrib.database.mcp import services
 from baserow.contrib.database.mcp.fields.schemas import (
-    GetFieldInput,
-    ListFieldsInput,
     CreateFieldsInput,
     DeleteFieldsInput,
+    GetFieldInput,
+    ListFieldsInput,
+    SearchFieldsInput,
     UpdateFieldsInput,
 )
 from baserow.core.mcp.models import MCPEndpoint
@@ -74,6 +75,21 @@ class ListFieldsMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListFieldsInput) -> list:
         return services.list_fields(endpoint.user, endpoint.workspace, args.table_id)
+
+
+class SearchFieldsMcpTool(MCPTool):
+    """
+    Search the fields of a table by name.
+    Use list_tables first to find table IDs.
+    """
+
+    type = "search_fields"
+    input_schema = SearchFieldsInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: SearchFieldsInput) -> list:
+        return services.search_fields(
+            endpoint.user, endpoint.workspace, args.table_id, args.query
+        )
 
 
 class GetFieldMcpTool(MCPTool):
