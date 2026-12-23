@@ -1177,7 +1177,9 @@
   "configureDataSyncVisibleFields": {
     "title": "Change synced fields",
     "fields": "Synced fields",
-    "syncTable": "Sync when save"
+    "syncTable": "Sync when save",
+    "syncInterval": "Automatic sync interval (minutes)",
+    "syncIntervalHelper": "If set, the table is synced automatically at this interval. Leave empty to disable."
   },
   "configureDataSyncSettings": {
     "title": "Change data sync",

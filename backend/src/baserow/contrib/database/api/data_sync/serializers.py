@@ -27,6 +27,8 @@ class DataSyncSerializer(serializers.ModelSerializer):
             "last_error",
             "auto_add_new_properties",
             "two_way_sync",
+            "sync_interval_minutes",
+            "next_sync_at",
         )
 
     def get_type(self, instance):
@@ -66,6 +68,7 @@ class UpdateDataSyncSerializer(serializers.ModelSerializer):
             "synced_properties",
             "auto_add_new_properties",
             "two_way_sync",
+            "sync_interval_minutes",
         )
 
 

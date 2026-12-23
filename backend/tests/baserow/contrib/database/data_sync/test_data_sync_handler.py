@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 from django.core.cache import cache
@@ -534,6 +534,63 @@ def test_update_data_sync_table(send_mock, data_fixture):
     send_mock.assert_called_once()
     assert send_mock.call_args[1]["table"].id == data_sync.table_id
     assert send_mock.call_args[1]["user"] == user
+
+
+@pytest.mark.django_db
+@patch("baserow.core.jobs.handler.JobHandler.create_and_start_job")
+def test_scheduled_data_sync(create_job_mock, data_fixture):
+    user = data_fixture.create_user()
+    database = data_fixture.create_database_application(user=user)
+
+    handler = DataSyncHandler()
+    data_sync = handler.create_data_sync_table(
+        user=user,
+        database=database,
+        table_name="Test",
+        type_name="ical_calendar",
+        synced_properties=["uid"],
+        ical_url="https://baserow.io",
+    )
+
+    assert data_sync.sync_interval_minutes is None
+    assert data_sync.next_sync_at is None
+
+    data_sync = handler.update_data_sync_table(
+        user=user,
+        data_sync=data_sync,
+        synced_properties=["uid"],
+        sync_interval_minutes=15,
+    )
+    assert data_sync.sync_interval_minutes == 15
+    assert data_sync.next_sync_at is not None
+
+    # Not due yet: nothing is started.
+    handler.run_due_data_syncs()
+    create_job_mock.assert_not_called()
+
+    # Make the data sync due.
+    past = datetime.now(timezone.utc) - timedelta(minutes=1)
+    DataSync.objects.filter(id=data_sync.id).update(next_sync_at=past)
+
+    handler.run_due_data_syncs()
+
+    create_job_mock.assert_called_once()
+    args, kwargs = create_job_mock.call_args
+    assert args[0].id == user.id
+    assert args[1] == "sync_data_sync_table"
+    assert kwargs["data_sync_id"] == data_sync.id
+
+    data_sync.refresh_from_db()
+    assert data_sync.next_sync_at > past
+
+    # Disabling the interval clears the schedule.
+    data_sync = handler.update_data_sync_table(
+        user=user,
+        data_sync=data_sync,
+        synced_properties=["uid"],
+        sync_interval_minutes=None,
+    )
+    assert data_sync.next_sync_at is None
 
 
 @pytest.mark.django_db

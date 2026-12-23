@@ -55,6 +55,15 @@ class DataSync(
         help_text="Indicates the total number of two-way sync consecutive failures. Can"
         "be used by the strategy to disable the two-way sync if needed.",
     )
+    sync_interval_minutes = models.PositiveIntegerField(
+        null=True,
+        help_text="If set, the data sync is automatically synced at this interval "
+        "in minutes.",
+    )
+    next_sync_at = models.DateTimeField(
+        null=True,
+        help_text="Timestamp of the next automatic sync, if scheduling is enabled.",
+    )
 
     @staticmethod
     def get_type_registry():

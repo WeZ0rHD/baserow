@@ -1,4 +1,21 @@
+from datetime import timedelta
+
 from baserow.config.celery import app
+
+
+@app.task(bind=True)
+def run_due_data_syncs(self):
+    from baserow.contrib.database.data_sync.handler import DataSyncHandler
+
+    DataSyncHandler().run_due_data_syncs()
+
+
+@app.on_after_finalize.connect
+def setup_periodic_data_sync_tasks(sender, **kwargs):
+    sender.add_periodic_task(
+        timedelta(minutes=1),
+        run_due_data_syncs.s(),
+    )
 
 
 def call_strategy_method(self, method_name, **kwargs):

@@ -1,4 +1,5 @@
 from copy import deepcopy
+from datetime import timedelta
 from typing import List, Optional
 
 from django.contrib.auth.models import AbstractUser
@@ -248,6 +249,7 @@ class DataSyncHandler:
         allowed_fields = [
             "auto_add_new_properties",
             "two_way_sync",
+            "sync_interval_minutes",
         ] + data_sync_type.allowed_fields
 
         # Check if there is two-way support, if it must be enabled and wasn't enabled
@@ -262,6 +264,10 @@ class DataSyncHandler:
                 data_sync.two_way_sync_consecutive_failures = 0
 
         data_sync = set_allowed_attrs(kwargs, allowed_fields, data_sync)
+        if "sync_interval_minutes" in kwargs:
+            data_sync.next_sync_at = self._compute_next_sync_at(
+                data_sync.sync_interval_minutes
+            )
         data_sync.save()
 
         data_sync_properties = data_sync_type.get_properties(data_sync)
@@ -287,6 +293,52 @@ class DataSyncHandler:
 
     def get_table_sync_lock_key(self, data_sync_id):
         return f"data_sync_{data_sync_id}_syncing_table"
+
+    def _compute_next_sync_at(self, interval_minutes):
+        if not interval_minutes:
+            return None
+        return timezone.now() + timedelta(minutes=interval_minutes)
+
+    def run_due_data_syncs(self):
+        """
+        Starts a sync job for every data sync whose scheduled time has passed.
+        """
+
+        from baserow.core.jobs.exceptions import MaxJobCountExceeded
+        from baserow.core.jobs.handler import JobHandler
+        from baserow.core.models import WorkspaceUser
+
+        now = timezone.now()
+        due_data_syncs = DataSync.objects.filter(
+            sync_interval_minutes__isnull=False,
+            next_sync_at__lte=now,
+        ).select_related("table__database")
+
+        for data_sync in due_data_syncs:
+            # Advance the schedule first so a failing sync doesn't retry every minute.
+            data_sync.next_sync_at = self._compute_next_sync_at(
+                data_sync.sync_interval_minutes
+            )
+            data_sync.save(update_fields=("next_sync_at",))
+
+            workspace_user = (
+                WorkspaceUser.objects.filter(
+                    workspace=data_sync.table.database.workspace,
+                )
+                .order_by("id")
+                .first()
+            )
+            if workspace_user is None:
+                continue
+            try:
+                JobHandler().create_and_start_job(
+                    workspace_user.user,
+                    "sync_data_sync_table",
+                    data_sync_id=data_sync.id,
+                )
+            except MaxJobCountExceeded:
+                # A sync is already running for this data sync, skip this round.
+                continue
 
     def sync_data_sync_table(
         self,

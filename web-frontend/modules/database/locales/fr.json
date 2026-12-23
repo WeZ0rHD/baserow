@@ -1189,7 +1189,9 @@
     "configureDataSyncVisibleFields": {
         "title": "Modifier les champs synchronisés",
         "fields": "Champs synchronisés",
-        "syncTable": "Synchroniser lors de l'enregistrement"
+        "syncTable": "Synchroniser lors de l'enregistrement",
+        "syncInterval": "Intervalle de synchronisation automatique (minutes)",
+        "syncIntervalHelper": "Si défini, la table est synchronisée automatiquement à cet intervalle. Laisser vide pour désactiver."
     },
     "viewFieldConditionItem": {
         "filterMisconfigured": "Le champ auquel ce filtre est associé a été supprimé."

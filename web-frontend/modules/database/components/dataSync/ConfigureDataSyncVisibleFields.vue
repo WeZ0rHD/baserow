@@ -62,6 +62,22 @@
           <i v-if="isTwoWaySyncDeactivated" class="iconoir-lock"></i>
         </SwitchInput>
       </FormGroup>
+      <FormGroup
+        small-label
+        class="margin-top-2"
+        :helper-text="$t('configureDataSyncVisibleFields.syncIntervalHelper')"
+      >
+        <template #label>
+          {{ $t('configureDataSyncVisibleFields.syncInterval') }}
+        </template>
+        <FormInput
+          v-model="syncIntervalMinutes"
+          type="number"
+          min="0"
+          :disabled="updateLoading"
+          @input="completed = false"
+        />
+      </FormGroup>
       <component
         :is="twoWaySyncDeactivatedModal[0]"
         v-if="twoWaySyncDeactivatedModal !== null"
@@ -131,6 +147,7 @@ export default {
       syncTableValue: true,
       autoAddNewProperties: false,
       twoWayDataSync: false,
+      syncIntervalMinutes: null,
     }
   },
   computed: {
@@ -167,6 +184,7 @@ export default {
     this.twoWayDataSync = this.isTwoWaySyncDeactivated
       ? false
       : this.table.data_sync.two_way_sync
+    this.syncIntervalMinutes = this.table.data_sync.sync_interval_minutes
     this.fetchExistingProperties(this.table)
   },
   methods: {
@@ -180,6 +198,9 @@ export default {
           synced_properties: this.syncedProperties,
           auto_add_new_properties: this.autoAddNewProperties,
           two_way_sync: this.twoWayDataSync,
+          sync_interval_minutes: this.syncIntervalMinutes
+            ? parseInt(this.syncIntervalMinutes, 10)
+            : null,
         },
         this.syncTableValue
       )
