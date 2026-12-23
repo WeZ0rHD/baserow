@@ -7,6 +7,7 @@ from baserow.contrib.builder.elements.models import (
     CollectionField,
     ColumnElement,
     FormContainerElement,
+    GraphElement,
     HeadingElement,
     ImageElement,
     InputTextElement,
@@ -107,6 +108,14 @@ class ElementFixtures:
                 self.create_builder_local_baserow_list_rows_data_source(page=page)
             )
         element = self.create_builder_element(RepeatElement, user, page, **kwargs)
+        return element
+
+    def create_builder_graph_element(self, user=None, page=None, **kwargs):
+        if "data_source" not in kwargs:
+            kwargs["data_source"] = (
+                self.create_builder_local_baserow_list_rows_data_source(page=page)
+            )
+        element = self.create_builder_element(GraphElement, user, page, **kwargs)
         return element
 
     def create_builder_record_selector_element(self, user=None, page=None, **kwargs):

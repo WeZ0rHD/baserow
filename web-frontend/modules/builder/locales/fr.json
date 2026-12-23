@@ -78,6 +78,8 @@
         "checkboxDescription": "Une case à cocher",
         "iframe": "IFrame",
         "iframeDescription": "Un element IFrame",
+        "graph": "Graphique",
+        "graphDescription": "Un graphique agrégé depuis une source de données",
         "authForm": "Formulaire de connexion",
         "authFormDescription": "Formulaire de connexion pour les utilisateurs",
         "repeat": "Répétition",
@@ -735,6 +737,24 @@
         "missingDataSourceTooltip": "Choisissez une source de données pour commencer à ajouter des éléments.",
         "missingSchemaPropertyTooltip": "Choisissez une propriété pour commencer à ajouter des éléments.",
         "emptyState": "Aucun enregistrement n'a été trouvé."
+    },
+    "graphElement": {
+        "emptyState": "Aucun enregistrement n'a été trouvé."
+    },
+    "graphElementForm": {
+        "chartType": "Type de graphique",
+        "aggregation": "Agrégation",
+        "categoryProperty": "Propriété des catégories",
+        "propertyHelper": "La propriété utilisée comme libellé de chaque groupe. Laisser vide pour tout agréger ensemble.",
+        "valueProperty": "Propriété des valeurs",
+        "valuePropertyHelper": "La propriété numérique agrégée pour chaque groupe. Requise pour la somme et la moyenne.",
+        "propertyPlaceholder": "ex. field_123",
+        "bar": "Barres",
+        "line": "Ligne",
+        "pie": "Camembert",
+        "count": "Nombre",
+        "sum": "Somme",
+        "avg": "Moyenne"
     },
     "repeatElementForm": {
         "dataSource": "Source de données",

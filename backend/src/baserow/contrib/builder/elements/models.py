@@ -892,6 +892,50 @@ class TableElement(CollectionElement):
     fields = models.ManyToManyField(CollectionField)
 
 
+class GraphElement(CollectionElement):
+    """
+    A graph element that renders an aggregated chart from a collection data source.
+    """
+
+    class CHART_TYPES(models.TextChoices):
+        BAR = "bar", "Bar"
+        LINE = "line", "Line"
+        PIE = "pie", "Pie"
+
+    class AGGREGATIONS(models.TextChoices):
+        COUNT = "count", "Count"
+        SUM = "sum", "Sum"
+        AVG = "avg", "Average"
+
+    chart_type = models.CharField(
+        max_length=20,
+        choices=CHART_TYPES.choices,
+        default=CHART_TYPES.BAR,
+        help_text="The type of chart to display.",
+    )
+
+    category_property = models.CharField(
+        max_length=225,
+        null=True,
+        blank=True,
+        help_text="The schema property used for the category labels.",
+    )
+
+    value_property = models.CharField(
+        max_length=225,
+        null=True,
+        blank=True,
+        help_text="The schema property used for the values.",
+    )
+
+    aggregation = models.CharField(
+        max_length=20,
+        choices=AGGREGATIONS.choices,
+        default=AGGREGATIONS.COUNT,
+        help_text="The aggregation applied to the values.",
+    )
+
+
 class IFrameElement(Element):
     """
     An element for embedding external resources in the application.

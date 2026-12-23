@@ -1184,6 +1184,11 @@ def test_collection_element_type_publicly_searchable_sortable_filterable(
             "is_publicly_searchable": True,
             "is_publicly_filterable": True,
         },
+        "graph": {
+            "is_publicly_sortable": True,
+            "is_publicly_searchable": True,
+            "is_publicly_filterable": True,
+        },
         "table": {
             "is_publicly_sortable": True,
             "is_publicly_searchable": True,

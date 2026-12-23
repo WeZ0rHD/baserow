@@ -50,6 +50,8 @@ import IFrameElement from '@baserow/modules/builder/components/elements/componen
 import IFrameElementForm from '@baserow/modules/builder/components/elements/components/forms/general/IFrameElementForm.vue'
 import RepeatElement from '@baserow/modules/builder/components/elements/components/RepeatElement'
 import RepeatElementForm from '@baserow/modules/builder/components/elements/components/forms/general/RepeatElementForm'
+import GraphElement from '@baserow/modules/builder/components/elements/components/GraphElement'
+import GraphElementForm from '@baserow/modules/builder/components/elements/components/forms/general/GraphElementForm'
 import RecordSelectorElement from '@baserow/modules/builder/components/elements/components/RecordSelectorElement.vue'
 import RecordSelectorElementForm from '@baserow/modules/builder/components/elements/components/forms/general/RecordSelectorElementForm'
 import MultiPageContainerElementForm from '@baserow/modules/builder/components/elements/components/forms/general/MultiPageContainerElementForm'
@@ -1341,6 +1343,40 @@ export class RepeatElementType extends CollectionElementTypeMixin(
    */
   getPopulateStoreProperties() {
     return { collapsed: false }
+  }
+}
+
+export class GraphElementType extends CollectionElementTypeMixin(ElementType) {
+  static getType() {
+    return 'graph'
+  }
+
+  category() {
+    return 'layoutElement'
+  }
+
+  get name() {
+    return this.app.$i18n.t('elementType.graph')
+  }
+
+  get description() {
+    return this.app.$i18n.t('elementType.graphDescription')
+  }
+
+  get iconClass() {
+    return 'iconoir-bar-chart'
+  }
+
+  get component() {
+    return GraphElement
+  }
+
+  get generalFormComponent() {
+    return GraphElementForm
+  }
+
+  getElementPlaces(element) {
+    return [null]
   }
 }
 

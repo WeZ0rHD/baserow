@@ -50,6 +50,7 @@ from baserow.contrib.builder.elements.models import (
     Element,
     FooterElement,
     FormContainerElement,
+    GraphElement,
     HeaderElement,
     HeadingElement,
     HorizontalAlignments,
@@ -426,6 +427,67 @@ class RepeatElementType(
                 version=BASEROW_FORMULA_VERSION_INITIAL,
             ),
             "orientation": RepeatElement.ORIENTATIONS.VERTICAL,
+        }
+
+
+class GraphElementType(CollectionElementTypeMixin, ElementType):
+    """
+    A graph element that renders an aggregated chart from a collection data source.
+    """
+
+    type = "graph"
+    model_class = GraphElement
+
+    @property
+    def allowed_fields(self):
+        return super().allowed_fields + [
+            "chart_type",
+            "category_property",
+            "value_property",
+            "aggregation",
+        ]
+
+    @property
+    def serializer_field_names(self):
+        return super().serializer_field_names + [
+            "chart_type",
+            "category_property",
+            "value_property",
+            "aggregation",
+        ]
+
+    class SerializedDict(CollectionElementTypeMixin.SerializedDict):
+        chart_type: str
+        category_property: str
+        value_property: str
+        aggregation: str
+
+    @property
+    def serializer_field_overrides(self):
+        return {
+            **super().serializer_field_overrides,
+            "chart_type": serializers.ChoiceField(
+                choices=GraphElement.CHART_TYPES.choices,
+                default=GraphElement.CHART_TYPES.BAR,
+                help_text="The type of chart to display.",
+            ),
+            "aggregation": serializers.ChoiceField(
+                choices=GraphElement.AGGREGATIONS.choices,
+                default=GraphElement.AGGREGATIONS.COUNT,
+                help_text="The aggregation applied to the values.",
+            ),
+        }
+
+    def get_pytest_params(self, pytest_data_fixture) -> Dict[str, Any]:
+        return {
+            "data_source_id": None,
+            "chart_type": GraphElement.CHART_TYPES.BAR,
+            "aggregation": GraphElement.AGGREGATIONS.COUNT,
+            "button_load_more_label": BaserowFormulaObject(
+                formula="'test'",
+                mode=BASEROW_FORMULA_MODE_SIMPLE,
+                version=BASEROW_FORMULA_VERSION_INITIAL,
+            ),
         }
 
 

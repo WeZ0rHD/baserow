@@ -125,6 +125,8 @@
     "authFormDescription": "A user login form",
     "repeat": "Repeat",
     "repeatDescription": "A repeatable set of elements",
+    "graph": "Graph",
+    "graphDescription": "A chart aggregated from a data source",
     "recordSelector": "Record selector",
     "recordSelectorDescription": "A related record selector",
     "dateTimePicker": "Date time picker",
@@ -765,6 +767,24 @@
     "missingDataSourceTooltip": "Choose a data source to begin adding elements.",
     "missingSchemaPropertyTooltip": "Choose a property to begin adding elements.",
     "emptyState": "No records found."
+  },
+  "graphElement": {
+    "emptyState": "No records found."
+  },
+  "graphElementForm": {
+    "chartType": "Chart type",
+    "aggregation": "Aggregation",
+    "categoryProperty": "Category property",
+    "propertyHelper": "The property used as label for each group. Leave empty to aggregate everything together.",
+    "valueProperty": "Value property",
+    "valuePropertyHelper": "The numeric property aggregated for each group. Required for sum and average.",
+    "propertyPlaceholder": "e.g. field_123",
+    "bar": "Bar",
+    "line": "Line",
+    "pie": "Pie",
+    "count": "Count",
+    "sum": "Sum",
+    "avg": "Average"
   },
   "collectionElementForm": {
     "noDataSourceMessage": "Choose a data source with multiple rows to list all results, or a single row data source to choose a property inside this row.",
