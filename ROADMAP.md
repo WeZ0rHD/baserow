@@ -54,7 +54,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 - [x] Journaux d'audit : endpoint API par workspace (admins uniquement, pagination, filtre par type) + 2 tests (2026-12-19)
 - [x] Journaux d'audit : interface de consultation dans les réglages du workspace (page, route, tableau, pagination) - vérifiée dans le navigateur (2026-12-19)
 - [x] Data scanner (backend) : endpoint `POST /api/database/rows/table/{id}/data-scan/`, detection email/telephone/carte/IBAN avec masquage + test (2026-12-19)
-- [ ] Data scanner : interface de consultation des resultats
+- [x] Data scanner : interface de consultation des resultats (DataScanContext dans l'entete de grille + service API + traductions en/fr) (2026-12-23)
 
 ## Data / integrations
 

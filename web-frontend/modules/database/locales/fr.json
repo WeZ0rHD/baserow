@@ -16,6 +16,11 @@
         "title": "Test du webhook",
         "unreachable": "Serveur inaccessible"
     },
+    "dataScan": {
+        "button": "Scanner les données sensibles",
+        "summary": "{rows} lignes analysées.",
+        "empty": "Aucune donnée sensible détectée."
+    },
     "webhookForm": {
         "inputLabels": {
             "name": "Nom",
