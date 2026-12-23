@@ -56,6 +56,9 @@
     "coreSMTPEmailDescription": "Sends an email using SMTP configuration.",
     "coreIteration": "Iterator",
     "coreIterationDescription": "Iterate on items.",
+    "excelReader": "Excel reader",
+    "excelReaderDescription": "Reads the rows of an Excel file.",
+    "errorExcelFileMissing": "Missing Excel file",
     "errorFromEmailMissing": "Missing From Email property",
     "errorToEmailsMissing": "Missing To Emails property",
     "misconfigured": "Misconfigured",
@@ -274,6 +277,13 @@
   "coreIterationServiceForm": {
     "source": "Source",
     "sourcePlaceholder": "Choose a source..."
+  },
+  "excelReaderServiceForm": {
+    "file": "Excel file",
+    "uploadFileButton": "Upload a file",
+    "sheetName": "Sheet name",
+    "sheetNameHelper": "The name of the sheet to read. Uses the first sheet when empty.",
+    "sheetNamePlaceholder": "e.g. Sheet1"
   },
   "routerForm": {
     "defaultEdgeLabelLabel": "Default branch label",

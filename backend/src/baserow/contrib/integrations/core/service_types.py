@@ -44,11 +44,15 @@ from baserow.contrib.integrations.core.models import (
     CoreRouterService,
     CoreRouterServiceEdge,
     CoreSMTPEmailService,
+    ExcelReaderService,
     HTTPFormData,
     HTTPHeader,
     HTTPQueryParam,
 )
-from baserow.contrib.integrations.core.utils import calculate_next_periodic_run
+from baserow.contrib.integrations.core.utils import (
+    calculate_next_periodic_run,
+    read_excel_rows,
+)
 from baserow.contrib.integrations.utils import get_http_request_function
 from baserow.core.formula.types import BaserowFormulaObject
 from baserow.core.formula.validator import (
@@ -1803,6 +1807,104 @@ class CoreIteratorServiceType(ListServiceTypeMixin, ServiceType):
         dispatch_context: DispatchContext,
     ) -> Any:
         return {"results": resolved_values["source"], "has_next_page": False}
+
+    def dispatch_transform(
+        self,
+        data: Any,
+    ) -> DispatchResult:
+        return DispatchResult(data=data)
+
+
+class ExcelReaderServiceType(ListServiceTypeMixin, ServiceType):
+    """
+    A service that reads the rows of an Excel file and returns them as a list.
+    """
+
+    type = "excel_reader"
+    model_class = ExcelReaderService
+    dispatch_types = DispatchTypes.ACTION
+
+    allowed_fields = [
+        "file",
+        "sheet_name",
+    ]
+
+    serializer_field_names = [
+        "file",
+        "sheet_name",
+    ]
+
+    request_serializer_field_names = [
+        "file",
+        "sheet_name",
+    ]
+
+    class SerializedDict(ServiceDict):
+        file_id: int
+        sheet_name: str
+
+    simple_formula_fields = [
+        "sheet_name",
+    ]
+
+    @property
+    def serializer_field_overrides(self):
+        from baserow.api.user_files.serializers import UserFileSerializer
+        from baserow.core.formula.serializers import FormulaSerializerField
+
+        return {
+            "file": UserFileSerializer(required=False),
+            "sheet_name": FormulaSerializerField(
+                help_text=ExcelReaderService._meta.get_field("sheet_name").help_text,
+                required=False,
+            ),
+        }
+
+    @property
+    def request_serializer_field_overrides(self):
+        from baserow.api.user_files.serializers import UserFileField
+        from baserow.core.formula.serializers import FormulaSerializerField
+
+        return {
+            "file": UserFileField(
+                allow_null=True,
+                required=False,
+                default=None,
+                help_text="The Excel file",
+            ),
+            "sheet_name": FormulaSerializerField(
+                help_text=ExcelReaderService._meta.get_field("sheet_name").help_text,
+                required=False,
+            ),
+        }
+
+    def formulas_to_resolve(
+        self, service: ExcelReaderService
+    ) -> list[FormulaToResolve]:
+        return [
+            FormulaToResolve(
+                "sheet_name",
+                service.sheet_name,
+                ensure_string,
+                "'sheet_name' property",
+            )
+        ]
+
+    def dispatch_data(
+        self,
+        service: ExcelReaderService,
+        resolved_values: Dict[str, Any],
+        dispatch_context: DispatchContext,
+    ) -> Any:
+        try:
+            rows = read_excel_rows(
+                service.file, resolved_values.get("sheet_name") or ""
+            )
+        except Exception as exc:
+            raise ServiceImproperlyConfiguredDispatchException(
+                "The Excel file could not be read."
+            ) from exc
+        return {"results": rows, "has_next_page": False}
 
     def dispatch_transform(
         self,

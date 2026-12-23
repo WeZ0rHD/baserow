@@ -28,9 +28,9 @@ class IntegrationsConfig(AppConfig):
             LocalBaserowDeleteRowServiceType,
             LocalBaserowGetRowUserServiceType,
             LocalBaserowListRowsUserServiceType,
+            LocalBaserowRowCommentCreatedServiceType,
             LocalBaserowRowsCreatedServiceType,
             LocalBaserowRowsDeletedServiceType,
-            LocalBaserowRowCommentCreatedServiceType,
             LocalBaserowRowsUpdatedServiceType,
             LocalBaserowUpsertRowServiceType,
         )
@@ -58,6 +58,7 @@ class IntegrationsConfig(AppConfig):
             CorePeriodicServiceType,
             CoreRouterServiceType,
             CoreSMTPEmailServiceType,
+            ExcelReaderServiceType,
         )
 
         service_type_registry.register(CoreHTTPRequestServiceType())
@@ -66,6 +67,7 @@ class IntegrationsConfig(AppConfig):
         service_type_registry.register(CoreHTTPTriggerServiceType())
         service_type_registry.register(CoreIteratorServiceType())
         service_type_registry.register(CorePeriodicServiceType())
+        service_type_registry.register(ExcelReaderServiceType())
 
         from baserow.contrib.integrations.ai.service_types import AIAgentServiceType
 

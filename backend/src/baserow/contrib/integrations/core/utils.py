@@ -102,3 +102,59 @@ def calculate_next_periodic_run(
         next_run = from_time + timedelta(hours=1)
 
     return next_run
+
+
+def _excel_cell_value(value):
+    """
+    Converts an Excel cell value to something JSON serializable.
+    """
+
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
+def read_excel_rows(user_file, sheet_name: str = "") -> list[dict]:
+    """
+    Reads the rows of an Excel file and returns them as a list of dicts keyed by
+    the header row of the sheet.
+
+    :param user_file: The user file containing the Excel data.
+    :param sheet_name: The name of the sheet to read. Uses the first sheet when
+        empty.
+    :return: The list of rows as dicts.
+    """
+
+    from django.core.files.storage import default_storage
+
+    from openpyxl import load_workbook
+
+    from baserow.core.user_files.handler import UserFileHandler
+
+    if user_file is None:
+        return []
+
+    path = UserFileHandler().user_file_path(user_file.name)
+    with default_storage.open(path, "rb") as file:
+        workbook = load_workbook(file, read_only=True, data_only=True)
+        if sheet_name:
+            worksheet = workbook[sheet_name]
+        else:
+            worksheet = workbook.worksheets[0]
+
+        rows = list(worksheet.iter_rows(values_only=True))
+
+    if not rows:
+        return []
+
+    header = [
+        str(cell) if cell is not None else f"column_{index}"
+        for index, cell in enumerate(rows[0])
+    ]
+    return [
+        {
+            header[index]: _excel_cell_value(row[index])
+            for index in range(min(len(header), len(row)))
+        }
+        for row in rows[1:]
+    ]

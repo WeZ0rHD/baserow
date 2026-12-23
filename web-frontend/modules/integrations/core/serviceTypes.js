@@ -8,6 +8,7 @@ import CoreHTTPRequestServiceForm from '@baserow/modules/integrations/core/compo
 import CoreSMTPEmailServiceForm from '@baserow/modules/integrations/core/components/services/CoreSMTPEmailServiceForm'
 import CoreRouterServiceForm from '@baserow/modules/integrations/core/components/services/CoreRouterServiceForm'
 import CoreIteratorServiceForm from '@baserow/modules/integrations/core/components/services/CoreIteratorServiceForm'
+import ExcelReaderServiceForm from '@baserow/modules/integrations/core/components/services/ExcelReaderServiceForm'
 import CorePeriodicServiceForm from '@baserow/modules/integrations/core/components/services/CorePeriodicServiceForm.vue'
 
 export class CoreHTTPRequestServiceType extends WorkflowActionServiceTypeMixin(
@@ -251,6 +252,46 @@ export class CoreIteratorServiceType extends WorkflowActionServiceTypeMixin(
 
   getOrder() {
     return 5
+  }
+}
+
+export class ExcelReaderServiceType extends WorkflowActionServiceTypeMixin(
+  ServiceType
+) {
+  static getType() {
+    return 'excel_reader'
+  }
+
+  get name() {
+    return this.app.$i18n.t('serviceType.excelReader')
+  }
+
+  get description() {
+    return this.app.$i18n.t('serviceType.excelReaderDescription')
+  }
+
+  get icon() {
+    return 'iconoir-page'
+  }
+
+  getErrorMessage({ service }) {
+    if (!service?.file) {
+      return this.app.$i18n.t('serviceType.errorExcelFileMissing')
+    }
+
+    return super.getErrorMessage({ service })
+  }
+
+  getDataSchema(service) {
+    return service.schema
+  }
+
+  get formComponent() {
+    return ExcelReaderServiceForm
+  }
+
+  getOrder() {
+    return 6
   }
 }
 

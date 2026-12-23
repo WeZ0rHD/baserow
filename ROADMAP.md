@@ -36,7 +36,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 
 ## Automations
 
-- [ ] Noeuds IA
+- [x] Noeuds IA (noeud automation ai_agent + service AIAgentServiceType + tests, 32 passed 2026-12-23)
 - [ ] Code runner / lecteur Excel
 - [x] Trigger commentaire de ligne (2026-12-23) : signal backend + service/type de noeud automation + migration + test vert ; UI frontend (service type, node type, i18n) compile en HTTP 200 - parcours complet dans l'editeur non verifie au navigateur
 

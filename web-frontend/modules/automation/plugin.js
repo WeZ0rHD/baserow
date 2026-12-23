@@ -23,6 +23,7 @@ import {
   LocalBaserowAggregateRowsActionNodeType,
   CoreHttpRequestNodeType,
   CoreIteratorNodeType,
+  CoreExcelReaderNodeType,
   CoreSMTPEmailNodeType,
   CoreRouterNodeType,
   CorePeriodicTriggerNodeType,
@@ -109,6 +110,7 @@ export default defineNuxtPlugin({
     $registry.register('node', new CoreSMTPEmailNodeType(context))
     $registry.register('node', new CoreRouterNodeType(context))
     $registry.register('node', new CoreIteratorNodeType(context))
+    $registry.register('node', new CoreExcelReaderNodeType(context))
     $registry.register('node', new SlackWriteMessageNodeType(context))
     $registry.register('node', new LocalBaserowDeleteRowActionNodeType(context))
     $registry.register('node', new LocalBaserowGetRowActionNodeType(context))

@@ -62,6 +62,9 @@
         "coreIteration": "Itérateur",
         "coreIterationDescription": "Itère sur une liste d'éléments.",
         "errorIterationSourceMissing": "Source manquante",
+        "excelReader": "Lecteur Excel",
+        "excelReaderDescription": "Lit les lignes d'un fichier Excel.",
+        "errorExcelFileMissing": "Fichier Excel manquant",
         "slackWriteMessage": "Envoyer un message Slack",
         "slackWriteMessageDescription": "Envoie un message à un #canal Slack spécifique",
         "slackWriteMessageMissingChannel": "Un canal est nécessaire.",
@@ -294,6 +297,13 @@
     "coreIterationServiceForm": {
         "source": "Source",
         "sourcePlaceholder": "Choisissez une source..."
+    },
+    "excelReaderServiceForm": {
+        "file": "Fichier Excel",
+        "uploadFileButton": "Envoyer un fichier",
+        "sheetName": "Nom de la feuille",
+        "sheetNameHelper": "Le nom de la feuille à lire. Utilise la première feuille si vide.",
+        "sheetNamePlaceholder": "ex. Feuil1"
     },
     "slackBotIntegrationType": {
         "slackBotSummary": "Bot Slack",

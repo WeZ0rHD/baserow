@@ -25,6 +25,7 @@ import {
   CoreSMTPEmailServiceType,
   CoreHTTPTriggerServiceType,
   CoreIteratorServiceType,
+  ExcelReaderServiceType,
 } from '@baserow/modules/integrations/core/serviceTypes'
 import { AIAgentServiceType } from '@baserow/modules/integrations/ai/serviceTypes'
 import { uuid } from '@baserow/modules/core/utils/string'
@@ -727,6 +728,24 @@ export class CoreSMTPEmailNodeType extends ActionNodeTypeMixin(NodeType) {
 
   get serviceType() {
     return this.app.$registry.get('service', CoreSMTPEmailServiceType.getType())
+  }
+}
+
+export class CoreExcelReaderNodeType extends ActionNodeTypeMixin(NodeType) {
+  static getType() {
+    return 'excel_reader'
+  }
+
+  getOrder() {
+    return 8
+  }
+
+  get name() {
+    return this.app.$i18n.t('nodeType.excelReaderLabel')
+  }
+
+  get serviceType() {
+    return this.app.$registry.get('service', ExcelReaderServiceType.getType())
   }
 }
 

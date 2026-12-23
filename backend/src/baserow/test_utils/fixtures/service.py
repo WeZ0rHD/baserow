@@ -8,15 +8,16 @@ from baserow.contrib.integrations.core.models import (
     CorePeriodicService,
     CoreRouterService,
     CoreSMTPEmailService,
+    ExcelReaderService,
 )
 from baserow.contrib.integrations.local_baserow.models import (
     LocalBaserowAggregateRows,
     LocalBaserowDeleteRow,
     LocalBaserowGetRow,
     LocalBaserowListRows,
+    LocalBaserowRowCommentCreated,
     LocalBaserowRowsCreated,
     LocalBaserowRowsDeleted,
-    LocalBaserowRowCommentCreated,
     LocalBaserowRowsUpdated,
     LocalBaserowTableServiceFilter,
     LocalBaserowTableServiceSort,
@@ -112,6 +113,9 @@ class ServiceFixtures:
 
     def create_ai_agent_service(self, **kwargs):
         return self.create_service(AIAgentService, **kwargs)
+
+    def create_excel_reader_service(self, **kwargs):
+        return self.create_service(ExcelReaderService, **kwargs)
 
     def create_slack_write_message_service(self, **kwargs):
         return self.create_service(SlackWriteMessageService, **kwargs)

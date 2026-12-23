@@ -135,6 +135,7 @@
     "localBaserowAggregateRowsLabel": "Summarize rows in {tableName}",
     "httpRequestLabel": "Send an HTTP request",
     "smtpEmailLabel": "Send an email",
+    "excelReaderLabel": "Read an Excel file",
     "routerLabel": "Follow 1 of {edgeCount} branches",
     "iterationLabel": "Iterate on items",
     "defaultEdgeLabelFallback": "Default",

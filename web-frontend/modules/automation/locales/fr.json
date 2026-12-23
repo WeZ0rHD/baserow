@@ -116,6 +116,7 @@
         "localBaserowListRowsLabel": "Lister les lignes de {tableName}",
         "localBaserowAggregateRowsLabel": "Résumer les lignes dans {tableName}",
         "httpRequestLabel": "Envoyer une requête HTTP",
+        "excelReaderLabel": "Lire un fichier Excel",
         "smtpEmailLabel": "Envoyer un courriel",
         "routerLabel": "Suivre 1 des {edgeCount} branches",
         "iterationLabel": "Itérer sur les lignes",

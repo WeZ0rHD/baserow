@@ -19,6 +19,7 @@ from baserow.contrib.automation.nodes.models import (
     AIAgentActionNode,
     AutomationNode,
     AutomationTriggerNode,
+    CoreExcelReaderActionNode,
     CoreHTTPRequestActionNode,
     CoreHTTPTriggerNode,
     CoreIteratorActionNode,
@@ -30,9 +31,9 @@ from baserow.contrib.automation.nodes.models import (
     LocalBaserowDeleteRowActionNode,
     LocalBaserowGetRowActionNode,
     LocalBaserowListRowsActionNode,
+    LocalBaserowRowCommentCreatedTriggerNode,
     LocalBaserowRowsCreatedTriggerNode,
     LocalBaserowRowsDeletedTriggerNode,
-    LocalBaserowRowCommentCreatedTriggerNode,
     LocalBaserowRowsUpdatedTriggerNode,
     LocalBaserowUpdateRowActionNode,
     SlackWriteMessageActionNode,
@@ -49,15 +50,16 @@ from baserow.contrib.integrations.core.service_types import (
     CorePeriodicServiceType,
     CoreRouterServiceType,
     CoreSMTPEmailServiceType,
+    ExcelReaderServiceType,
 )
 from baserow.contrib.integrations.local_baserow.service_types import (
     LocalBaserowAggregateRowsUserServiceType,
     LocalBaserowDeleteRowServiceType,
     LocalBaserowGetRowUserServiceType,
     LocalBaserowListRowsUserServiceType,
+    LocalBaserowRowCommentCreatedServiceType,
     LocalBaserowRowsCreatedServiceType,
     LocalBaserowRowsDeletedServiceType,
-    LocalBaserowRowCommentCreatedServiceType,
     LocalBaserowRowsUpdatedServiceType,
     LocalBaserowUpsertRowServiceType,
 )
@@ -179,6 +181,12 @@ class CoreIteratorNodeType(ContainerNodeTypeMixin, AutomationNodeActionNodeType)
     type = "iterator"
     model_class = CoreIteratorActionNode
     service_type = CoreIteratorServiceType.type
+
+
+class CoreExcelReaderNodeType(AutomationNodeActionNodeType):
+    type = "excel_reader"
+    model_class = CoreExcelReaderActionNode
+    service_type = ExcelReaderServiceType.type
 
 
 class CoreSMTPEmailNodeType(AutomationNodeActionNodeType):

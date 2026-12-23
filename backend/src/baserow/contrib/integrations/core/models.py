@@ -57,6 +57,24 @@ class CoreIteratorService(Service):
     )
 
 
+class ExcelReaderService(Service):
+    """
+    A service that reads the rows of an Excel file and returns them as a list.
+    """
+
+    file = models.ForeignKey(
+        "core.UserFile",
+        null=True,
+        on_delete=models.SET_NULL,
+        help_text="The Excel file to read.",
+    )
+
+    sheet_name = FormulaField(
+        blank=True,
+        help_text="The name of the sheet to read. Uses the first sheet when empty.",
+    )
+
+
 class CoreHTTPRequestService(Service):
     """
     A service for handling HTTP requests.
