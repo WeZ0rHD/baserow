@@ -1132,6 +1132,7 @@ class DatabaseConfig(AppConfig):
             ListRowCommentsMcpTool,
             CreateRowCommentMcpTool,
             DeleteRowCommentMcpTool,
+            UpdateRowCommentMcpTool,
             GetRowMcpTool,
             UpdateRowsMcpTool,
         )
@@ -1186,6 +1187,7 @@ class DatabaseConfig(AppConfig):
         mcp_tool_registry.register(ListRowCommentsMcpTool())
         mcp_tool_registry.register(CreateRowCommentMcpTool())
         mcp_tool_registry.register(DeleteRowCommentMcpTool())
+        mcp_tool_registry.register(UpdateRowCommentMcpTool())
         mcp_tool_registry.register(CreateRowsMcpTool())
         mcp_tool_registry.register(UpdateRowsMcpTool())
         mcp_tool_registry.register(DeleteRowsMcpTool())

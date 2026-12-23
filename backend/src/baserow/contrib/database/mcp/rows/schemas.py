@@ -73,3 +73,8 @@ class CreateRowCommentInput(BaseModel):
 
 class DeleteRowCommentInput(BaseModel):
     comment_id: int = Field(..., description='The ID of the comment.')
+
+
+class UpdateRowCommentInput(BaseModel):
+    comment_id: int = Field(..., description='The ID of the comment.')
+    message: str = Field(..., description='The new content of the comment.')

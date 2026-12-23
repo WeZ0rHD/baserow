@@ -9,6 +9,7 @@ from baserow.contrib.database.mcp.rows.schemas import (
     ListRowCommentsInput,
     ListRowsInput,
     SearchRowsInput,
+    UpdateRowCommentInput,
     UpdateRowsInput,
 )
 from baserow.core.mcp.models import MCPEndpoint
@@ -176,4 +177,19 @@ class DeleteRowCommentMcpTool(MCPTool):
     def _sync_call(self, endpoint: MCPEndpoint, args: DeleteRowCommentInput) -> dict:
         return services.delete_row_comment(
             endpoint.user, endpoint.workspace, args.comment_id
+        )
+
+
+class UpdateRowCommentMcpTool(MCPTool):
+    """
+    Update a row comment. Only its author can update it.
+    Use list_row_comments first to find comment IDs.
+    """
+
+    type = 'update_row_comment'
+    input_schema = UpdateRowCommentInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: UpdateRowCommentInput) -> dict:
+        return services.update_row_comment(
+            endpoint.user, endpoint.workspace, args.comment_id, args.message
         )
