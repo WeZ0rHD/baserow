@@ -589,6 +589,32 @@ class ImageElement(Element):
     )
 
 
+class FileElement(Element):
+    """
+    An element that displays a link to a file, either through a remote source
+    or via an uploaded file.
+    """
+
+    class FILE_SOURCE_TYPES(models.TextChoices):
+        UPLOAD = "upload"
+        URL = "url"
+
+    file_source_type = models.CharField(
+        choices=FILE_SOURCE_TYPES.choices,
+        max_length=32,
+        default=FILE_SOURCE_TYPES.UPLOAD,
+    )
+    file = models.ForeignKey(
+        UserFile,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="file_element_file",
+        help_text="A file uploaded by the user to be used by the element",
+    )
+    file_url = FormulaField(help_text="A link to the file")
+    label = FormulaField(help_text="The text displayed for the file link")
+
+
 class FormContainerElement(ContainerElement):
     """
     A form element

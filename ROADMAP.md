@@ -69,7 +69,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 
 - [ ] Branding de l'application / code personnalise
 - [ ] SSO pour les utilisateurs d'application
-- [ ] Elements fichier
+- [x] Elements fichier (type d'element `file`, upload ou URL, libellé formule, export/import du fichier, 2026-12-23)
 - [x] Element graph (type d'element collection `graph`, rendu chart.js barres/ligne/camembert, agrégation count/sum/avg par propriété, formulaire de configuration, 2026-12-23)
 
 ## Divers

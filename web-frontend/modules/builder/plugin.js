@@ -30,6 +30,7 @@ import { registerRealtimeEvents } from '@baserow/modules/builder/realtime'
 import {
   HeadingElementType,
   ImageElementType,
+  FileElementType,
   TextElementType,
   LinkElementType,
   InputTextElementType,
@@ -228,6 +229,7 @@ export default defineNuxtPlugin({
     $registry.register('element', new HeadingElementType(context))
     $registry.register('element', new TextElementType(context))
     $registry.register('element', new ImageElementType(context))
+    $registry.register('element', new FileElementType(context))
     $registry.register('element', new IFrameElementType(context))
     $registry.register('element', new LinkElementType(context))
     $registry.register('element', new ButtonElementType(context))

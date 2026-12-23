@@ -105,6 +105,8 @@
     "linkDescription": "A link to page/URL",
     "image": "Image",
     "imageDescription": "Display image",
+    "file": "File",
+    "fileDescription": "Display a file link",
     "inputText": "Data input",
     "inputTextDescription": "A data input field",
     "column": "Columns",
@@ -165,6 +167,8 @@
     "errorNavigationUrlMissing": "Missing Navigation URL property",
     "errorImageFileMissing": "Missing Image file",
     "errorImageUrlMissing": "Missing Image URL property",
+    "errorFileMissing": "Missing file",
+    "errorFileUrlMissing": "Missing file URL property",
     "errorNoWorkflowAction": "No workflow action configured",
     "errorOptionsMissing": "No option configured",
     "errorIframeUrlMissing": "Missing IFrame URL property",
@@ -285,6 +289,19 @@
   "imageElement": {
     "missingValue": "Missing alt text...",
     "emptyValue": "Empty alt text..."
+  },
+  "fileElement": {
+    "emptyValue": "No file selected...",
+    "download": "Download the file"
+  },
+  "fileElementForm": {
+    "sourceTypeLabel": "File",
+    "fileSourceTypeUpload": "Upload",
+    "fileSourceTypeURL": "URL",
+    "uploadFileButton": "Upload a file",
+    "urlWarning": "The URL must point to a publicly accessible file.",
+    "labelTitle": "Label",
+    "labelDescription": "The text displayed for the link. Defaults to the file name."
   },
   "generalForm": {
     "labelTitle": "Label",

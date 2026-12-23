@@ -6,6 +6,7 @@ from baserow.contrib.builder.elements.models import (
     ChoiceElement,
     CollectionField,
     ColumnElement,
+    FileElement,
     FormContainerElement,
     GraphElement,
     HeadingElement,
@@ -32,6 +33,10 @@ class ElementFixtures:
 
     def create_builder_image_element(self, user=None, page=None, **kwargs):
         element = self.create_builder_element(ImageElement, user, page, **kwargs)
+        return element
+
+    def create_builder_file_element(self, user=None, page=None, **kwargs):
+        element = self.create_builder_element(FileElement, user, page, **kwargs)
         return element
 
     def create_builder_column_element(self, user=None, page=None, **kwargs):

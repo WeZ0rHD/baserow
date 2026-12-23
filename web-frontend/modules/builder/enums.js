@@ -63,6 +63,11 @@ export const IMAGE_SOURCE_TYPES = {
   URL: 'url',
 }
 
+export const FILE_SOURCE_TYPES = {
+  UPLOAD: 'upload',
+  URL: 'url',
+}
+
 export const IFRAME_SOURCE_TYPES = {
   URL: 'url',
   EMBED: 'embed',

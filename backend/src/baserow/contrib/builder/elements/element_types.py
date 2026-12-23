@@ -48,6 +48,7 @@ from baserow.contrib.builder.elements.models import (
     ColumnElement,
     DateTimePickerElement,
     Element,
+    FileElement,
     FooterElement,
     FormContainerElement,
     GraphElement,
@@ -1325,10 +1326,145 @@ class ImageElementType(ElementType):
         )
 
 
+class FileElementType(ElementType):
+    """
+    An element that displays a link to a file, either through a remote source
+    or via an uploaded file.
+    """
+
+    type = "file"
+    model_class = FileElement
+    serializer_field_names = [
+        "file_source_type",
+        "file",
+        "file_url",
+        "label",
+    ]
+    request_serializer_field_names = [
+        "file_source_type",
+        "file",
+        "file_url",
+        "label",
+    ]
+    allowed_fields = [
+        "file_source_type",
+        "file",
+        "file_url",
+        "label",
+    ]
+    simple_formula_fields = ["file_url", "label"]
+
+    class SerializedDict(ElementDict):
+        file_source_type: str
+        file_id: int
+        file_url: BaserowFormulaObject
+        label: BaserowFormulaObject
+
+    def get_pytest_params(self, pytest_data_fixture):
+        return {
+            "file_source_type": FileElement.FILE_SOURCE_TYPES.UPLOAD,
+            "file_id": None,
+            "file_url": BaserowFormulaObject(
+                formula="'https://test.com/file.pdf'",
+                mode=BASEROW_FORMULA_MODE_SIMPLE,
+                version=BASEROW_FORMULA_VERSION_INITIAL,
+            ),
+            "label": BaserowFormulaObject(
+                formula="'Download the file'",
+                mode=BASEROW_FORMULA_MODE_SIMPLE,
+                version=BASEROW_FORMULA_VERSION_INITIAL,
+            ),
+        }
+
+    @property
+    def serializer_field_overrides(self):
+        from baserow.api.user_files.serializers import UserFileSerializer
+        from baserow.core.formula.serializers import FormulaSerializerField
+
+        overrides = {
+            "file": UserFileSerializer(required=False),
+            "file_url": FormulaSerializerField(
+                help_text=FileElement._meta.get_field("file_url").help_text,
+            ),
+            "label": FormulaSerializerField(
+                help_text=FileElement._meta.get_field("label").help_text,
+            ),
+        }
+
+        overrides.update(super().serializer_field_overrides)
+        return overrides
+
+    @property
+    def request_serializer_field_overrides(self):
+        from baserow.api.user_files.serializers import UserFileField
+        from baserow.core.formula.serializers import FormulaSerializerField
+
+        overrides = {
+            "file_url": FormulaSerializerField(
+                help_text=FileElement._meta.get_field("file_url").help_text
+            ),
+            "label": FormulaSerializerField(
+                help_text=FileElement._meta.get_field("label").help_text
+            ),
+            "file": UserFileField(
+                allow_null=True,
+                required=False,
+                default=None,
+                help_text="The file",
+            ),
+        }
+        if super().request_serializer_field_overrides is not None:
+            overrides.update(super().request_serializer_field_overrides)
+        return overrides
+
+    def serialize_property(
+        self,
+        element: Element,
+        prop_name: BaserowFormula,
+        files_zip=None,
+        storage=None,
+        cache=None,
+    ):
+        if prop_name == "file_id":
+            return UserFileHandler().export_user_file(
+                element.file, files_zip=files_zip, storage=storage, cache=cache
+            )
+
+        return super().serialize_property(
+            element, prop_name, files_zip=files_zip, storage=storage, cache=cache
+        )
+
+    def deserialize_property(
+        self,
+        prop_name: str,
+        value: Any,
+        id_mapping: Dict[str, Any],
+        files_zip=None,
+        storage=None,
+        cache=None,
+        **kwargs,
+    ) -> Any:
+        if prop_name == "file_id":
+            user_file = UserFileHandler().import_user_file(
+                value, files_zip=files_zip, storage=storage
+            )
+            if user_file:
+                return user_file.id
+            return None
+
+        return super().deserialize_property(
+            prop_name,
+            value,
+            id_mapping,
+            files_zip=files_zip,
+            storage=storage,
+            cache=cache,
+            **kwargs,
+        )
+
+
 class InputElementType(FormElementTypeMixin, ElementType, abc.ABC):
     pass
-
-
 class RatingElementType(ElementType):
     type = "rating"
     model_class = RatingElement

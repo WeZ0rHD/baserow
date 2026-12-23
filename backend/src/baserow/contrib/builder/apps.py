@@ -175,6 +175,7 @@ class BuilderConfig(AppConfig):
             ChoiceElementType,
             ColumnElementType,
             DateTimePickerElementType,
+            FileElementType,
             FooterElementType,
             FormContainerElementType,
             GraphElementType,
@@ -201,6 +202,7 @@ class BuilderConfig(AppConfig):
         element_type_registry.register(RatingInputElementType())
         element_type_registry.register(LinkElementType())
         element_type_registry.register(ImageElementType())
+        element_type_registry.register(FileElementType())
         element_type_registry.register(InputTextElementType())
         element_type_registry.register(ColumnElementType())
         element_type_registry.register(ButtonElementType())

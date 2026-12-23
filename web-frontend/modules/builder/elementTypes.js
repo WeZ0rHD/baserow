@@ -8,6 +8,8 @@ import HeadingElementForm from '@baserow/modules/builder/components/elements/com
 import LinkElementForm from '@baserow/modules/builder/components/elements/components/forms/general/LinkElementForm'
 import ImageElementForm from '@baserow/modules/builder/components/elements/components/forms/general/ImageElementForm'
 import ImageElement from '@baserow/modules/builder/components/elements/components/ImageElement'
+import FileElementForm from '@baserow/modules/builder/components/elements/components/forms/general/FileElementForm'
+import FileElement from '@baserow/modules/builder/components/elements/components/FileElement'
 import InputTextElement from '@baserow/modules/builder/components/elements/components/InputTextElement'
 import InputTextElementForm from '@baserow/modules/builder/components/elements/components/forms/general/InputTextElementForm'
 import TableElement from '@baserow/modules/builder/components/elements/components/TableElement'
@@ -26,6 +28,7 @@ import {
 import {
   CHOICE_OPTION_TYPES,
   IMAGE_SOURCE_TYPES,
+  FILE_SOURCE_TYPES,
   IFRAME_SOURCE_TYPES,
   DIRECTIONS,
   PAGE_PLACES,
@@ -1775,6 +1778,50 @@ export class ImageElementType extends ElementType {
       this.resolveFormula(element.alt_text, applicationContext)
     ).trim()
     return resolvedName || this.name
+  }
+}
+
+export class FileElementType extends ElementType {
+  static getType() {
+    return 'file'
+  }
+
+  get name() {
+    return this.app.$i18n.t('elementType.file')
+  }
+
+  get description() {
+    return this.app.$i18n.t('elementType.fileDescription')
+  }
+
+  get iconClass() {
+    return 'iconoir-page'
+  }
+
+  get component() {
+    return FileElement
+  }
+
+  get generalFormComponent() {
+    return FileElementForm
+  }
+
+  /**
+   * A file element must have an uploaded file or a URL as its source.
+   */
+  getErrorMessage(element, applicationContext) {
+    if (
+      element.file_source_type === FILE_SOURCE_TYPES.UPLOAD &&
+      !element.file?.url
+    ) {
+      return this.app.$i18n.t('elementType.errorFileMissing')
+    } else if (
+      element.file_source_type === FILE_SOURCE_TYPES.URL &&
+      !element.file_url
+    ) {
+      return this.app.$i18n.t('elementType.errorFileUrlMissing')
+    }
+    return super.getErrorMessage(element, applicationContext)
   }
 }
 

@@ -60,6 +60,8 @@
         "headingDescription": "Titre de page",
         "link": "Lien",
         "linkDescription": "Un lien vers une page/URL",
+        "file": "Fichier",
+        "fileDescription": "Affiche un lien vers un fichier",
         "image": "Image",
         "imageDescription": "Affiche une image",
         "inputText": "Champ de saisie",
@@ -114,6 +116,8 @@
         "fileInput": "Champ fichier",
         "errorPageParameterInError": "Au moins un paramètre de page est mal configuré",
         "errorNavigationUrlMissing": "Propriété URL de navigation manquante",
+        "errorFileMissing": "Fichier manquant",
+        "errorFileUrlMissing": "Propriété « File URL » manquante",
         "errorImageFileMissing": "Fichier image manquant",
         "errorImageUrlMissing": "Propriété « Image URL » manquante",
         "errorNoWorkflowAction": "Aucune action de workflow n'est configurée",
@@ -224,6 +228,19 @@
         "textInputPlaceholder": "Saisissez un texte...",
         "urlInputPlaceholder": "Saisissez une URL...",
         "invalidFormula": "La formule est invalide"
+    },
+    "fileElement": {
+        "emptyValue": "Aucun fichier sélectionné...",
+        "download": "Télécharger le fichier"
+    },
+    "fileElementForm": {
+        "sourceTypeLabel": "Fichier",
+        "fileSourceTypeUpload": "Envoyer",
+        "fileSourceTypeURL": "URL",
+        "uploadFileButton": "Envoyer un fichier",
+        "urlWarning": "L'URL doit pointer vers un fichier accessible publiquement.",
+        "labelTitle": "Libellé",
+        "labelDescription": "Le texte affiché pour le lien. Par défaut, le nom du fichier."
     },
     "imageElement": {
         "emptyState": "Aucun texte alternatif défini...",
