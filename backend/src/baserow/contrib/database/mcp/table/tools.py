@@ -228,6 +228,21 @@ class GetViewMcpTool(MCPTool):
         return services.get_view(endpoint.user, endpoint.workspace, args.view_id)
 
 
+class ListViewFiltersMcpTool(MCPTool):
+    """
+    List the filters of a view with their field and type.
+    Use list_views first to find view IDs.
+    """
+
+    type = "list_view_filters"
+    input_schema = GetViewInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetViewInput) -> list:
+        return services.list_view_filters(
+            endpoint.user, endpoint.workspace, args.view_id
+        )
+
+
 class GetTableMcpTool(MCPTool):
     """
     Get a single table by ID with its name and database.

@@ -661,6 +661,31 @@ def get_view(user: AbstractUser, workspace: Workspace, view_id: int) -> dict:
     }
 
 
+def list_view_filters(user: AbstractUser, workspace: Workspace, view_id: int) -> list:
+    """
+    Return the filters of a view with their field and type.
+    """
+
+    from baserow.contrib.database.views.models import View
+
+    view = get_view(user, workspace, view_id)
+    filters = (
+        View.objects.get(id=view["id"])
+        .viewfilter_set.select_related("field")
+        .order_by("id")
+    )
+    return [
+        {
+            "id": view_filter.id,
+            "field_id": view_filter.field_id,
+            "field_name": view_filter.field.name if view_filter.field else None,
+            "type": view_filter.type,
+            "value": view_filter.value,
+        }
+        for view_filter in filters
+    ]
+
+
 def search_tables(user: AbstractUser, workspace: Workspace, search: str) -> list:
     """
     Search the tables of the workspace by name.
