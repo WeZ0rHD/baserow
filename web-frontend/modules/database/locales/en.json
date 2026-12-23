@@ -372,6 +372,10 @@
     "color": "Color",
     "style": "Style"
   },
+  "fieldFileSubForm": {
+    "maxFileSize": "Max file size (bytes)",
+    "maxFileSizeHelper": "The maximum size of a single file accepted by this field. Leave empty for no limit."
+  },
   "rowCreateModal": {
     "addField": "Add field"
   },

@@ -3752,6 +3752,8 @@ class FileFieldType(FieldType):
     can_be_in_form_view = True
     can_get_unique_values = False
     _can_order_by_types = []
+    allowed_fields = ["max_file_size"]
+    serializer_field_names = ["max_file_size"]
 
     def to_baserow_formula_type(self, field) -> BaserowFormulaType:
         return BaserowFormulaArrayType(BaserowFormulaSingleFileType(nullable=True))
@@ -3811,6 +3813,12 @@ class FileFieldType(FieldType):
                     for user_file in queryset
                     if user_file.name == file["name"]
                 )
+                if instance.max_file_size and user_file.size > instance.max_file_size:
+                    raise ValidationError(
+                        f"The file {user_file.original_name} exceeds the maximum "
+                        f"allowed size of {instance.max_file_size} bytes.",
+                        code="max_file_size",
+                    )
                 serialized = user_file.serialize()
                 serialized["visible_name"] = (
                     file.get("visible_name") or user_file.original_name
@@ -3867,6 +3875,12 @@ class FileFieldType(FieldType):
             serialized_files = []
             for file_names in provided_names_by_row[row_index]:
                 user_file = user_files_by_name[file_names.get("name")]
+                if instance.max_file_size and user_file.size > instance.max_file_size:
+                    raise ValidationError(
+                        f"The file {user_file.original_name} exceeds the maximum "
+                        f"allowed size of {instance.max_file_size} bytes.",
+                        code="max_file_size",
+                    )
                 serialized = user_file.serialize()
                 serialized["visible_name"] = (
                     file_names.get("visible_name") or user_file.original_name

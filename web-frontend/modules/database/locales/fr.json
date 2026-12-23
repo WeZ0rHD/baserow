@@ -316,6 +316,10 @@
         "color": "Couleur",
         "style": "Style"
     },
+    "fieldFileSubForm": {
+        "maxFileSize": "Taille maximale (octets)",
+        "maxFileSizeHelper": "La taille maximale d'un fichier accepté par ce champ. Laisser vide pour aucune limite."
+    },
     "rowCreateModal": {
         "addField": "Ajouter un champ"
     },

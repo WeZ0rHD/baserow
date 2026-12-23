@@ -580,7 +580,12 @@ class EmailField(Field):
 
 
 class FileField(Field):
-    pass
+    max_file_size = models.PositiveBigIntegerField(
+        null=True,
+        blank=True,
+        help_text="The maximum size in bytes of a single file accepted by this "
+        "field. No limit when empty.",
+    )
 
 
 class SingleSelectField(Field):

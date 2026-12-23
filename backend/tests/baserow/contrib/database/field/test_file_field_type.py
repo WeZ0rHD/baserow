@@ -668,6 +668,59 @@ def test_filtering_file_field_type(data_fixture, api_client, django_assert_num_q
 
 @pytest.mark.django_db
 @pytest.mark.field_file
+def test_file_field_max_file_size(data_fixture, tmpdir):
+    user = data_fixture.create_user()
+    table = data_fixture.create_database_table(user=user)
+    file_field = data_fixture.create_file_field(table=table, max_file_size=10)
+    other_field = data_fixture.create_file_field(table=table)
+    model = table.get_model()
+
+    storage = FileSystemStorage(location=str(tmpdir), base_url="http://localhost")
+    handler = UserFileHandler()
+    small_file = handler.upload_user_file(
+        user, "small.txt", ContentFile(b"hi"), storage=storage
+    )
+    big_file = handler.upload_user_file(
+        user, "big.txt", ContentFile(b"x" * 50), storage=storage
+    )
+
+    row_handler = RowHandler()
+    row = row_handler.create_row(
+        user=user,
+        table=table,
+        values={
+            f"field_{file_field.id}": [{"name": small_file.name}],
+            f"field_{other_field.id}": [],
+        },
+        model=model,
+    )
+    assert row.id is not None
+
+    with pytest.raises(ValidationError):
+        row_handler.create_row(
+            user=user,
+            table=table,
+            values={
+                f"field_{file_field.id}": [{"name": big_file.name}],
+                f"field_{other_field.id}": [],
+            },
+            model=model,
+        )
+
+    # No limit when the option is empty.
+    row_handler.create_row(
+        user=user,
+        table=table,
+        values={
+            f"field_{file_field.id}": [],
+            f"field_{other_field.id}": [{"name": big_file.name}],
+        },
+        model=model,
+    )
+
+
+@pytest.mark.django_db
+@pytest.mark.field_file
 def test_filtering_file_formula_field_type(
     data_fixture, api_client, django_assert_num_queries
 ):

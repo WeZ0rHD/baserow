@@ -17,6 +17,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 - [x] Mentions dans les commentaires + notification in-app (2026-12-19)
 - [x] Notifications email / mentions dans les champs rich text (2026-12-19)
 - [ ] Champs fichier avances / dependance de date
+  - [x] Limite de taille par fichier sur le champ fichier (option max_file_size, validation a l'ecriture et en import bulk, formulaire de champ, test 9 passed) (2026-12-23)
 - [x] Export Excel / JSON / XML (2026-12-19)
 
 ## Dashboards

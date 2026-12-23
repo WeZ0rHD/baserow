@@ -31,6 +31,7 @@ import { mix } from '@baserow/modules/core/mixins'
 import FieldNumberSubForm from '@baserow/modules/database/components/field/FieldNumberSubForm'
 import FieldAutonumberSubForm from '@baserow/modules/database/components/field/FieldAutonumberSubForm'
 import FieldDurationSubForm from '@baserow/modules/database/components/field/FieldDurationSubForm'
+import FieldFileSubForm from '@baserow/modules/database/components/field/FieldFileSubForm'
 import FieldRatingSubForm from '@baserow/modules/database/components/field/FieldRatingSubForm'
 import FieldTextSubForm from '@baserow/modules/database/components/field/FieldTextSubForm'
 import FieldLongTextSubForm from '@baserow/modules/database/components/field/FieldLongTextSubForm'
@@ -3418,6 +3419,10 @@ export class FileFieldType extends FieldType {
 
   getAlias() {
     return 'upload attachment document'
+  }
+
+  getFormComponent() {
+    return FieldFileSubForm
   }
 
   getGridViewFieldComponent() {
