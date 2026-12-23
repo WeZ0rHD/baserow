@@ -22,7 +22,7 @@ ENABLED_TOOL_NAMES = {
     "search_rows",
     "list_fields",
     "get_field",
-    "list_views", "get_view", "list_webhooks",
+    "list_views", "get_view", "list_webhooks", "get_webhook",
     "list_workspace_users", "search_workspace_users",
     "get_workspace",
     "create_rows",
@@ -692,6 +692,35 @@ def test_call_tool_get_application(data_fixture):
                 assert data['id'] == database.id
                 assert data['name'] == 'App'
                 assert data['type'] == 'database'
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_get_webhook(data_fixture):
+    endpoint = data_fixture.create_mcp_endpoint()
+    database = data_fixture.create_database_application(workspace=endpoint.workspace)
+    table = data_fixture.create_database_table(database=database)
+    webhook = data_fixture.create_table_webhook(
+        table=table, url='http://localhost', request_method='POST'
+    )
+    webhook.events.create(event_type='rows.created')
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool('get_webhook', {'webhook_id': webhook.id})
+                data = json.loads(result.content[0].text)
+                assert data['id'] == webhook.id
+                assert data['url'] == 'http://localhost'
+                assert data['events'] == ['rows.created']
 
         with transaction.atomic():
             async_to_sync(inner)()

@@ -85,6 +85,10 @@ class ListApplicationsInput(BaseModel):
 class ListWebhooksInput(BaseModel):
     table_id: int = Field(..., description='The ID of the table.')
 
+
+class GetWebhookInput(BaseModel):
+    webhook_id: int = Field(..., description='The ID of the webhook.')
+
 class ListDashboardsInput(BaseModel):
     pass
 

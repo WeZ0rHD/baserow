@@ -13,6 +13,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     GetApplicationInput,
     ListDatabasesInput,
     GetViewInput,
+    GetWebhookInput,
     ListWebhooksInput,
     ListTablesInput,
     SearchTablesInput,
@@ -257,6 +258,19 @@ class ListWebhooksMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: ListWebhooksInput) -> list:
         return services.list_webhooks(endpoint.user, endpoint.workspace, args.table_id)
+
+
+class GetWebhookMcpTool(MCPTool):
+    """
+    Get a single webhook by ID with its events.
+    Use list_webhooks first to find webhook IDs.
+    """
+
+    type = 'get_webhook'
+    input_schema = GetWebhookInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetWebhookInput) -> dict:
+        return services.get_webhook(endpoint.user, endpoint.workspace, args.webhook_id)
 
 class ListDashboardsMcpTool(MCPTool):
     """

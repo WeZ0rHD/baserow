@@ -729,6 +729,27 @@ def list_webhooks(user: AbstractUser, workspace: Workspace, table_id: int) -> li
     ]
 
 
+def get_webhook(user: AbstractUser, workspace: Workspace, webhook_id: int) -> dict:
+    """
+    Return a single webhook by ID with its events.
+    """
+
+    from baserow.contrib.database.webhooks.models import TableWebhook
+
+    webhook = TableWebhook.objects.filter(id=webhook_id).first()
+    if webhook is None or webhook.table.database.workspace_id != workspace.id:
+        raise TableWebhook.DoesNotExist(f'Webhook {webhook_id} not found.')
+    get_table(user, workspace, webhook.table_id)
+
+    return {
+        'id': webhook.id,
+        'url': webhook.url,
+        'method': webhook.request_method,
+        'active': webhook.active,
+        'events': [event.event_type for event in webhook.events.all()],
+    }
+
+
 def list_dashboards(user: AbstractUser, workspace: Workspace) -> list:
     """
     Return the dashboards of the workspace.
