@@ -8,6 +8,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 from baserow.contrib.database.api.fields.serializers import FieldSerializer
 from baserow.contrib.database.fields.handler import FieldHandler
 from baserow.contrib.database.fields.registries import field_type_registry
+from baserow.contrib.database.rows.comment_handler import RowCommentHandler
 from baserow.contrib.database.rows.handler import RowHandler
 from baserow.contrib.database.table.handler import TableHandler
 from baserow.contrib.integrations.local_baserow.service_types import (
@@ -18,6 +19,7 @@ from baserow.contrib.integrations.local_baserow.service_types import (
     LocalBaserowRowsCreatedServiceType,
     LocalBaserowRowsDeletedServiceType,
     LocalBaserowRowsUpdatedServiceType,
+    LocalBaserowRowCommentCreatedServiceType,
     LocalBaserowServiceType,
     LocalBaserowTableServiceType,
     LocalBaserowUpsertRowServiceType,
@@ -59,6 +61,7 @@ def test_local_baserow_service_type_dispatch_types():
         LocalBaserowRowsCreatedServiceType.type: [DispatchTypes.EVENT],
         LocalBaserowRowsUpdatedServiceType.type: [DispatchTypes.EVENT],
         LocalBaserowRowsDeletedServiceType.type: [DispatchTypes.EVENT],
+        LocalBaserowRowCommentCreatedServiceType.type: [DispatchTypes.EVENT],
         "local_baserow_grouped_aggregate_rows": [DispatchTypes.DATA],
     }
 
@@ -2132,4 +2135,22 @@ def test_local_baserow_rows_deleted_trigger_service_type_handler(data_fixture):
         model=model,
         row_ids=[row1.id, row2.id],
     )
+    mocked_on_event.assert_called_once()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_local_baserow_row_comment_created_trigger_service_type_handler(data_fixture):
+    mocked_on_event = Mock()
+    user = data_fixture.create_user()
+    service_type = service_type_registry.get(
+        LocalBaserowRowCommentCreatedServiceType.type
+    )
+    service_type.on_event = mocked_on_event
+    table = data_fixture.create_database_table(user=user)
+    model = table.get_model()
+    row = model.objects.create()
+    data_fixture.create_local_baserow_row_comment_created_service(
+        table=table,
+    )
+    RowCommentHandler().create_comment(user, table, row.id, "Hello world")
     mocked_on_event.assert_called_once()

@@ -170,6 +170,12 @@ class LocalBaserowRowsDeleted(LocalBaserowTableService):
     """
 
 
+class LocalBaserowRowCommentCreated(LocalBaserowTableService):
+    """
+    A model for the local baserow row comment created trigger service.
+    """
+
+
 class LocalBaserowTableServiceRefinementManager(models.Manager):
     """
     Kept for legacy purposes (in migrations)

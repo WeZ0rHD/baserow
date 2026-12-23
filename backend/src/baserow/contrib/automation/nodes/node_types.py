@@ -32,6 +32,7 @@ from baserow.contrib.automation.nodes.models import (
     LocalBaserowListRowsActionNode,
     LocalBaserowRowsCreatedTriggerNode,
     LocalBaserowRowsDeletedTriggerNode,
+    LocalBaserowRowCommentCreatedTriggerNode,
     LocalBaserowRowsUpdatedTriggerNode,
     LocalBaserowUpdateRowActionNode,
     SlackWriteMessageActionNode,
@@ -56,6 +57,7 @@ from baserow.contrib.integrations.local_baserow.service_types import (
     LocalBaserowListRowsUserServiceType,
     LocalBaserowRowsCreatedServiceType,
     LocalBaserowRowsDeletedServiceType,
+    LocalBaserowRowCommentCreatedServiceType,
     LocalBaserowRowsUpdatedServiceType,
     LocalBaserowUpsertRowServiceType,
 )
@@ -404,6 +406,13 @@ class LocalBaserowRowsDeletedNodeTriggerType(AutomationNodeTriggerType):
     compat_type = "rows_deleted"
     model_class = LocalBaserowRowsDeletedTriggerNode
     service_type = LocalBaserowRowsDeletedServiceType.type
+
+
+class LocalBaserowRowCommentCreatedNodeTriggerType(AutomationNodeTriggerType):
+    type = "local_baserow_row_comment_created"
+    compat_type = "row_comment_created"
+    model_class = LocalBaserowRowCommentCreatedTriggerNode
+    service_type = LocalBaserowRowCommentCreatedServiceType.type
 
 
 class CorePeriodicTriggerNodeType(

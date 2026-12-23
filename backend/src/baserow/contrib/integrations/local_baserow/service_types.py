@@ -58,6 +58,7 @@ from baserow.contrib.database.rows.exceptions import (
     RowDoesNotExist,
 )
 from baserow.contrib.database.rows.signals import (
+    row_comment_created,
     rows_created,
     rows_deleted,
     rows_updated,
@@ -92,6 +93,7 @@ from baserow.contrib.integrations.local_baserow.models import (
     LocalBaserowRowsCreated,
     LocalBaserowRowsDeleted,
     LocalBaserowRowsUpdated,
+    LocalBaserowRowCommentCreated,
     LocalBaserowTableService,
     LocalBaserowTableServiceFieldMapping,
     LocalBaserowUpsertRow,
@@ -2432,3 +2434,38 @@ class LocalBaserowRowsDeletedServiceType(LocalBaserowRowsSignalServiceType):
     signal = rows_deleted
     type = "local_baserow_rows_deleted"
     model_class = LocalBaserowRowsDeleted
+
+
+class LocalBaserowRowCommentCreatedServiceType(LocalBaserowRowsSignalServiceType):
+    signal = row_comment_created
+    type = "local_baserow_row_comment_created"
+    model_class = LocalBaserowRowCommentCreated
+    returns_list = False
+
+    def _handle_signal(
+        self,
+        sender,
+        user: AbstractUser,
+        table: "Table",
+        row_id: int,
+        comment,
+        **kwargs,
+    ):
+        def get_data(service: Service):
+            return {
+                "comment": {
+                    "id": comment.id,
+                    "message": comment.message,
+                    "user_id": comment.user_id,
+                    "created_on": (
+                        comment.created_on.isoformat() if comment.created_on else None
+                    ),
+                },
+                "row_id": row_id,
+            }
+
+        self._process_event(
+            self.model_class.objects.filter(table=table),
+            get_data,
+            user=user,
+        )

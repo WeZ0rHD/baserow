@@ -12,6 +12,8 @@ rows_updated = Signal()
 rows_deleted = Signal()
 rows_ai_values_generation_error = Signal()
 
+row_comment_created = Signal()
+
 row_orders_recalculated = Signal()
 
 rows_history_updated = Signal()

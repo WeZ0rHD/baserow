@@ -16,6 +16,7 @@ from baserow.contrib.integrations.local_baserow.models import (
     LocalBaserowListRows,
     LocalBaserowRowsCreated,
     LocalBaserowRowsDeleted,
+    LocalBaserowRowCommentCreated,
     LocalBaserowRowsUpdated,
     LocalBaserowTableServiceFilter,
     LocalBaserowTableServiceSort,
@@ -68,6 +69,12 @@ class ServiceFixtures:
         self, **kwargs
     ) -> LocalBaserowRowsDeleted:
         service = self.create_service(LocalBaserowRowsDeleted, **kwargs)
+        return service
+
+    def create_local_baserow_row_comment_created_service(
+        self, **kwargs
+    ) -> LocalBaserowRowCommentCreated:
+        service = self.create_service(LocalBaserowRowCommentCreated, **kwargs)
         return service
 
     def create_local_baserow_table_service_filter(

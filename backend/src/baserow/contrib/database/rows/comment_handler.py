@@ -95,6 +95,12 @@ class RowCommentHandler:
             table=table, row_id=row_id, user=user, message=message
         )
 
+        from baserow.contrib.database.rows.signals import row_comment_created
+
+        row_comment_created.send(
+            sender=self, user=user, table=table, row_id=row_id, comment=comment
+        )
+
         if mentioned_user_ids:
             from .notification_types import RowCommentMentionNotificationType
 

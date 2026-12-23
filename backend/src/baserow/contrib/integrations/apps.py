@@ -30,6 +30,7 @@ class IntegrationsConfig(AppConfig):
             LocalBaserowListRowsUserServiceType,
             LocalBaserowRowsCreatedServiceType,
             LocalBaserowRowsDeletedServiceType,
+            LocalBaserowRowCommentCreatedServiceType,
             LocalBaserowRowsUpdatedServiceType,
             LocalBaserowUpsertRowServiceType,
         )
@@ -42,6 +43,7 @@ class IntegrationsConfig(AppConfig):
         service_type_registry.register(LocalBaserowRowsCreatedServiceType())
         service_type_registry.register(LocalBaserowRowsUpdatedServiceType())
         service_type_registry.register(LocalBaserowRowsDeletedServiceType())
+        service_type_registry.register(LocalBaserowRowCommentCreatedServiceType())
 
         from baserow.contrib.integrations.slack.service_types import (
             SlackWriteMessageServiceType,

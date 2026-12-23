@@ -32,6 +32,7 @@ class AutomationConfig(AppConfig):
             LocalBaserowListRowsNodeType,
             LocalBaserowRowsCreatedNodeTriggerType,
             LocalBaserowRowsDeletedNodeTriggerType,
+            LocalBaserowRowCommentCreatedNodeTriggerType,
             LocalBaserowRowsUpdatedNodeTriggerType,
             LocalBaserowUpdateRowNodeType,
             SlackWriteMessageActionNodeType,
@@ -179,6 +180,9 @@ class AutomationConfig(AppConfig):
         automation_node_type_registry.register(LocalBaserowRowsCreatedNodeTriggerType())
         automation_node_type_registry.register(LocalBaserowRowsUpdatedNodeTriggerType())
         automation_node_type_registry.register(LocalBaserowRowsDeletedNodeTriggerType())
+        automation_node_type_registry.register(
+            LocalBaserowRowCommentCreatedNodeTriggerType()
+        )
         automation_node_type_registry.register(CorePeriodicTriggerNodeType())
         automation_node_type_registry.register(CoreHTTPTriggerNodeType())
         automation_node_type_registry.register(AIAgentActionNodeType())
