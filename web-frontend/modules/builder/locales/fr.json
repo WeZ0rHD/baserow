@@ -30,11 +30,55 @@
         "queryParamsTitle": "Paramètres de requête"
     },
     "builderSettingTypes": {
+        "supportName": "Aide",
         "integrationsName": "Intégrations",
         "themeName": "Thème",
         "domainsName": "Domaines",
         "userSourcesName": "Utilisateurs",
         "generalName": "Général"
+    },
+    "supportSettings": {
+        "title": "Aide",
+        "description": "Recherchez dans les chapitres ci-dessous pour trouver une réponse sur cette application.",
+        "searchPlaceholder": "Rechercher dans l'aide...",
+        "noResults": "Aucun chapitre ne correspond à votre recherche.",
+        "chapters": {
+            "gettingStarted": {
+                "title": "Premiers pas",
+                "keywords": "créer page application publier domaine",
+                "content": "Créez des pages depuis l'arborescence, ajoutez-y des éléments, puis publiez l'application depuis la barre supérieure. Une application publiée est disponible sur son URL publique ou sur un domaine personnalisé configuré dans les réglages."
+            },
+            "dataSources": {
+                "title": "Sources de données",
+                "keywords": "source de données intégration lignes liste baserow local",
+                "content": "Les sources de données fournissent les données affichées par les éléments de collection (tableaux, répétitions, graphiques). Ajoutez-en une sur une page, choisissez un service (par exemple lister les lignes d'une table) et référencez son contenu dans les formules des éléments."
+            },
+            "views": {
+                "title": "Vues et filtres",
+                "keywords": "vue filtre tri recherche grille",
+                "content": "Les vues définissent comment les données d'une table sont affichées. Les filtres, tris et la recherche peuvent aussi être définis par vue, et les éléments de collection peuvent les exposer aux visiteurs de l'application publiée."
+            },
+            "webhooks": {
+                "title": "Webhooks",
+                "keywords": "webhook événement en-tête secret signature hmac",
+                "content": "Les webhooks appellent une URL quand les lignes d'une table changent. Configurez les événements, les en-têtes et, si besoin, un secret de signature : le payload est alors signé en HMAC-SHA256 dans l'en-tête X-Baserow-Signature pour que le récepteur puisse vérifier l'appel."
+            },
+            "permissions": {
+                "title": "Rôles et permissions",
+                "keywords": "rôle permission rbac admin membre champ colonne",
+                "content": "Les administrateurs du workspace peuvent créer des rôles personnalisés et les assigner aux membres. Un rôle accorde un ensemble de permissions, et les permissions par colonne peuvent restreindre davantage la lecture ou la modification de certains champs."
+            },
+            "dates": {
+                "title": "Dates",
+                "keywords": "date dépendance décalage jours fuseau",
+                "content": "Un champ date peut dépendre d'un autre champ date de la même table plus un décalage en jours : activez l'option dans les réglages du champ. Une valeur fournie explicitement est toujours prioritaire sur celle calculée."
+            },
+            "customCode": {
+                "title": "Code personnalisé",
+                "keywords": "css javascript code personnalisé branding",
+                "content": "Dans les réglages généraux de l'application, vous pouvez ajouter du CSS et du JavaScript personnalisés. Ils sont injectés dans les pages publiques de l'application, ce qui est utile pour ajuster l'apparence de votre site publié."
+            }
+        }
     },
     "builderForm": {
         "submit": "Ajouter une application"

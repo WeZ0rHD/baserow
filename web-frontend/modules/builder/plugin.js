@@ -12,6 +12,7 @@ import {
   IntegrationsBuilderSettingsType,
   ThemeBuilderSettingsType,
   UserSourcesBuilderSettingsType,
+  SupportBuilderSettingsType,
 } from '@baserow/modules/builder/builderSettingTypes'
 
 import pageStore from '@baserow/modules/builder/store/page'
@@ -222,6 +223,11 @@ export default defineNuxtPlugin({
     $registry.register(
       'builderSettings',
       new UserSourcesBuilderSettingsType(context)
+    )
+
+    $registry.register(
+      'builderSettings',
+      new SupportBuilderSettingsType(context)
     )
 
     $registry.register('errorPage', new PublicSiteErrorPageType(context))

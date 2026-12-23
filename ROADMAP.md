@@ -79,7 +79,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 
 - [x] Retirer le logo public des vues partagees (switch "Afficher le logo Baserow" + PATCH public/show_logo repare et teste) (2026-12-19)
 - [x] Co-branding / remplacement du logo (reglages workspace + API, 2 tests verts 2026-12-23)
-- [ ] Chapters et assistant de support
+- [x] Chapters et assistant de support (onglet Aide dans les reglages du builder : chapitres en accordeon + recherche insensible aux accents, 6 tests vitest) (2026-12-23)
 
 ## Infra / qualite
 

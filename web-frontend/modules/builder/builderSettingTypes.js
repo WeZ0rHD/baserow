@@ -5,12 +5,14 @@ import IntegrationSettingsComponent from '@baserow/modules/builder/components/se
 import ThemeSettingsComponent from '@baserow/modules/builder/components/settings/ThemeSettings'
 import DomainsSettingsComponent from '@baserow/modules/builder/components/settings/DomainsSettings'
 import UserSourcesSettingsComponent from '@baserow/modules/builder/components/settings/UserSourcesSettings'
+import SupportSettingsComponent from '@baserow/modules/builder/components/settings/SupportSettings'
 
 const GeneralSettings = markRaw(GeneralSettingsComponent)
 const IntegrationSettings = markRaw(IntegrationSettingsComponent)
 const ThemeSettings = markRaw(ThemeSettingsComponent)
 const DomainsSettings = markRaw(DomainsSettingsComponent)
 const UserSourcesSettings = markRaw(UserSourcesSettingsComponent)
+const SupportSettings = markRaw(SupportSettingsComponent)
 
 export class BuilderSettingType extends Registerable {
   static getType() {
@@ -131,6 +133,28 @@ export class DomainsBuilderSettingsType extends BuilderSettingType {
 
   get component() {
     return DomainsSettings
+  }
+}
+
+export class SupportBuilderSettingsType extends BuilderSettingType {
+  static getType() {
+    return 'support'
+  }
+
+  get name() {
+    return this.app.$i18n.t('builderSettingTypes.supportName')
+  }
+
+  get icon() {
+    return 'iconoir-help-circle'
+  }
+
+  getOrder() {
+    return 100
+  }
+
+  get component() {
+    return SupportSettings
   }
 }
 

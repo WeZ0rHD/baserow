@@ -48,7 +48,51 @@
     "integrationsName": "Integrations",
     "themeName": "Theme",
     "domainsName": "Domains",
-    "userSourcesName": "Users"
+    "userSourcesName": "Users",
+    "supportName": "Help"
+  },
+  "supportSettings": {
+    "title": "Help",
+    "description": "Search the chapters below to find an answer about this application.",
+    "searchPlaceholder": "Search the help...",
+    "noResults": "No chapter matches your search.",
+    "chapters": {
+      "gettingStarted": {
+        "title": "Getting started",
+        "keywords": "create page application publish domain",
+        "content": "Create pages from the page tree, add elements to them, then publish the application from the top bar. A published application is available on its public URL or on a custom domain configured in the settings."
+      },
+      "dataSources": {
+        "title": "Data sources",
+        "keywords": "data source integration rows list local baserow",
+        "content": "Data sources fetch the data displayed by collection elements (tables, repeats, graphs). Add one on a page, choose a service (for example list rows of a table) and reference its content in element formulas."
+      },
+      "views": {
+        "title": "Views and filters",
+        "keywords": "view filter sort search grid",
+        "content": "Views define how the table data is displayed. Filters, sorts and search can also be set per view, and collection elements can expose them to the visitors of the published application."
+      },
+      "webhooks": {
+        "title": "Webhooks",
+        "keywords": "webhook event header secret signature hmac",
+        "content": "Webhooks call a URL when rows of a table change. Configure events, headers and, if needed, a signing secret: the payload is then signed with HMAC-SHA256 in the X-Baserow-Signature header so the receiver can verify the call."
+      },
+      "permissions": {
+        "title": "Roles and permissions",
+        "keywords": "role permission rbac admin member field column",
+        "content": "Workspace admins can create custom roles and assign them to members. A role grants a set of permissions, and field permissions can further restrict which columns a role can read or update."
+      },
+      "dates": {
+        "title": "Dates",
+        "keywords": "date dependency offset days timezone",
+        "content": "A date field can depend on another date field of the same table plus an offset in days: enable the option in the field settings. An explicitly provided value always wins over the computed one."
+      },
+      "customCode": {
+        "title": "Custom code",
+        "keywords": "custom css javascript code branding",
+        "content": "In the general settings of the application you can add custom CSS and JavaScript. They are injected in the public pages of the application, which is useful to adjust the look of your published site."
+      }
+    }
   },
   "createPageModal": {
     "header": "Create page",
