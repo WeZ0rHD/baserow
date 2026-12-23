@@ -38,6 +38,7 @@ ENABLED_TOOL_NAMES = {
     "list_views",
     "get_view",
     "list_view_filters",
+    "list_view_sortings",
     "list_webhooks",
     "get_webhook",
     "list_workspace_users",
@@ -1022,6 +1023,40 @@ def test_call_tool_list_view_filters(data_fixture):
                 assert data[0]["field_name"] == "Name"
                 assert data[0]["type"] == "contains"
                 assert data[0]["value"] == "test"
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_list_view_sortings(data_fixture):
+    endpoint = data_fixture.create_mcp_endpoint()
+    database = data_fixture.create_database_application(workspace=endpoint.workspace)
+    table = data_fixture.create_database_table(database=database)
+    field = data_fixture.create_text_field(name="Name", table=table)
+    grid_view = data_fixture.create_grid_view(table=table)
+    data_fixture.create_view_sort(
+        view=grid_view, field=field, order="DESC", type="default"
+    )
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool(
+                    "list_view_sortings", {"view_id": grid_view.id}
+                )
+                data = json.loads(result.content[0].text)
+                assert len(data) == 1
+                assert data[0]["field_id"] == field.id
+                assert data[0]["field_name"] == "Name"
+                assert data[0]["type"] == "default"
+                assert data[0]["order"] == "DESC"
 
         with transaction.atomic():
             async_to_sync(inner)()

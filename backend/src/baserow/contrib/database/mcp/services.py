@@ -686,6 +686,31 @@ def list_view_filters(user: AbstractUser, workspace: Workspace, view_id: int) ->
     ]
 
 
+def list_view_sortings(user: AbstractUser, workspace: Workspace, view_id: int) -> list:
+    """
+    Return the sortings of a view with their field, type and order.
+    """
+
+    from baserow.contrib.database.views.models import View
+
+    view = get_view(user, workspace, view_id)
+    sorts = (
+        View.objects.get(id=view["id"])
+        .viewsort_set.select_related("field")
+        .order_by("id")
+    )
+    return [
+        {
+            "id": view_sort.id,
+            "field_id": view_sort.field_id,
+            "field_name": view_sort.field.name if view_sort.field else None,
+            "type": view_sort.type,
+            "order": view_sort.order,
+        }
+        for view_sort in sorts
+    ]
+
+
 def search_tables(user: AbstractUser, workspace: Workspace, search: str) -> list:
     """
     Search the tables of the workspace by name.

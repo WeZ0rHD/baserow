@@ -243,6 +243,21 @@ class ListViewFiltersMcpTool(MCPTool):
         )
 
 
+class ListViewSortingsMcpTool(MCPTool):
+    """
+    List the sortings of a view with their field, type and order.
+    Use list_views first to find view IDs.
+    """
+
+    type = "list_view_sortings"
+    input_schema = GetViewInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetViewInput) -> list:
+        return services.list_view_sortings(
+            endpoint.user, endpoint.workspace, args.view_id
+        )
+
+
 class GetTableMcpTool(MCPTool):
     """
     Get a single table by ID with its name and database.
