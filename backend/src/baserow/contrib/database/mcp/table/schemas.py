@@ -9,6 +9,10 @@ class ListDatabasesInput(BaseModel):
     pass
 
 
+class ListRolesInput(BaseModel):
+    pass
+
+
 class CreateDatabaseInput(BaseModel):
     name: str = Field(..., description="The name of the database to create.")
 

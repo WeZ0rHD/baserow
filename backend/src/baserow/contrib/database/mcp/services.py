@@ -730,6 +730,23 @@ def create_row_comment(
     }
 
 
+def list_roles(user: AbstractUser, workspace: Workspace) -> list:
+    """
+    Return the custom roles of the workspace.
+    """
+
+    from baserow.core.models import WorkspaceRole, WorkspaceUser
+
+    if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
+        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+
+    roles = WorkspaceRole.objects.filter(workspace=workspace).order_by('order', 'id')
+    return [
+        {'id': role.id, 'name': role.name, 'permissions': role.permissions}
+        for role in roles
+    ]
+
+
 def list_applications(user: AbstractUser, workspace: Workspace) -> list:
     """
     Return the applications of the workspace with their type.

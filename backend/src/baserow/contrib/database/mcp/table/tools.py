@@ -12,6 +12,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     GetDashboardInput,
     GetApplicationInput,
     ListDatabasesInput,
+    ListRolesInput,
     GetViewInput,
     GetWebhookInput,
     ListWebhooksInput,
@@ -38,6 +39,18 @@ class ListDatabasesMcpTool(MCPTool):
     def _sync_call(self, endpoint: MCPEndpoint, args: ListDatabasesInput) -> list[dict]:
         databases = services.list_databases(endpoint.user, endpoint.workspace)
         return [{"id": db.id, "name": db.name, "order": db.order} for db in databases]
+
+
+class ListRolesMcpTool(MCPTool):
+    """
+    List the custom roles of the workspace with their permissions.
+    """
+
+    type = "list_roles"
+    input_schema = ListRolesInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: ListRolesInput) -> list[dict]:
+        return services.list_roles(endpoint.user, endpoint.workspace)
 
 
 class CreateDatabaseMcpTool(MCPTool):

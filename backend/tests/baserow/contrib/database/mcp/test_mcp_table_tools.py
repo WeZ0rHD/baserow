@@ -26,6 +26,7 @@ ENABLED_TOOL_NAMES = {
     "list_views", "get_view", "list_webhooks", "get_webhook",
     "list_workspace_users", "search_workspace_users",
     "get_workspace",
+    "list_roles",
     "create_rows",
     "update_rows",
     "delete_rows",
@@ -787,6 +788,35 @@ def test_call_tool_create_row_comment(data_fixture):
                 data = json.loads(result.content[0].text)
                 assert data['message'] == 'Hello from MCP'
                 assert data['user_id'] == endpoint.user.id
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_list_roles(data_fixture):
+    from baserow.core.models import WorkspaceRole
+
+    endpoint = data_fixture.create_mcp_endpoint()
+    role = WorkspaceRole.objects.create(
+        workspace=endpoint.workspace, name='Editor', permissions=['database.list']
+    )
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool('list_roles', {})
+                data = json.loads(result.content[0].text)
+                assert len(data) == 1
+                assert data[0]['id'] == role.id
+                assert data[0]['name'] == 'Editor'
+                assert data[0]['permissions'] == ['database.list']
 
         with transaction.atomic():
             async_to_sync(inner)()
