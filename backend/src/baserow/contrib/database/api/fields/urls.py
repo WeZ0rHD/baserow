@@ -6,6 +6,7 @@ from .views import (
     AiFieldGenerateView,
     AsyncDuplicateFieldView,
     ChangePrimaryFieldView,
+    FieldPermissionsView,
     FieldsView,
     FieldView,
     PasswordFieldAuthenticationView,
@@ -30,6 +31,11 @@ urlpatterns = field_type_registry.api_urls + [
         r"(?P<field_id>[0-9]+)/generate/$",
         AiFieldGenerateView.as_view(),
         name="generate",
+    ),
+    re_path(
+        r"(?P<field_id>[0-9]+)/permissions/$",
+        FieldPermissionsView.as_view(),
+        name="permissions",
     ),
     re_path(r"(?P<field_id>[0-9]+)/$", FieldView.as_view(), name="item"),
     re_path(

@@ -641,3 +641,13 @@ class AiFieldGenerateSerializer(serializers.Serializer):
         max_value=200,
         help_text="The maximum number of rows to generate values for.",
     )
+
+
+class FieldPermissionSerializer(serializers.Serializer):
+    role_id = serializers.IntegerField()
+    can_read = serializers.BooleanField(default=True)
+    can_update = serializers.BooleanField(default=True)
+
+
+class SetFieldPermissionsSerializer(serializers.Serializer):
+    permissions = FieldPermissionSerializer(many=True)

@@ -21,6 +21,7 @@ from baserow.api.decorators import (
     validate_query_parameters,
 )
 from baserow.api.errors import ERROR_USER_NOT_IN_GROUP
+from baserow.api.exceptions import RequestBodyValidationException
 from baserow.api.jobs.errors import ERROR_MAX_JOB_COUNT_EXCEEDED
 from baserow.api.jobs.serializers import JobSerializer
 from baserow.api.schemas import (
@@ -103,6 +104,9 @@ from baserow.contrib.database.fields.exceptions import (
     SelectOptionDoesNotBelongToField,
     TableHasNoPrimaryField,
 )
+from baserow.contrib.database.fields.field_permission_handler import (
+    FieldPermissionHandler,
+)
 from baserow.contrib.database.fields.handler import FieldHandler
 from baserow.contrib.database.fields.job_types import DuplicateFieldJobType
 from baserow.contrib.database.fields.models import AiField, PasswordField
@@ -137,6 +141,7 @@ from baserow.core.handler import CoreHandler
 from baserow.core.jobs.exceptions import MaxJobCountExceeded
 from baserow.core.jobs.handler import JobHandler
 from baserow.core.jobs.registries import job_type_registry
+from baserow.core.models import WorkspaceRole
 from baserow.core.trash.exceptions import CannotDeleteAlreadyDeletedItem
 from baserow.core.types import PermissionCheck
 
@@ -148,12 +153,14 @@ from .serializers import (
     ChangePrimaryFieldParamsSerializer,
     CreateFieldSerializer,
     DuplicateFieldParamsSerializer,
+    FieldPermissionSerializer,
     FieldSerializer,
     FieldSerializerWithRelatedFields,
     ListFieldsQueryParamsSerializer,
     PasswordFieldAuthenticationResponseSerializer,
     PasswordFieldAuthenticationSerializer,
     RelatedFieldsSerializer,
+    SetFieldPermissionsSerializer,
     UniqueRowValueParamsSerializer,
     UniqueRowValuesSerializer,
     UpdateFieldSerializer,
@@ -888,3 +895,105 @@ class AiFieldGenerateView(APIView):
             limit=data.get("limit"),
         )
         return Response({"updated": updated, "values": values})
+
+
+class FieldPermissionsView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="field_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="Lists the role permissions of the field related to "
+                "the provided value.",
+            ),
+        ],
+        tags=["Database table fields"],
+        operation_id="list_database_field_permissions",
+        description=(
+            "Lists the role permissions of an existing field. Only workspace admins "
+            "can manage field permissions."
+        ),
+        responses={
+            200: FieldPermissionSerializer(many=True),
+            400: get_error_schema(["ERROR_USER_NOT_IN_GROUP"]),
+            404: get_error_schema(["ERROR_FIELD_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions(
+        {
+            FieldDoesNotExist: ERROR_FIELD_DOES_NOT_EXIST,
+            UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
+        }
+    )
+    def get(self, request, field_id):
+        field = FieldHandler().get_field(field_id)
+        permissions = FieldPermissionHandler().get_field_permissions(
+            request.user, field
+        )
+        return Response(self._serialize_permissions(permissions))
+
+    def _serialize_permissions(self, permissions):
+        return [
+            {
+                "role_id": permission.role_id,
+                "can_read": permission.can_read,
+                "can_update": permission.can_update,
+            }
+            for permission in permissions
+        ]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="field_id",
+                location=OpenApiParameter.PATH,
+                type=OpenApiTypes.INT,
+                description="Replaces the role permissions of the field related to "
+                "the provided value.",
+            ),
+        ],
+        tags=["Database table fields"],
+        operation_id="update_database_field_permissions",
+        description=(
+            "Replaces the role permissions of an existing field. Only workspace "
+            "admins can manage field permissions."
+        ),
+        request=SetFieldPermissionsSerializer,
+        responses={
+            200: FieldPermissionSerializer(many=True),
+            400: get_error_schema(
+                ["ERROR_USER_NOT_IN_GROUP", "ERROR_REQUEST_BODY_VALIDATION"]
+            ),
+            404: get_error_schema(["ERROR_FIELD_DOES_NOT_EXIST"]),
+        },
+    )
+    @map_exceptions(
+        {
+            FieldDoesNotExist: ERROR_FIELD_DOES_NOT_EXIST,
+            UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
+        }
+    )
+    def put(self, request, field_id):
+        field = FieldHandler().get_field(field_id)
+        serializer = SetFieldPermissionsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            permissions = FieldPermissionHandler().set_field_permissions(
+                request.user, field, serializer.validated_data["permissions"]
+            )
+        except WorkspaceRole.DoesNotExist:
+            raise RequestBodyValidationException(
+                {
+                    "permissions": [
+                        {
+                            "error": "One of the roles doesn't belong to this "
+                            "workspace.",
+                            "code": "invalid",
+                        }
+                    ]
+                }
+            )
+        return Response(self._serialize_permissions(permissions))

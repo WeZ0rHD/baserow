@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 
 from drf_spectacular.openapi import OpenApiParameter, OpenApiTypes
 from drf_spectacular.utils import extend_schema
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -107,6 +108,7 @@ from baserow.contrib.database.rows.actions import (
     MoveRowActionType,
     UpdateRowsActionType,
 )
+from baserow.contrib.database.rows.comment_handler import RowCommentHandler
 from baserow.contrib.database.rows.exceptions import (
     CannotCreateRowsInTable,
     CannotDeleteRowsInTable,
@@ -115,7 +117,6 @@ from baserow.contrib.database.rows.exceptions import (
     RowDoesNotExist,
     RowIdsNotUnique,
 )
-from baserow.contrib.database.rows.comment_handler import RowCommentHandler
 from baserow.contrib.database.rows.handler import RowHandler
 from baserow.contrib.database.rows.history import RowHistoryHandler
 from baserow.contrib.database.rows.operations import (
@@ -1561,6 +1562,21 @@ class BatchRowsView(APIView):
         data = validate_data(
             validation_serializer, request_data, partial=True, return_validated=True
         )
+
+        restricted_field_ids = FieldPermissionHandler().get_restricted_field_ids(
+            request.user, table, "update"
+        )
+        if restricted_field_ids:
+            restricted_names = set()
+            for field_obj in model._field_objects.values():
+                if field_obj["field"].id in restricted_field_ids:
+                    restricted_names.add(field_obj["name"])
+                    restricted_names.add(field_obj["field"].name)
+            for item in data["items"]:
+                if restricted_names & set(item.keys()):
+                    raise PermissionDenied(
+                        "You don't have permission to update one of the fields."
+                    )
 
         try:
             updated_data = action_type_registry.get_by_type(UpdateRowsActionType).do(
