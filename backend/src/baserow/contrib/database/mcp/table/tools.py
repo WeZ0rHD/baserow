@@ -10,6 +10,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     ListApplicationsInput,
     ListDashboardsInput,
     GetDashboardInput,
+    GetApplicationInput,
     ListDatabasesInput,
     GetViewInput,
     ListWebhooksInput,
@@ -290,3 +291,15 @@ class GetDashboardMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: GetDashboardInput) -> dict:
         return services.get_dashboard(endpoint.user, endpoint.workspace, args.dashboard_id)
+
+class GetApplicationMcpTool(MCPTool):
+    """
+    Get a single application by ID with its type.
+    Use list_applications first to find application IDs.
+    """
+
+    type = 'get_application'
+    input_schema = GetApplicationInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetApplicationInput) -> dict:
+        return services.get_application(endpoint.user, endpoint.workspace, args.application_id)

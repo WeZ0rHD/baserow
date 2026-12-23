@@ -93,3 +93,6 @@ class SearchWorkspaceUsersInput(BaseModel):
 
 class GetDashboardInput(BaseModel):
     dashboard_id: int = Field(..., description='The ID of the dashboard.')
+
+class GetApplicationInput(BaseModel):
+    application_id: int = Field(..., description='The ID of the application.')

@@ -1142,6 +1142,7 @@ class DatabaseConfig(AppConfig):
             ListDashboardsMcpTool,
             GetDashboardMcpTool,
             ListApplicationsMcpTool,
+            GetApplicationMcpTool,
             GetDatabaseMcpTool,
             ListTablesMcpTool,
             SearchTablesMcpTool,
@@ -1159,6 +1160,7 @@ class DatabaseConfig(AppConfig):
         mcp_tool_registry.register(ListDashboardsMcpTool())
         mcp_tool_registry.register(GetDashboardMcpTool())
         mcp_tool_registry.register(ListApplicationsMcpTool())
+        mcp_tool_registry.register(GetApplicationMcpTool())
         mcp_tool_registry.register(GetDatabaseMcpTool())
         mcp_tool_registry.register(ListTablesMcpTool())
         mcp_tool_registry.register(SearchTablesMcpTool())

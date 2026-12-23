@@ -791,3 +791,26 @@ def get_dashboard(user: AbstractUser, workspace: Workspace, dashboard_id: int) -
         'public': dashboard.public,
         'slug': dashboard.slug,
     }
+
+
+def get_application(user: AbstractUser, workspace: Workspace, application_id: int) -> dict:
+    """
+    Return a single application by ID with its type.
+    """
+
+    from baserow.core.handler import CoreHandler
+    from baserow.core.models import Application, WorkspaceUser
+    from baserow.core.registries import application_type_registry
+
+    if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
+        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+
+    application = CoreHandler().get_application(application_id)
+    if application.workspace_id != workspace.id:
+        raise Application.DoesNotExist(f'Application {application_id} not found.')
+
+    return {
+        'id': application.id,
+        'name': application.name,
+        'type': application_type_registry.get_by_model(application.specific).type,
+    }
