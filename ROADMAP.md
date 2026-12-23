@@ -61,7 +61,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 - [x] Data sync Baserow : type backend `baserow` (URL, token, table distante, mapping de champs, pagination) + test (2026-12-19)
 - [x] Data sync Baserow : formulaire de configuration frontend (2026-12-19)
 - [ ] Data sync Jira/GitHub/GitLab/HubSpot
-- [ ] Data sync planifiee
+- [x] Data sync planifiée (2026-12-23) : intervalle en minutes par data sync, tâche Celery beat chaque minute, exécution sous le premier admin du workspace, champ de réglage dans l'UI - test handler vert (65 tests data_sync)
 - [x] Webhook d'entree de vue (events "rows.entered_view" + selection de vues, backend + UI) (2026-12-19)
 - [ ] Webhooks avances (autres personnalisations)
 
