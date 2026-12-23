@@ -1,4 +1,10 @@
 {
+  "appAuthProviderTypes": {
+    "password": "Email & password"
+  },
+  "authProviderTypes": {
+    "password": "Email & password"
+  },
   "paginator": {
     "page": "Page",
     "of": "of {pages}"

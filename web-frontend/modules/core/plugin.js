@@ -3,6 +3,7 @@ import { defineNuxtPlugin } from '#app'
 
 import { Registry } from '@baserow/modules/core/registry'
 import { PasswordAuthProviderType } from '@baserow/modules/core/authProviderTypes'
+import { PasswordAppAuthProviderType } from '@baserow/modules/core/appAuthProviderTypes'
 import {
   CreateSnapshotJobType,
   DuplicateApplicationJobType,
@@ -243,6 +244,10 @@ export default defineNuxtPlugin({
     registry.register('admin', new HealthCheckAdminType(context))
 
     registry.register('authProvider', new PasswordAuthProviderType(context))
+    registry.register(
+      'appAuthProvider',
+      new PasswordAppAuthProviderType(context)
+    )
 
     registry.register('job', new DuplicateApplicationJobType(context))
     registry.register('job', new InstallTemplateJobType(context))

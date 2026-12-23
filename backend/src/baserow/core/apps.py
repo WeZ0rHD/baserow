@@ -158,9 +158,7 @@ class CoreConfig(AppConfig):
 
         from .permission_manager import WorkspaceRolePermissionManagerType
 
-        permission_manager_type_registry.register(
-            WorkspaceRolePermissionManagerType()
-        )
+        permission_manager_type_registry.register(WorkspaceRolePermissionManagerType())
         permission_manager_type_registry.register(
             WorkspaceMemberOnlyPermissionManagerType()
         )
@@ -417,12 +415,21 @@ class CoreConfig(AppConfig):
         user_data_registry.register(GlobalPermissionsDataType())
         user_data_registry.register(UnreadUserNotificationsCountPermissionsDataType())
 
+        from baserow.core.app_auth_providers.auth_provider_types import (
+            PasswordAppAuthProviderType,
+        )
         from baserow.core.auth_provider.auth_provider_types import (
             PasswordAuthProviderType,
         )
         from baserow.core.registries import auth_provider_type_registry
 
         auth_provider_type_registry.register(PasswordAuthProviderType())
+
+        from baserow.core.app_auth_providers.registries import (
+            app_auth_provider_type_registry,
+        )
+
+        app_auth_provider_type_registry.register(PasswordAppAuthProviderType())
 
         from baserow.core.two_factor_auth.registries import (
             TOTPAuthProviderType,

@@ -51,3 +51,25 @@ export class AppAuthProviderType extends BaseAuthProviderType {
     return false
   }
 }
+
+export class PasswordAppAuthProviderType extends AppAuthProviderType {
+  static getType() {
+    return 'password'
+  }
+
+  getName() {
+    return this.app.$i18n.t('appAuthProviderTypes.password')
+  }
+
+  getProviderName(provider) {
+    return this.getName()
+  }
+
+  getAdminSettingsFormComponent() {
+    return null
+  }
+
+  getOrder() {
+    return 1
+  }
+}

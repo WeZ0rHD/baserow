@@ -1,9 +1,20 @@
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any, Callable, List, Tuple, Type, Union
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    Dict,
+    List,
+    Optional,
+    Tuple,
+    Type,
+    Union,
+)
 
 from django.contrib.auth.models import AbstractUser
 
 from baserow.core.app_auth_providers.exceptions import IncompatibleUserSourceType
+from baserow.core.app_auth_providers.models import AppAuthProvider
 from baserow.core.app_auth_providers.types import AppAuthProviderTypeDict
 from baserow.core.auth_provider.registries import BaseAuthProviderType
 from baserow.core.auth_provider.types import AuthProviderModelSubClass, UserInfo
@@ -105,3 +116,18 @@ class AppAuthProviderType(
         """
 
         yield
+
+
+class PasswordAppAuthProviderType(AppAuthProviderType):
+    """
+    The default authentication provider for application users. It logs the
+    application user in with the email and password of the user source.
+    """
+
+    type = "password"
+    model_class = AppAuthProvider
+    allowed_fields = ["id", "enabled"]
+    serializer_field_names = ["enabled"]
+
+    def get_login_options(self, **kwargs) -> Optional[Dict[str, Any]]:
+        return {"type": self.type}
