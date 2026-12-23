@@ -1,9 +1,11 @@
 from baserow.contrib.database.mcp import services
 from baserow.contrib.database.mcp.rows.schemas import (
+    CreateRowCommentInput,
     CreateRowsInput,
     DeleteRowsInput,
     GetRowInput,
     GetRowHistoryInput,
+    ListRowCommentsInput,
     ListRowsInput,
     SearchRowsInput,
     UpdateRowsInput,
@@ -129,3 +131,33 @@ class GetRowHistoryMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: GetRowHistoryInput) -> list:
         return services.get_row_history(endpoint.user, endpoint.workspace, args.table_id, args.row_id)
+
+
+class ListRowCommentsMcpTool(MCPTool):
+    """
+    List the comments of a row.
+    Use list_table_rows first to find row IDs.
+    """
+
+    type = 'list_row_comments'
+    input_schema = ListRowCommentsInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: ListRowCommentsInput) -> list:
+        return services.list_row_comments(
+            endpoint.user, endpoint.workspace, args.table_id, args.row_id
+        )
+
+
+class CreateRowCommentMcpTool(MCPTool):
+    """
+    Create a comment on a row.
+    Use list_table_rows first to find row IDs.
+    """
+
+    type = 'create_row_comment'
+    input_schema = CreateRowCommentInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: CreateRowCommentInput) -> dict:
+        return services.create_row_comment(
+            endpoint.user, endpoint.workspace, args.table_id, args.row_id, args.message
+        )

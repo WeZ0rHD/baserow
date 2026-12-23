@@ -19,6 +19,7 @@ ENABLED_TOOL_NAMES = {
     "get_table_schema", "get_table",
     "list_table_rows",
     "get_row", "get_row_history",
+    "list_row_comments", "create_row_comment",
     "search_rows",
     "list_fields",
     "get_field",
@@ -721,6 +722,71 @@ def test_call_tool_get_webhook(data_fixture):
                 assert data['id'] == webhook.id
                 assert data['url'] == 'http://localhost'
                 assert data['events'] == ['rows.created']
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_list_row_comments(data_fixture):
+    from baserow.contrib.database.rows.comment_handler import RowCommentHandler
+
+    endpoint = data_fixture.create_mcp_endpoint()
+    database = data_fixture.create_database_application(workspace=endpoint.workspace)
+    table = data_fixture.create_database_table(database=database)
+    model = table.get_model()
+    row = model.objects.create()
+    RowCommentHandler().create_comment(endpoint.user, table, row.id, 'First comment')
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool(
+                    'list_row_comments', {'table_id': table.id, 'row_id': row.id}
+                )
+                data = json.loads(result.content[0].text)
+                assert len(data) == 1
+                assert data[0]['message'] == 'First comment'
+                assert data[0]['user_id'] == endpoint.user.id
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_create_row_comment(data_fixture):
+    endpoint = data_fixture.create_mcp_endpoint()
+    database = data_fixture.create_database_application(workspace=endpoint.workspace)
+    table = data_fixture.create_database_table(database=database)
+    model = table.get_model()
+    row = model.objects.create()
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool(
+                    'create_row_comment',
+                    {
+                        'table_id': table.id,
+                        'row_id': row.id,
+                        'message': 'Hello from MCP',
+                    },
+                )
+                data = json.loads(result.content[0].text)
+                assert data['message'] == 'Hello from MCP'
+                assert data['user_id'] == endpoint.user.id
 
         with transaction.atomic():
             async_to_sync(inner)()

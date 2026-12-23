@@ -58,3 +58,14 @@ class SearchRowsInput(BaseModel):
 class GetRowHistoryInput(BaseModel):
     table_id: int = Field(..., description='The ID of the table.')
     row_id: int = Field(..., description='The ID of the row.')
+
+
+class ListRowCommentsInput(BaseModel):
+    table_id: int = Field(..., description='The ID of the table.')
+    row_id: int = Field(..., description='The ID of the row.')
+
+
+class CreateRowCommentInput(BaseModel):
+    table_id: int = Field(..., description='The ID of the table.')
+    row_id: int = Field(..., description='The ID of the row.')
+    message: str = Field(..., description='The content of the comment.')

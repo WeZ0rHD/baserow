@@ -685,6 +685,51 @@ def get_row_history(user: AbstractUser, workspace: Workspace, table_id: int, row
     ]
 
 
+def list_row_comments(
+    user: AbstractUser, workspace: Workspace, table_id: int, row_id: int
+) -> list:
+    """
+    Return the comments of a row.
+    """
+
+    from baserow.contrib.database.rows.comment_handler import RowCommentHandler
+
+    table = get_table(user, workspace, table_id)
+    comments = RowCommentHandler().list_comments(user, table, row_id)
+    return [
+        {
+            'id': comment.id,
+            'message': comment.message,
+            'user_id': comment.user_id,
+            'created_on': (
+                comment.created_on.isoformat() if comment.created_on else None
+            ),
+        }
+        for comment in comments
+    ]
+
+
+def create_row_comment(
+    user: AbstractUser, workspace: Workspace, table_id: int, row_id: int, message: str
+) -> dict:
+    """
+    Create a comment on a row.
+    """
+
+    from baserow.contrib.database.rows.comment_handler import RowCommentHandler
+
+    table = get_table(user, workspace, table_id)
+    comment = RowCommentHandler().create_comment(user, table, row_id, message)
+    return {
+        'id': comment.id,
+        'message': comment.message,
+        'user_id': comment.user_id,
+        'created_on': (
+            comment.created_on.isoformat() if comment.created_on else None
+        ),
+    }
+
+
 def list_applications(user: AbstractUser, workspace: Workspace) -> list:
     """
     Return the applications of the workspace with their type.
