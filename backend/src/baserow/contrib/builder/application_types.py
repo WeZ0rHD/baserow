@@ -59,16 +59,20 @@ class BuilderApplicationType(ApplicationType):
     supports_actions = False
     supports_integrations = True
     supports_user_sources = True
-    allowed_fields = ["favicon_file", "login_page_id"]
+    allowed_fields = ["favicon_file", "login_page_id", "custom_css", "custom_js"]
     serializer_field_names = [
         "favicon_file",
         "login_page_id",
+        "custom_css",
+        "custom_js",
         "pages",
         "theme",
     ]
     public_serializer_field_names = [
         "favicon_file",
         "login_page_id",
+        "custom_css",
+        "custom_js",
         "pages",
         "theme",
         "user_sources",
@@ -76,6 +80,8 @@ class BuilderApplicationType(ApplicationType):
     request_serializer_field_names = [
         "favicon_file",
         "login_page_id",
+        "custom_css",
+        "custom_js",
     ]
 
     serializer_mixins = [lazy_get_instance_serializer_class]
@@ -258,6 +264,8 @@ class BuilderApplicationType(ApplicationType):
             user_sources=serialized_user_sources,
             favicon_file=serialized_favicon_file,
             login_page=serialized_login_page,
+            custom_css=builder.custom_css,
+            custom_js=builder.custom_js,
             **serialized_builder,
         )
 
@@ -450,6 +458,15 @@ class BuilderApplicationType(ApplicationType):
             ):
                 builder.login_page_id = login_page_id
                 builder.save()
+
+        custom_css = serialized_values.pop("custom_css", None)
+        custom_js = serialized_values.pop("custom_js", None)
+        if custom_css is not None or custom_js is not None:
+            if custom_css is not None:
+                builder.custom_css = custom_css
+            if custom_js is not None:
+                builder.custom_js = custom_js
+            builder.save()
 
         ThemeHandler().import_theme(
             builder, serialized_theme, id_mapping, files_zip, storage

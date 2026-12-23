@@ -387,7 +387,11 @@
     "cantUploadFaviconTitle": "Couldn't Upload Favicon File",
     "cantUploadFaviconDescription": "Sorry, could not upload favicon image. Please ensure the image file is unique and is a supported image format.",
     "cantUpdateApplicationTitle": "Couldn't Update Application",
-    "cantUpdateApplicationDescription": "Sorry, could not update the Application."
+    "cantUpdateApplicationDescription": "Sorry, could not update the Application.",
+    "customCssLabel": "Custom CSS",
+    "customCssDescription": "CSS injected in the public pages of this application.",
+    "customJsLabel": "Custom JavaScript",
+    "customJsDescription": "JavaScript injected in the public pages of this application."
   },
   "dnsStatus": {
     "description": "Visit your domains' DNS settings and make the following changes",

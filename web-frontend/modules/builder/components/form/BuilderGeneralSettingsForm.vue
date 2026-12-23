@@ -27,6 +27,20 @@
         />
       </Dropdown>
     </FormGroup>
+    <FormGroup
+      :label="$t('generalSettings.customCssLabel')"
+      class="margin-top-4"
+      :helper-text="$t('generalSettings.customCssDescription')"
+    >
+      <FormTextarea v-model="values.custom_css" />
+    </FormGroup>
+    <FormGroup
+      :label="$t('generalSettings.customJsLabel')"
+      class="margin-top-4"
+      :helper-text="$t('generalSettings.customJsDescription')"
+    >
+      <FormTextarea v-model="values.custom_js" />
+    </FormGroup>
   </form>
 </template>
 
@@ -47,8 +61,8 @@ export default {
   },
   data() {
     return {
-      values: { favicon_file: null, login_page_id: null },
-      allowedValues: ['favicon_file', 'login_page_id'],
+      values: { favicon_file: null, login_page_id: null, custom_css: '', custom_js: '' },
+      allowedValues: ['favicon_file', 'login_page_id', 'custom_css', 'custom_js'],
     }
   },
   computed: {

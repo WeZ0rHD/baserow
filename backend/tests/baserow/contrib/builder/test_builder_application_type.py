@@ -133,6 +133,8 @@ def test_builder_application_export(data_fixture):
     page2 = data_fixture.create_builder_page(builder=builder)
 
     builder.login_page = page2
+    builder.custom_css = "body { color: red; }"
+    builder.custom_js = "console.log('hello')"
     builder.save()
 
     element1 = data_fixture.create_builder_heading_element(
@@ -771,6 +773,8 @@ def test_builder_application_export(data_fixture):
         "type": "builder",
         "favicon_file": None,
         "login_page": page_2_serialized,
+        "custom_css": builder.custom_css,
+        "custom_js": builder.custom_js,
     }
 
     assert serialized == reference
@@ -1102,6 +1106,8 @@ IMPORT_REFERENCE = {
     "order": 0,
     "type": "builder",
     "login_page": PAGE_2_IMPORT_REFERENCE,
+    "custom_css": "body { color: blue; }",
+    "custom_js": "console.log('imported')",
 }
 
 
@@ -1126,6 +1132,9 @@ def test_builder_application_import(data_fixture):
     assert first_integration.authorized_user.id == user.id
 
     assert builder.user_sources.count() == 1
+
+    assert builder.custom_css == "body { color: blue; }"
+    assert builder.custom_js == "console.log('imported')"
 
     [page1, page2] = builder.visible_pages.all()
 

@@ -41,6 +41,18 @@ class Builder(Application):
         null=True,
     )
 
+    custom_css = models.TextField(
+        blank=True,
+        default="",
+        help_text="Custom CSS injected in the public pages of the application.",
+    )
+
+    custom_js = models.TextField(
+        blank=True,
+        default="",
+        help_text="Custom JavaScript injected in the public pages of the application.",
+    )
+
     def save(self, *args, **kwargs):
         is_new = self.pk is None
         super().save(*args, **kwargs)

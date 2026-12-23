@@ -60,7 +60,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 
 - [x] Data sync Baserow : type backend `baserow` (URL, token, table distante, mapping de champs, pagination) + test (2026-12-19)
 - [x] Data sync Baserow : formulaire de configuration frontend (2026-12-19)
-- [ ] Data sync Jira/GitHub/GitLab/HubSpot
+- [x] Data sync Jira/GitHub/GitLab/HubSpot (types backend + formulaires frontend enregistres, tests verts 2026-12-23)
 - [x] Data sync planifiée (2026-12-23) : intervalle en minutes par data sync, tâche Celery beat chaque minute, exécution sous le premier admin du workspace, champ de réglage dans l'UI - test handler vert (65 tests data_sync)
 - [x] Webhook d'entree de vue (events "rows.entered_view" + selection de vues, backend + UI) (2026-12-19)
 - [ ] Webhooks avances (autres personnalisations)
@@ -68,7 +68,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 
 ## App builder
 
-- [ ] Branding de l'application / code personnalise
+- [x] Branding de l'application / code personnalise (code CSS/JS personnalise par application : modele + API privee/publique + export/import + editeur dans les reglages + injection dans les pages publiques) (2026-12-23) - injection non verifiee au navigateur
 - [ ] SSO pour les utilisateurs d'application
 - [x] Elements fichier (type d'element `file`, upload ou URL, libellé formule, export/import du fichier, 2026-12-23)
 - [x] Element graph (type d'element collection `graph`, rendu chart.js barres/ligne/camembert, agrégation count/sum/avg par propriété, formulaire de configuration, 2026-12-23)
@@ -76,7 +76,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 ## Divers
 
 - [x] Retirer le logo public des vues partagees (switch "Afficher le logo Baserow" + PATCH public/show_logo repare et teste) (2026-12-19)
-- [ ] Co-branding / remplacement du logo
+- [x] Co-branding / remplacement du logo (reglages workspace + API, 2 tests verts 2026-12-23)
 - [ ] Chapters et assistant de support
 
 ## Infra / qualite

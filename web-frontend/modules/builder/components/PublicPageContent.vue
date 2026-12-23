@@ -169,6 +169,22 @@ const headConfig = computed(() => {
     style: [{ children: `:root { ${cssVars} }`, type: 'text/css' }],
   }
 
+  if (props.builder.custom_css) {
+    header.style.push({
+      children: props.builder.custom_css,
+      type: 'text/css',
+    })
+  }
+
+  if (props.builder.custom_js) {
+    header.script = [
+      {
+        children: props.builder.custom_js,
+        type: 'application/javascript',
+      },
+    ]
+  }
+
   if (faviconLink.value) {
     header.link = [faviconLink.value]
   }

@@ -739,6 +739,10 @@
         "labelButton": "Envoyer"
     },
     "generalSettings": {
+        "customCssLabel": "CSS personnalisé",
+        "customCssDescription": "CSS injecté dans les pages publiques de cette application.",
+        "customJsLabel": "JavaScript personnalisé",
+        "customJsDescription": "JavaScript injecté dans les pages publiques de cette application.",
         "cantUpdateApplicationDescription": "Désolé, impossible de mettre à jour l'application.",
         "labelButton": "Envoyer la favicon",
         "cantUploadFaviconTitle": "Impossible de télécharger le fichier fourni",

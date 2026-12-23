@@ -79,3 +79,5 @@ class BuilderDict(TypedDict):
     theme: object
     favicon_file: Optional[dict]
     login_page: Optional[PageDict]
+    custom_css: str
+    custom_js: str
