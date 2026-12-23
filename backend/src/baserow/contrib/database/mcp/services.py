@@ -783,6 +783,28 @@ def update_row_comment(
     return {'id': comment.id, 'message': comment.message}
 
 
+def get_row_comment(user: AbstractUser, workspace: Workspace, comment_id: int) -> dict:
+    """
+    Return a single row comment by ID.
+    """
+
+    from baserow.contrib.database.rows.models import RowComment
+
+    comment = RowComment.objects.filter(id=comment_id).first()
+    if comment is None:
+        raise RowComment.DoesNotExist(f'Comment {comment_id} not found.')
+    get_table(user, workspace, comment.table_id)
+    return {
+        'id': comment.id,
+        'message': comment.message,
+        'user_id': comment.user_id,
+        'row_id': comment.row_id,
+        'created_on': (
+            comment.created_on.isoformat() if comment.created_on else None
+        ),
+    }
+
+
 def list_applications(user: AbstractUser, workspace: Workspace) -> list:
     """
     Return the applications of the workspace with their type.

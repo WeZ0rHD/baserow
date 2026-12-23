@@ -4,6 +4,7 @@ from baserow.contrib.database.mcp.rows.schemas import (
     CreateRowsInput,
     DeleteRowCommentInput,
     DeleteRowsInput,
+    GetRowCommentInput,
     GetRowInput,
     GetRowHistoryInput,
     ListRowCommentsInput,
@@ -192,4 +193,19 @@ class UpdateRowCommentMcpTool(MCPTool):
     def _sync_call(self, endpoint: MCPEndpoint, args: UpdateRowCommentInput) -> dict:
         return services.update_row_comment(
             endpoint.user, endpoint.workspace, args.comment_id, args.message
+        )
+
+
+class GetRowCommentMcpTool(MCPTool):
+    """
+    Get a single row comment by ID.
+    Use list_row_comments first to find comment IDs.
+    """
+
+    type = 'get_row_comment'
+    input_schema = GetRowCommentInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetRowCommentInput) -> dict:
+        return services.get_row_comment(
+            endpoint.user, endpoint.workspace, args.comment_id
         )
