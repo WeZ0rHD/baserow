@@ -95,6 +95,9 @@ from baserow.contrib.database.fields.exceptions import (
     OrderByFieldNotFound,
     OrderByFieldNotPossible,
 )
+from baserow.contrib.database.fields.field_permission_handler import (
+    FieldPermissionHandler,
+)
 from baserow.contrib.database.fields.models import Field
 from baserow.contrib.database.rows.actions import (
     CreateRowActionType,
@@ -477,6 +480,9 @@ class RowsView(APIView):
             RowSerializer,
             is_response=True,
             field_ids=[f.id for f in fields] if fields else None,
+            exclude_field_ids=FieldPermissionHandler().get_restricted_field_ids(
+                request.user, table, "read"
+            ),
             user_field_names=user_field_names,
             field_kwargs=field_kwargs,
         )

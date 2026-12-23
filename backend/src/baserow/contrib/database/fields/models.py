@@ -1038,3 +1038,33 @@ class AiField(Field):
         help_text="The prompt sent to the AI model. Can reference other fields "
         "with field_{id}.",
     )
+
+
+class FieldPermission(models.Model):
+    """
+    Restricts what a workspace role can read or update on a specific field.
+    """
+
+    field = models.ForeignKey(
+        Field,
+        on_delete=models.CASCADE,
+        related_name="permissions",
+        help_text="The field the permission applies to.",
+    )
+    role = models.ForeignKey(
+        "core.WorkspaceRole",
+        on_delete=models.CASCADE,
+        related_name="field_permissions",
+        help_text="The workspace role the permission applies to.",
+    )
+    can_read = models.BooleanField(
+        default=True,
+        help_text="Whether the role can read the values of this field.",
+    )
+    can_update = models.BooleanField(
+        default=True,
+        help_text="Whether the role can update the values of this field.",
+    )
+
+    class Meta:
+        unique_together = ("field", "role")
