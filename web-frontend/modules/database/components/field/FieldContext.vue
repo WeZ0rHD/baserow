@@ -78,6 +78,29 @@
           @hide-context="$refs.context.hide()"
         ></component>
       </li>
+      <li
+        v-if="
+          $hasPermission(
+            'database.table.field.update',
+            field,
+            database.workspace.id
+          )
+        "
+        class="context__menu-item"
+      >
+        <a
+          class="context__menu-item-link"
+          @click="$refs.fieldPermissionsModal.show()"
+        >
+          <i class="context__menu-item-icon iconoir-lock"></i>
+          {{ $t('fieldContext.fieldPermissions') }}
+        </a>
+        <FieldPermissionsModal
+          ref="fieldPermissionsModal"
+          :field="field"
+          :database="database"
+        ></FieldPermissionsModal>
+      </li>
       <slot></slot>
       <li
         v-if="
@@ -109,11 +132,13 @@ import context from '@baserow/modules/core/mixins/context'
 import UpdateFieldContext from '@baserow/modules/database/components/field/UpdateFieldContext'
 import { notifyIf } from '@baserow/modules/core/utils/error'
 import ChangePrimaryFieldModal from '@baserow/modules/database/components/field/ChangePrimaryFieldModal'
+import FieldPermissionsModal from '@baserow/modules/database/components/field/FieldPermissionsModal'
 
 export default {
   name: 'FieldContext',
   components: {
     ChangePrimaryFieldModal,
+    FieldPermissionsModal,
     UpdateFieldContext,
   },
   mixins: [context],

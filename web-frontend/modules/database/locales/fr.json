@@ -267,7 +267,15 @@
         "deleteField": "Supprimer le champ",
         "hideField": "Masquer le champ",
         "showField": "Afficher le champ",
-        "changePrimaryField": "Changer le champ primaire"
+        "changePrimaryField": "Changer le champ primaire",
+        "fieldPermissions": "Permissions du champ"
+    },
+    "fieldPermissionsModal": {
+        "title": "Permissions du champ",
+        "description": "Choisissez les rôles qui peuvent lire ou modifier les valeurs de {fieldName}.",
+        "canRead": "Peut lire",
+        "canUpdate": "Peut modifier",
+        "noRoles": "Aucun rôle n'est défini dans ce workspace pour l'instant."
     },
     "fieldForm": {
         "name": "Nom",

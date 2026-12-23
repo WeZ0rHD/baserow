@@ -60,5 +60,13 @@ export default (client) => {
         }
       )
     },
+    getPermissions(fieldId) {
+      return client.get(`/database/fields/${fieldId}/permissions/`)
+    },
+    setPermissions(fieldId, permissions) {
+      return client.put(`/database/fields/${fieldId}/permissions/`, {
+        permissions,
+      })
+    },
   }
 }

@@ -317,7 +317,15 @@
     "deleteField": "Delete field",
     "hideField": "Hide field",
     "showField": "Show field",
-    "changePrimaryField": "Change primary field"
+    "changePrimaryField": "Change primary field",
+    "fieldPermissions": "Field permissions"
+  },
+  "fieldPermissionsModal": {
+    "title": "Field permissions",
+    "description": "Choose which roles can read or update the values of {fieldName}.",
+    "canRead": "Can read",
+    "canUpdate": "Can update",
+    "noRoles": "There are no roles defined in this workspace yet."
   },
   "fieldForm": {
     "name": "Name",
