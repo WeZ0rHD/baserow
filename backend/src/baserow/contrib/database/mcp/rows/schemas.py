@@ -69,3 +69,7 @@ class CreateRowCommentInput(BaseModel):
     table_id: int = Field(..., description='The ID of the table.')
     row_id: int = Field(..., description='The ID of the row.')
     message: str = Field(..., description='The content of the comment.')
+
+
+class DeleteRowCommentInput(BaseModel):
+    comment_id: int = Field(..., description='The ID of the comment.')

@@ -2,6 +2,7 @@ from baserow.contrib.database.mcp import services
 from baserow.contrib.database.mcp.rows.schemas import (
     CreateRowCommentInput,
     CreateRowsInput,
+    DeleteRowCommentInput,
     DeleteRowsInput,
     GetRowInput,
     GetRowHistoryInput,
@@ -160,4 +161,19 @@ class CreateRowCommentMcpTool(MCPTool):
     def _sync_call(self, endpoint: MCPEndpoint, args: CreateRowCommentInput) -> dict:
         return services.create_row_comment(
             endpoint.user, endpoint.workspace, args.table_id, args.row_id, args.message
+        )
+
+
+class DeleteRowCommentMcpTool(MCPTool):
+    """
+    Delete a row comment. Only its author can delete it.
+    Use list_row_comments first to find comment IDs.
+    """
+
+    type = 'delete_row_comment'
+    input_schema = DeleteRowCommentInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: DeleteRowCommentInput) -> dict:
+        return services.delete_row_comment(
+            endpoint.user, endpoint.workspace, args.comment_id
         )

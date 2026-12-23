@@ -747,6 +747,24 @@ def list_roles(user: AbstractUser, workspace: Workspace) -> list:
     ]
 
 
+def delete_row_comment(
+    user: AbstractUser, workspace: Workspace, comment_id: int
+) -> dict:
+    """
+    Delete a row comment. Only its author can delete it.
+    """
+
+    from baserow.contrib.database.rows.comment_handler import RowCommentHandler
+    from baserow.contrib.database.rows.models import RowComment
+
+    comment = RowComment.objects.filter(id=comment_id).first()
+    if comment is None:
+        raise RowComment.DoesNotExist(f'Comment {comment_id} not found.')
+    get_table(user, workspace, comment.table_id)
+    RowCommentHandler().delete_comment(user, comment)
+    return {'deleted': True, 'id': comment_id}
+
+
 def list_applications(user: AbstractUser, workspace: Workspace) -> list:
     """
     Return the applications of the workspace with their type.

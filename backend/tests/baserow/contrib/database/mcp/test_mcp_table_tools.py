@@ -19,7 +19,7 @@ ENABLED_TOOL_NAMES = {
     "get_table_schema", "get_table",
     "list_table_rows",
     "get_row", "get_row_history",
-    "list_row_comments", "create_row_comment",
+    "list_row_comments", "create_row_comment", "delete_row_comment",
     "search_rows",
     "list_fields",
     "get_field",
@@ -822,3 +822,38 @@ def test_call_tool_list_roles(data_fixture):
             async_to_sync(inner)()
     finally:
         current_key.reset(key_token)
+
+
+@pytest.mark.django_db
+def test_call_tool_delete_row_comment(data_fixture):
+    from baserow.contrib.database.rows.comment_handler import RowCommentHandler
+    from baserow.contrib.database.rows.models import RowComment
+
+    endpoint = data_fixture.create_mcp_endpoint()
+    database = data_fixture.create_database_application(workspace=endpoint.workspace)
+    table = data_fixture.create_database_table(database=database)
+    model = table.get_model()
+    row = model.objects.create()
+    comment = RowCommentHandler().create_comment(
+        endpoint.user, table, row.id, 'To delete'
+    )
+
+    mcp = BaserowMCPServer()
+    key_token = current_key.set(endpoint.key)
+
+    try:
+
+        async def inner():
+            async with client_session(mcp._mcp_server) as client:
+                result = await client.call_tool(
+                    'delete_row_comment', {'comment_id': comment.id}
+                )
+                data = json.loads(result.content[0].text)
+                assert data == {'deleted': True, 'id': comment.id}
+
+        with transaction.atomic():
+            async_to_sync(inner)()
+    finally:
+        current_key.reset(key_token)
+
+    assert RowComment.objects.filter(id=comment.id).count() == 0
