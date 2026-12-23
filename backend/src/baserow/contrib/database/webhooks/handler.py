@@ -237,6 +237,7 @@ class WebhookHandler:
             "request_method",
             "name",
             "include_all_events",
+            "secret",
         ]
         values = extract_allowed(kwargs, allowed_fields)
         webhook = TableWebhook.objects.create(table_id=table.id, **values)
@@ -312,6 +313,7 @@ class WebhookHandler:
             "name",
             "include_all_events",
             "active",
+            "secret",
         ]
         webhook = set_allowed_attrs(kwargs, allowed_fields, webhook)
         webhook.save()

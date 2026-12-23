@@ -1,5 +1,8 @@
 from copy import deepcopy
 from datetime import datetime, timezone
+import hashlib
+import hmac
+import json
 
 from django.conf import settings
 from django.core import cache
@@ -14,6 +17,34 @@ from baserow.contrib.database.webhooks.notification_types import (
     WebhookPayloadTooLargeNotificationType,
 )
 from baserow.core.redis import RedisQueue
+
+SIGNATURE_HEADER = "X-Baserow-Signature"
+
+
+def sign_payload(payload: dict, secret: str) -> str:
+    """
+    Return the HMAC-SHA256 signature of the canonical JSON representation of the
+    payload (sorted keys, compact separators). Receivers can compute the same
+    signature from the parsed body to verify the call comes from Baserow.
+
+    :param payload: The JSON serializable payload that is sent.
+    :param secret: The secret configured on the webhook.
+    :return: The signature prefixed with the algorithm, e.g. 'sha256=<hexdigest>'.
+    """
+
+    body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    digest = hmac.new(secret.encode(), body.encode(), hashlib.sha256).hexdigest()
+    return f"sha256={digest}"
+
+
+def add_signature_header(headers: dict, payload: dict, secret) -> dict:
+    """
+    Return the headers with the payload signature added when a secret is set.
+    """
+
+    if not secret:
+        return headers
+    return {**headers, SIGNATURE_HEADER: sign_payload(payload, secret)}
 
 
 def get_queue(webhook_id):
@@ -193,7 +224,9 @@ def make_request_and_save_result(
     error = ""
 
     try:
-        request, response = handler.make_request(method, url, headers, payload)
+        request, response = handler.make_request(
+            method, url, add_signature_header(headers, payload, webhook.secret), payload
+        )
         success = response.ok
     except RequestException as exception:
         request = exception.request

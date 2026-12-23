@@ -56,6 +56,13 @@ class TableWebhook(CreatedAndUpdatedOnMixin, models.Model):
     failed_triggers = models.IntegerField(
         default=0, help_text="The amount of failed webhook calls."
     )
+    secret = models.TextField(
+        null=True,
+        blank=True,
+        validators=[MaxLengthValidator(200)],
+        help_text="When set, the payload is signed with this secret and the "
+        "signature is sent in the X-Baserow-Signature header.",
+    )
 
     @property
     def header_dict(self):

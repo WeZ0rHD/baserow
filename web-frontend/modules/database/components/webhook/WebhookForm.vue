@@ -97,6 +97,19 @@
 
       <FormGroup
         small-label
+        :label="$t('webhookForm.inputLabels.secret')"
+        :helper-text="$t('webhookForm.helpers.secret')"
+        class="margin-bottom-2"
+      >
+        <FormInput
+          v-model="v$.values.secret.$model"
+          type="password"
+          :placeholder="$t('webhookForm.inputLabels.secret')"
+        ></FormInput>
+      </FormGroup>
+
+      <FormGroup
+        small-label
         :label="$t('webhookForm.inputLabels.events')"
         required
         class="margin-bottom-2"
@@ -343,6 +356,7 @@ export default {
         include_all_events: true,
         events: [],
         event_config: [],
+        secret: '',
       },
       headers: [],
     })
@@ -359,6 +373,7 @@ export default {
         use_user_field_names: {},
         request_method: {},
         include_all_events: {},
+        secret: { maxLength: maxLength(200) },
         events: {},
         event_config: {},
       },
@@ -395,6 +410,7 @@ export default {
         'events',
         'event_config',
         'active',
+        'secret',
       ],
       exampleWebhookEventType: '',
       eventsRadioOptions: [

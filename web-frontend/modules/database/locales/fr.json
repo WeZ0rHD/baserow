@@ -25,7 +25,11 @@
             "userFieldNames": "Noms des champs",
             "events": "Quels événements déclenchent ce webhook ?",
             "headers": "Entêtes additionels",
-            "example": "Example de requête"
+            "example": "Example de requête",
+            "secret": "Secret de signature"
+        },
+        "helpers": {
+            "secret": "Optionnel. Quand il est défini, chaque appel est signé avec ce secret dans l'en-tête X-Baserow-Signature (HMAC-SHA256 du payload JSON canonique)."
         },
         "errors": {
             "urlField": "Doit être une URL valide commençant par « https:// » ou « http:// ».",

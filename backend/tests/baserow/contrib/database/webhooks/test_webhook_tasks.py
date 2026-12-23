@@ -14,9 +14,11 @@ from baserow.contrib.database.webhooks.notification_types import (
 )
 from baserow.contrib.database.webhooks.registries import WebhookEventType
 from baserow.contrib.database.webhooks.tasks import (
+    add_signature_header,
     call_webhook,
     enqueue_webhook_task,
     schedule_next_task_in_queue,
+    sign_payload,
 )
 from baserow.core.models import WorkspaceUser
 from baserow.core.notifications.models import Notification
@@ -603,3 +605,58 @@ def test_call_webhook_payload_too_large_send_notification(
         mock.assert_not_called()  # nothing else has been scheduled.
 
     assert TableWebhookCall.objects.all().count() == 1
+
+
+def test_sign_payload_is_stable_and_key_order_independent():
+    payload = {"b": 2, "a": 1}
+    other_order = {"a": 1, "b": 2}
+
+    signature = sign_payload(payload, "my-secret")
+
+    assert signature.startswith("sha256=")
+    assert signature == sign_payload(other_order, "my-secret")
+    assert signature != sign_payload(payload, "another-secret")
+
+
+def test_add_signature_header():
+    payload = {"type": "rows.created"}
+    headers = {"Baserow-header-1": "Value 1"}
+
+    assert add_signature_header(headers, payload, None) == headers
+    assert add_signature_header(headers, payload, "") == headers
+
+    signed = add_signature_header(headers, payload, "my-secret")
+
+    assert signed["Baserow-header-1"] == "Value 1"
+    assert signed["X-Baserow-Signature"] == sign_payload(payload, "my-secret")
+
+
+@pytest.mark.django_db(transaction=True)
+@responses.activate
+@override_settings(
+    BASEROW_WEBHOOKS_MAX_RETRIES_PER_CALL=1,
+    BASEROW_WEBHOOKS_MAX_CONSECUTIVE_TRIGGER_FAILURES=1,
+)
+@patch("baserow.contrib.database.webhooks.tasks.RedisQueue", WebhookRedisQueue)
+@patch("baserow.contrib.database.webhooks.tasks.cache", MagicMock())
+def test_call_webhook_sends_signature_when_secret_is_set(data_fixture):
+    webhook = data_fixture.create_table_webhook(secret="my-secret")
+    responses.add(responses.POST, "http://localhost/", json={}, status=200)
+
+    payload = {"type": "rows.created"}
+
+    call_webhook.push_request(retries=0)
+    call_webhook(
+        webhook_id=webhook.id,
+        event_id="00000000-0000-0000-0000-000000000042",
+        event_type="rows.created",
+        method="POST",
+        url="http://localhost/",
+        headers={"Baserow-header-1": "Value 1"},
+        payload=payload,
+    )
+
+    assert len(responses.calls) == 1
+    sent_headers = responses.calls[0].request.headers
+    assert sent_headers["X-Baserow-Signature"] == sign_payload(payload, "my-secret")
+    assert sent_headers["Baserow-header-1"] == "Value 1"

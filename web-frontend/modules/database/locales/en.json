@@ -25,7 +25,11 @@
       "userFieldNames": "User field names",
       "events": "Which events should trigger this webhook?",
       "headers": "Additional headers",
-      "example": "Example payload"
+      "example": "Example payload",
+      "secret": "Signature secret"
+    },
+    "helpers": {
+      "secret": "Optional. When set, each call is signed with this secret in the X-Baserow-Signature header (HMAC-SHA256 of the canonical JSON payload)."
     },
     "errors": {
       "urlField": "Must be a valid url starting with 'https://' or 'http://'.",

@@ -60,6 +60,14 @@ class TableWebhookCreateRequestSerializer(serializers.ModelSerializer):
         validators=[url_validation],
         help_text="The URL that must be called when the webhook is triggered.",
     )
+    secret = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        max_length=200,
+        help_text="When set, the payload is signed with this secret and the "
+        "signature is sent in the X-Baserow-Signature header.",
+    )
 
     class Meta:
         model = TableWebhook
@@ -72,6 +80,7 @@ class TableWebhookCreateRequestSerializer(serializers.ModelSerializer):
             "headers",
             "name",
             "use_user_field_names",
+            "secret",
         )
 
 
@@ -98,6 +107,14 @@ class TableWebhookUpdateRequestSerializer(serializers.ModelSerializer):
         validators=[url_validation],
         help_text="The URL that must be called when the webhook is triggered.",
     )
+    secret = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        max_length=200,
+        help_text="When set, the payload is signed with this secret and the "
+        "signature is sent in the X-Baserow-Signature header.",
+    )
 
     class Meta:
         model = TableWebhook
@@ -111,6 +128,7 @@ class TableWebhookUpdateRequestSerializer(serializers.ModelSerializer):
             "name",
             "active",
             "use_user_field_names",
+            "secret",
         )
         extra_kwargs = {
             "name": {"required": False},
@@ -167,6 +185,9 @@ class TableWebhookSerializer(serializers.ModelSerializer):
     calls = TableWebhookCallSerializer(
         many=True, help_text="All the calls that this webhook made."
     )
+    has_secret = serializers.SerializerMethodField(
+        help_text="Whether a signing secret is configured for this webhook."
+    )
 
     class Meta:
         model = TableWebhook
@@ -185,6 +206,7 @@ class TableWebhookSerializer(serializers.ModelSerializer):
             "include_all_events",
             "failed_triggers",
             "active",
+            "has_secret",
         ]
 
     @extend_schema_field(OpenApiTypes.OBJECT)
@@ -207,6 +229,10 @@ class TableWebhookSerializer(serializers.ModelSerializer):
     @extend_schema_field(OpenApiTypes.OBJECT)
     def get_headers(self, instance):
         return {header.name: header.value for header in instance.headers.all()}
+
+    @extend_schema_field(OpenApiTypes.BOOL)
+    def get_has_secret(self, instance):
+        return bool(instance.secret)
 
 
 class TableWebhookTestCallRequestSerializer(serializers.ModelSerializer):
