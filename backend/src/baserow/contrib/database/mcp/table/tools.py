@@ -9,6 +9,7 @@ from baserow.contrib.database.mcp.table.schemas import (
     GetWorkspaceInput,
     ListApplicationsInput,
     ListDashboardsInput,
+    GetDashboardInput,
     ListDatabasesInput,
     GetViewInput,
     ListWebhooksInput,
@@ -277,3 +278,15 @@ class SearchWorkspaceUsersMcpTool(MCPTool):
 
     def _sync_call(self, endpoint: MCPEndpoint, args: SearchWorkspaceUsersInput) -> list:
         return services.search_workspace_users(endpoint.user, endpoint.workspace, args.search)
+
+class GetDashboardMcpTool(MCPTool):
+    """
+    Get a single dashboard by ID.
+    Use list_dashboards first to find dashboard IDs.
+    """
+
+    type = 'get_dashboard'
+    input_schema = GetDashboardInput
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: GetDashboardInput) -> dict:
+        return services.get_dashboard(endpoint.user, endpoint.workspace, args.dashboard_id)

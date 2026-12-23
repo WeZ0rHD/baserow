@@ -768,3 +768,26 @@ def search_workspace_users(user: AbstractUser, workspace: Workspace, search: str
         if search in (member.user.first_name or '').lower()
         or search in (member.user.email or '').lower()
     ]
+
+
+def get_dashboard(user: AbstractUser, workspace: Workspace, dashboard_id: int) -> dict:
+    """
+    Return a single dashboard by ID.
+    """
+
+    from baserow.contrib.dashboard.models import Dashboard
+    from baserow.core.models import WorkspaceUser
+
+    if not WorkspaceUser.objects.filter(workspace=workspace, user=user).exists():
+        raise WorkspaceUser.DoesNotExist('You are not a member of this workspace.')
+
+    dashboard = Dashboard.objects.filter(id=dashboard_id, workspace=workspace).first()
+    if dashboard is None:
+        raise Dashboard.DoesNotExist(f'Dashboard {dashboard_id} not found.')
+
+    return {
+        'id': dashboard.id,
+        'name': dashboard.name,
+        'public': dashboard.public,
+        'slug': dashboard.slug,
+    }

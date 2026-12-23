@@ -90,3 +90,6 @@ class ListDashboardsInput(BaseModel):
 
 class SearchWorkspaceUsersInput(BaseModel):
     search: str = Field(..., description='The text to search in the member names or emails.')
+
+class GetDashboardInput(BaseModel):
+    dashboard_id: int = Field(..., description='The ID of the dashboard.')
