@@ -49,7 +49,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
   - [x] RolePermissionManager (permissions du role appliquees via check_permissions) + test
   - [x] UI des reglages : liste / creation / suppression / assignation aux membres (verifiee dans le navigateur)
   - [ ] UI : edition des permissions d'un role
-- [ ] Permissions par colonne
+- [x] Permissions par colonne (2026-12-23) : modèle FieldPermission (rôle, lecture/écriture), handler admin-only, API GET/PUT `/api/database/fields/{id}/permissions/`, masquage en lecture sur la liste des lignes, rejet 403 en écriture sur la mise à jour batch, modale de réglages dans le menu du champ - 6 tests verts (périmètre : endpoints rows principaux)
 - [ ] SSO
 - [x] Journaux d'audit : endpoint API par workspace (admins uniquement, pagination, filtre par type) + 2 tests (2026-12-19)
 - [x] Journaux d'audit : interface de consultation dans les réglages du workspace (page, route, tableau, pagination) - vérifiée dans le navigateur (2026-12-19)
