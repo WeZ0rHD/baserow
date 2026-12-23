@@ -251,7 +251,7 @@ class RowHandler(metaclass=baserow_trace_methods(tracer)):
         :rtype: dict
         """
 
-        return {
+        prepared = {
             field["name"]: field["type"].prepare_value_for_db(
                 field["field"],
                 values[field_id] if field_id in values else values[field["name"]],
@@ -259,6 +259,15 @@ class RowHandler(metaclass=baserow_trace_methods(tracer)):
             for field_id, field in fields.items()
             if field_id in values or field["name"] in values
         }
+
+        # Resolve values that depend on other fields of the same row (e.g. a date
+        # field depending on another date field).
+        for field in fields.values():
+            resolver = getattr(field["type"], "resolve_row_dependency", None)
+            if resolver is not None:
+                resolver(field["field"], fields, prepared)
+
+        return prepared
 
     def prepare_values_with_defaults(
         self, field_objects: Dict[int, FieldObject], rows_values: List[Dict[str, Any]]

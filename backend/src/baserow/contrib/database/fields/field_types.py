@@ -1102,6 +1102,8 @@ class DateFieldType(FieldType):
         "date_time_format",
         "date_show_tzinfo",
         "date_force_timezone",
+        "date_dependency_field_id",
+        "date_dependency_days",
     ]
     serializer_field_names = [
         "date_format",
@@ -1109,6 +1111,8 @@ class DateFieldType(FieldType):
         "date_time_format",
         "date_show_tzinfo",
         "date_force_timezone",
+        "date_dependency_field_id",
+        "date_dependency_days",
     ]
     request_serializer_field_names = serializer_field_names + [
         "date_force_timezone_offset",
@@ -1278,6 +1282,48 @@ class DateFieldType(FieldType):
         raise ValidationError(
             "The value should be a date/time string, date object or datetime object.",
             code="invalid",
+        )
+
+    def resolve_row_dependency(self, instance, fields, values):
+        """
+        Computes the value of a date field that depends on another date field of the
+        same table: the dependency value plus a number of days. An explicitly provided
+        value always wins.
+
+        :param instance: The date field that may have a dependency configured.
+        :param fields: The field objects of the table indexed by field id.
+        :param values: The prepared row values indexed by field name. Modified in
+            place.
+        """
+
+        dependency_field_id = getattr(instance, "date_dependency_field_id", None)
+        if not dependency_field_id:
+            return
+
+        dependency = next(
+            (
+                field
+                for field in fields.values()
+                if field["field"].id == dependency_field_id
+            ),
+            None,
+        )
+        target = next(
+            (field for field in fields.values() if field["field"].id == instance.id),
+            None,
+        )
+        if dependency is None or target is None:
+            return
+
+        if values.get(target["name"]) is not None:
+            return
+
+        source_value = values.get(dependency["name"])
+        if source_value is None:
+            return
+
+        values[target["name"]] = source_value + timedelta(
+            days=getattr(instance, "date_dependency_days", 0) or 0
         )
 
     def get_export_value(self, value, field_object, rich_value=False):

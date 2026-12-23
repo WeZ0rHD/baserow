@@ -103,6 +103,45 @@
     <Checkbox v-model="values.date_show_tzinfo" class="margin-top-1">{{
       $t('fieldDateSubForm.showTimezoneLabel')
     }}</Checkbox>
+
+    <template v-if="fieldType === 'date'">
+      <Checkbox
+        class="margin-top-2"
+        :checked="values.date_dependency_field_id !== null"
+        @input="toggleDateDependency"
+        >{{ $t('fieldDateSubForm.dateDependencyLabel') }}</Checkbox
+      >
+
+      <template v-if="values.date_dependency_field_id !== null">
+        <FormGroup small-label class="margin-top-1 margin-bottom-2">
+          <Dropdown
+            v-model="values.date_dependency_field_id"
+            :fixed-items="true"
+            :show-search="false"
+          >
+            <DropdownItem
+              v-for="field in dateDependencyFields"
+              :key="field.id"
+              :name="field.name"
+              :value="field.id"
+            />
+          </Dropdown>
+        </FormGroup>
+        <FormGroup
+          small-label
+          :label="$t('fieldDateSubForm.dateDependencyDaysLabel')"
+          :helper-text="$t('fieldDateSubForm.dateDependencyDaysHelper')"
+          class="margin-bottom-2"
+        >
+          <FormInput
+            v-model="v$.values.date_dependency_days.$model"
+            type="number"
+            :to-value="(value) => (value === '' ? 0 : parseInt(value))"
+            @blur="v$.values.date_dependency_days.$touch"
+          />
+        </FormGroup>
+      </template>
+    </template>
   </div>
 </template>
 
@@ -131,6 +170,8 @@ export default {
         'date_show_tzinfo',
         'date_force_timezone',
         'date_force_timezone_offset',
+        'date_dependency_field_id',
+        'date_dependency_days',
       ],
       values: {
         date_format: 'EU',
@@ -139,6 +180,8 @@ export default {
         date_show_tzinfo: false,
         date_force_timezone: null,
         date_force_timezone_offset: null,
+        date_dependency_field_id: null,
+        date_dependency_days: 0,
       },
       pageSize: 100,
     }
@@ -148,6 +191,14 @@ export default {
       return (
         this.defaultValues.name === null ||
         this.defaultValues.name === undefined
+      )
+    },
+    dateDependencyFields() {
+      return (this.allFieldsInTable || []).filter(
+        (field) =>
+          field.type === 'date' &&
+          field.id !== this.defaultValues.id &&
+          field.id !== this.values.date_dependency_field_id
       )
     },
     utcOffsetDiff() {
@@ -224,6 +275,15 @@ export default {
         this.values.date_force_timezone_offset = null
       }
     },
+    toggleDateDependency() {
+      if (this.values.date_dependency_field_id === null) {
+        this.values.date_dependency_field_id =
+          this.dateDependencyFields[0]?.id ?? null
+      } else {
+        this.values.date_dependency_field_id = null
+        this.values.date_dependency_days = 0
+      }
+    },
   },
   validations() {
     return {
@@ -233,6 +293,8 @@ export default {
         date_show_tzinfo: { required },
         date_force_timezone: {},
         date_force_timezone_offset: {},
+        date_dependency_field_id: {},
+        date_dependency_days: {},
       },
     }
   },

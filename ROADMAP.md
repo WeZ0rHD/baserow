@@ -16,7 +16,8 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 - [x] Commentaires de ligne (2026-12-19) : modèle, API, onglet sidebar dans le modal de ligne, tests backend
 - [x] Mentions dans les commentaires + notification in-app (2026-12-19)
 - [x] Notifications email / mentions dans les champs rich text (2026-12-19)
-- [ ] Champs fichier avances / dependance de date
+- [x] Champs fichier avances / dependance de date
+  - [x] Dependance de date (option date_dependency_field_id + date_dependency_days sur le champ date, resolution a l'ecriture de la ligne, formulaire de champ, tests 11 passed + rows 111 passed) (2026-12-23)
   - [x] Limite de taille par fichier sur le champ fichier (option max_file_size, validation a l'ecriture et en import bulk, formulaire de champ, test 9 passed) (2026-12-23)
 - [x] Export Excel / JSON / XML (2026-12-19)
 

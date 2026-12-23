@@ -840,3 +840,68 @@ def test_datetime_field_overflow(on_db_connection, data_fixture):
     assert len(out) == 1
 
     assert getattr(out[0], date_field.db_column, None) is None
+
+
+@pytest.mark.django_db
+def test_date_field_dependency(data_fixture):
+    user = data_fixture.create_user()
+    table = data_fixture.create_database_table(user=user)
+    source_field = data_fixture.create_date_field(table=table, name="Start")
+    dependent_field = data_fixture.create_date_field(
+        table=table,
+        name="End",
+        date_dependency_field_id=source_field.id,
+        date_dependency_days=3,
+    )
+    model = table.get_model()
+    row_handler = RowHandler()
+
+    row = row_handler.create_row(
+        user=user,
+        table=table,
+        values={
+            f"field_{source_field.id}": "2024-01-01",
+            f"field_{dependent_field.id}": None,
+        },
+        model=model,
+    )
+    assert getattr(row, dependent_field.db_column) == date(2024, 1, 4)
+
+    # An explicitly provided value always wins.
+    row = row_handler.create_row(
+        user=user,
+        table=table,
+        values={
+            f"field_{source_field.id}": "2024-01-01",
+            f"field_{dependent_field.id}": "2024-02-01",
+        },
+        model=model,
+    )
+    assert getattr(row, dependent_field.db_column) == date(2024, 2, 1)
+
+    # Without a source value there is nothing to compute from.
+    row = row_handler.create_row(
+        user=user,
+        table=table,
+        values={
+            f"field_{source_field.id}": None,
+            f"field_{dependent_field.id}": None,
+        },
+        model=model,
+    )
+    assert getattr(row, dependent_field.db_column) is None
+
+    # A negative offset moves the date backwards.
+    dependent_field.date_dependency_days = -10
+    dependent_field.save()
+    model = table.get_model()
+    row = row_handler.create_row(
+        user=user,
+        table=table,
+        values={
+            f"field_{source_field.id}": "2024-01-15",
+            f"field_{dependent_field.id}": None,
+        },
+        model=model,
+    )
+    assert getattr(row, dependent_field.db_column) == date(2024, 1, 5)

@@ -467,6 +467,17 @@ class DateField(Field, BaseDateMixin):
             "and time when the row is created. If disabled, no default value will be set."
         ),
     )
+    date_dependency_field_id = models.PositiveBigIntegerField(
+        null=True,
+        blank=True,
+        help_text="The id of another date field of the same table this field "
+        "depends on. When set, the value is computed from that field.",
+    )
+    date_dependency_days = models.IntegerField(
+        default=0,
+        help_text="The number of days added to the dependency field value. Can be "
+        "negative.",
+    )
 
 
 class LastModifiedField(Field, BaseDateMixin):
