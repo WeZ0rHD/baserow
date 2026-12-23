@@ -60,6 +60,50 @@ def test_workspace_roles_api_member_forbidden(api_client, data_fixture):
 
 
 @pytest.mark.django_db
+def test_workspace_roles_api_rejects_unknown_permissions(api_client, data_fixture):
+    admin, token = data_fixture.create_user_and_token()
+    workspace = data_fixture.create_workspace(user=admin)
+    auth = {"HTTP_AUTHORIZATION": f"JWT {token}"}
+    roles_url = f"/api/workspaces/{workspace.id}/roles/"
+
+    response = api_client.post(
+        roles_url,
+        {"name": "Editor", "permissions": ["database.table.read", "not.a.real.perm"]},
+        format="json",
+        **auth,
+    )
+    assert response.status_code == 400
+    assert "not.a.real.perm" in str(response.json())
+
+    response = api_client.post(
+        roles_url,
+        {"name": "Editor", "permissions": ["database.table.read"]},
+        format="json",
+        **auth,
+    )
+    assert response.status_code == 200, response.content
+    role = response.json()
+
+    role_url = f"{roles_url}{role['id']}/"
+    response = api_client.patch(
+        role_url, {"permissions": ["nope"]}, format="json", **auth
+    )
+    assert response.status_code == 400
+
+    response = api_client.patch(
+        role_url,
+        {"permissions": ["database.table.read", "database.table.update_row"]},
+        format="json",
+        **auth,
+    )
+    assert response.status_code == 200, response.content
+    assert response.json()["permissions"] == [
+        "database.table.read",
+        "database.table.update_row",
+    ]
+
+
+@pytest.mark.django_db
 def test_workspace_role_assign_api(api_client, data_fixture):
     from baserow.core.models import WorkspaceUser
     from baserow.core.workspace_roles import WorkspaceRoleHandler

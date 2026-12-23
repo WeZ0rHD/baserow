@@ -82,6 +82,22 @@ class WorkspaceRoleSerializer(serializers.ModelSerializer):
             "order": {"read_only": True},
         }
 
+    def validate_permissions(self, value):
+        from baserow.core.exceptions import OperationTypeDoesNotExist
+        from baserow.core.registries import operation_type_registry
+
+        unknown = []
+        for permission in value or []:
+            try:
+                operation_type_registry.get(permission)
+            except OperationTypeDoesNotExist:
+                unknown.append(permission)
+        if unknown:
+            raise serializers.ValidationError(
+                f"Unknown permissions: {', '.join(sorted(unknown))}."
+            )
+        return value
+
 
 class WorkspaceRoleAssignSerializer(serializers.Serializer):
     user_id = serializers.IntegerField(
