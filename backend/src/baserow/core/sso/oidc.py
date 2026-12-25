@@ -1,5 +1,8 @@
 from urllib.parse import urlencode
 
+from django.conf import settings
+
+import requests
 from requests.exceptions import RequestException
 
 import advocate
@@ -36,10 +39,18 @@ class OIDCService:
         return f"{self.configuration.authorization_endpoint}?{params}"
 
     def _request(self, method: str, url: str, **kwargs) -> dict:
-        try:
-            response = getattr(advocate, method)(url, timeout=30, **kwargs)
-        except (RequestException, UnacceptableAddressException, ConnectionError):
-            raise OIDCError("The identity provider could not be reached.")
+        if getattr(settings, "BASEROW_OIDC_ALLOW_PRIVATE_ADDRESSES", False):
+            # Self-hosted identity providers (local Dex, Keycloak, etc.) may live
+            # on a private address. This is an explicit opt-in setting.
+            try:
+                response = getattr(requests, method)(url, timeout=30, **kwargs)
+            except (RequestException, ConnectionError):
+                raise OIDCError("The identity provider could not be reached.")
+        else:
+            try:
+                response = getattr(advocate, method)(url, timeout=30, **kwargs)
+            except (RequestException, UnacceptableAddressException, ConnectionError):
+                raise OIDCError("The identity provider could not be reached.")
 
         if not response.ok:
             raise OIDCError("The identity provider returned an error.")

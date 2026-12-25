@@ -1534,6 +1534,13 @@ BASEROW_ENTERPRISE_USER_SOURCE_COUNTING_CACHE_TTL_SECONDS = int(
     os.getenv("BASEROW_ENTERPRISE_USER_SOURCE_COUNTING_CACHE_TTL_SECONDS") or 7200
 )
 
+# Allow OpenID Connect endpoints to resolve to private addresses. This is
+# disabled by default to keep SSRF protection; enable it when using a
+# self-hosted identity provider on a local network.
+BASEROW_OIDC_ALLOW_PRIVATE_ADDRESSES = str_to_bool(
+    os.getenv("BASEROW_OIDC_ALLOW_PRIVATE_ADDRESSES", "")
+)
+
 BASEROW_EMBEDDINGS_API_URL = os.getenv("BASEROW_EMBEDDINGS_API_URL", "")
 
 # -- CACHALOT SETTINGS --
