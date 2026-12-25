@@ -47,7 +47,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 
 ## Permissions / securite
 
-- [ ] RBAC (roles, equipes)
+- [x] RBAC (roles, equipes)
   - [x] Modele WorkspaceRole + migration (verifie en base)
   - [x] WorkspaceRoleHandler admin-only + assignation (3 tests)
   - [x] API CRUD /api/workspaces/{id}/roles/ + assignation (7 tests avec le handler)
