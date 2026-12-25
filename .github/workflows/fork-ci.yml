@@ -28,6 +28,9 @@ jobs:
           Copy-Item .env.docker-dev.example .env.docker-dev
           $content = Get-Content .env.docker-dev
           $content = $content -replace '^SECRET_KEY=.*', 'SECRET_KEY=ci-secret-key'
+          $content += 'UID=1000'
+          $content += 'GID=1000'
+          $content += 'BASEROW_OSS_ONLY=yes'
           $content += 'POSTGRES_PORT=25432'
           $content += 'DEBUG_REDIS_PORT=26379'
           $content += 'BASEROW_OLLAMA_HOST=http://host.docker.internal:11434'
