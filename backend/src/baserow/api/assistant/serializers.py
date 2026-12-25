@@ -1,0 +1,71 @@
+from rest_framework import serializers
+from rest_framework.status import (
+    HTTP_400_BAD_REQUEST,
+    HTTP_404_NOT_FOUND,
+    HTTP_502_BAD_GATEWAY,
+    HTTP_503_SERVICE_UNAVAILABLE,
+)
+
+from baserow.core.models import AssistantChat, AssistantChatMessage
+
+ERROR_ASSISTANT_CHAT_DOES_NOT_EXIST = (
+    "ERROR_ASSISTANT_CHAT_DOES_NOT_EXIST",
+    HTTP_404_NOT_FOUND,
+    "The requested assistant chat does not exist.",
+)
+
+ERROR_ASSISTANT_EMPTY_MESSAGE = (
+    "ERROR_ASSISTANT_EMPTY_MESSAGE",
+    HTTP_400_BAD_REQUEST,
+    "The message cannot be empty.",
+)
+
+ERROR_ASSISTANT_UNAVAILABLE = (
+    "ERROR_ASSISTANT_UNAVAILABLE",
+    HTTP_503_SERVICE_UNAVAILABLE,
+    "The assistant provider is unavailable.",
+)
+
+ERROR_ASSISTANT_NO_MODEL = (
+    "ERROR_ASSISTANT_NO_MODEL",
+    HTTP_400_BAD_REQUEST,
+    "No assistant model is configured or installed.",
+)
+
+ERROR_ASSISTANT_PROVIDER_ERROR = (
+    "ERROR_ASSISTANT_PROVIDER_ERROR",
+    HTTP_502_BAD_GATEWAY,
+    "The assistant provider returned an invalid response.",
+)
+
+
+class AssistantChatSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AssistantChat
+        fields = ("uuid", "title", "created_on", "updated_on")
+
+
+class AssistantChatMessageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AssistantChatMessage
+        fields = ("id", "role", "content", "created_on")
+
+
+class AssistantChatListQuerySerializer(serializers.Serializer):
+    workspace_id = serializers.IntegerField()
+
+
+class AssistantChatCreateSerializer(serializers.Serializer):
+    workspace_id = serializers.IntegerField()
+    title = serializers.CharField(
+        required=False, allow_blank=True, max_length=255, default=""
+    )
+
+
+class AssistantSendMessageSerializer(serializers.Serializer):
+    message = serializers.CharField(required=True, allow_blank=False)
+
+    def validate_message(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("The message cannot be empty.")
+        return value

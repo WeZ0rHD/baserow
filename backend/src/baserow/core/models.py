@@ -940,3 +940,43 @@ class WorkspaceBranding(models.Model):
         related_name="+",
         help_text="The custom logo of the workspace.",
     )
+
+
+class AssistantChat(CreatedAndUpdatedOnMixin, models.Model):
+    """
+    A conversation between a user and the Kuma assistant in a workspace.
+    """
+
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="assistant_chats",
+    )
+    workspace = models.ForeignKey(
+        "core.Workspace",
+        on_delete=models.CASCADE,
+        related_name="assistant_chats",
+    )
+    title = models.CharField(max_length=255, blank=True, default="")
+
+
+class AssistantChatMessage(CreatedAndUpdatedOnMixin, models.Model):
+    """
+    A message exchanged in an assistant chat.
+    """
+
+    class Role(models.TextChoices):
+        HUMAN = "human", "Human"
+        AI = "ai", "AI"
+
+    chat = models.ForeignKey(
+        AssistantChat,
+        on_delete=models.CASCADE,
+        related_name="messages",
+    )
+    role = models.CharField(max_length=10, choices=Role.choices)
+    content = models.TextField()
+
+    class Meta:
+        ordering = ("id",)

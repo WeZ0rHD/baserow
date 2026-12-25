@@ -11,6 +11,7 @@ from baserow.core.services.registries import service_type_registry
 
 from .admin import urls as admin_urls
 from .applications import urls as application_urls
+from .assistant import urls as assistant_urls
 from .auth_provider import urls as auth_provider_urls
 from .health import urls as health_urls
 from .integrations import urls as integrations_urls
@@ -45,6 +46,7 @@ urlpatterns = (
         path("two-factor-auth/", include(two_factor_urls, namespace="two_factor_auth")),
         path("user/", include(user_urls, namespace="user")),
         path("sso/", include("baserow.api.sso.urls", namespace="sso")),
+        path("assistant/", include(assistant_urls, namespace="assistant")),
         path("user-files/", include(user_files_urls, namespace="user_files")),
         path("workspaces/", include(workspace_urls, namespace="workspaces")),
         path("templates/", include(templates_urls, namespace="templates")),
