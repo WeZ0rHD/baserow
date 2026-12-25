@@ -1162,5 +1162,25 @@
   },
   "adminWorkspaces": {
     "title": "Workspaces"
+  },
+  "kuma": {
+    "title": "Kuma"
+  },
+  "assistantPanel": {
+    "title": "Kuma",
+    "welcomeTitle": "Hi, I'm Kuma",
+    "welcomeMessage": "Ask me anything about Baserow or your workspace. Your messages are processed by your local Ollama instance.",
+    "placeholder": "Ask Kuma a question...",
+    "send": "Send",
+    "newChat": "New chat",
+    "history": "History",
+    "untitled": "Untitled chat",
+    "deleteChat": "Delete chat",
+    "close": "Close",
+    "thinking": "Kuma is thinking...",
+    "errorGeneric": "The assistant request failed. Please try again.",
+    "errorUnavailable": "The local Ollama server cannot be reached.",
+    "errorNoModel": "No Ollama model is installed or configured.",
+    "errorProvider": "Ollama returned an invalid response."
   }
 }

@@ -1290,5 +1290,25 @@
         "invalidArgCountMin": "La fonction « {funcType} » nécessite au moins {minArgs} arguments.",
         "invalidArgCountExact": "La fonction « {funcType} » attend exactement {minArgs} arguments.",
         "invalidArgCountRange": "La fonction « {funcType} » attend entre {minArgs} et {maxArgs} arguments."
+    },
+    "kuma": {
+        "title": "Kuma"
+    },
+    "assistantPanel": {
+        "title": "Kuma",
+        "welcomeTitle": "Bonjour, je suis Kuma",
+        "welcomeMessage": "Posez-moi vos questions sur Baserow ou votre espace de travail. Vos messages sont traités par votre instance Ollama locale.",
+        "placeholder": "Posez une question à Kuma...",
+        "send": "Envoyer",
+        "newChat": "Nouvelle conversation",
+        "history": "Historique",
+        "untitled": "Conversation sans titre",
+        "deleteChat": "Supprimer la conversation",
+        "close": "Fermer",
+        "thinking": "Kuma réfléchit...",
+        "errorGeneric": "La demande à l’assistant a échoué. Veuillez réessayer.",
+        "errorUnavailable": "Le serveur Ollama local est injoignable.",
+        "errorNoModel": "Aucun modèle Ollama installé ou configuré.",
+        "errorProvider": "Ollama a renvoyé une réponse invalide."
     }
 }

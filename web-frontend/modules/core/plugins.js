@@ -1,4 +1,6 @@
 import { Registerable } from '@baserow/modules/core/registry'
+import KumaSidebarItem from '@baserow/modules/core/components/assistant/AssistantSidebarItem'
+import KumaPanel from '@baserow/modules/core/components/assistant/AssistantPanel'
 
 /**
  * The name plugin might be a bit confusing because you also have Nuxt plugins, but
@@ -247,5 +249,20 @@ export class BaserowPlugin extends Registerable {
   /* Allow plugins to add scripts in the head section of a builder application */
   getBuilderApplicationHeaderAddition({ builder, mode }) {
     return {}
+  }
+}
+
+
+export class KumaPlugin extends BaserowPlugin {
+  static getType() {
+    return 'kuma'
+  }
+
+  getSidebarWorkspaceComponents(workspace) {
+    return [KumaSidebarItem]
+  }
+
+  getRightSidebarWorkspaceComponents(workspace) {
+    return [KumaPanel]
   }
 }

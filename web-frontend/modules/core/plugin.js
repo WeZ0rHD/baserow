@@ -2,6 +2,7 @@
 import { defineNuxtPlugin } from '#app'
 
 import { Registry } from '@baserow/modules/core/registry'
+import { KumaPlugin } from '@baserow/modules/core/plugins'
 import { PasswordAuthProviderType } from '@baserow/modules/core/authProviderTypes'
 import {
   CreateSnapshotJobType,
@@ -243,6 +244,8 @@ export default defineNuxtPlugin({
     registry.register('admin', new HealthCheckAdminType(context))
 
     registry.register('authProvider', new PasswordAuthProviderType(context))
+
+    registry.register('plugin', new KumaPlugin(context))
 
     registry.register('job', new DuplicateApplicationJobType(context))
     registry.register('job', new InstallTemplateJobType(context))
