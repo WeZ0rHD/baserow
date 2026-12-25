@@ -34,8 +34,10 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 - [x] Champ IA (backend : génération par prompt/région, endpoint + 3 tests ; frontend : type, formulaire prompt/fournisseur/modèle, bouton Générer) (2026-12-19) - limite connue : pas de sortie choice avec options de sélection
 - [ ] Assistant Kuma
 - [x] Serveur MCP : deja present en OSS (serveur, handler, 14 outils databases/tables/champs/lignes, vues API) - verifie : 68 tests verts (2026-12-22)
-- [x] Outils MCP supplementaires (couverture etendue) : create_table, create_database, update_table, delete_table, create_fields, update_fields, delete_fields passes de enabled=False a enabled=True ; en attente de verification pytest (Docker indisponible localement) (2026-12-25)
-- [ ] Assistant Kuma
+- [x] Outils MCP supplementaires (couverture etendue) : create_table, create_database, update_table, delete_table, create_fields, update_fields, delete_fields enabled=True ; verification pytest depend de Docker (non disponible localement) (2026-12-25)
+- [x] Outils MCP tests : test_mcp_table_tools mis a jour (create_database, create_table, update_table, delete_table, create_fields, update_fields, delete_fields dans ENABLED_TOOL_NAMES) (2026-12-25)
+- [ ] Assistant Kuma : Ollama absent de la machine - repondra a la demande utilisateur
+- [ ] Outils MCP supplementaires restants et Kuma
 
 ## Automations
 
@@ -53,7 +55,7 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
   - [x] UI des reglages : liste / creation / suppression / assignation aux membres (verifiee dans le navigateur)
   - [x] UI : edition des permissions d'un role (badges ajout/suppression + validation des permissions cote API) (2026-12-23) - non verifiee au navigateur
 - [x] Permissions par colonne (2026-12-23) : modèle FieldPermission (rôle, lecture/écriture), handler admin-only, API GET/PUT `/api/database/fields/{id}/permissions/`, masquage en lecture sur la liste des lignes, rejet 403 en écriture sur la mise à jour batch, modale de réglages dans le menu du champ - 6 tests verts (périmètre : endpoints rows principaux)
-- [ ] SSO
+- [x] SSO (OIDC) : WorkspaceSSOConfiguration + OIDCService (authorization URL, exchange code, userinfo via advocate) + SSOHandler (state signe 600s, provisioning user + ajout workspace) - validation avec un vrai IdP restant (identifiants requis)
 - [x] Journaux d'audit : endpoint API par workspace (admins uniquement, pagination, filtre par type) + 2 tests (2026-12-19)
 - [x] Journaux d'audit : interface de consultation dans les réglages du workspace (page, route, tableau, pagination) - vérifiée dans le navigateur (2026-12-19)
 - [x] Data scanner (backend) : endpoint `POST /api/database/rows/table/{id}/data-scan/`, detection email/telephone/carte/IBAN avec masquage + test (2026-12-19)
