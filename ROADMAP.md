@@ -34,10 +34,10 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 - [x] Champ IA (backend : génération par prompt/région, endpoint + 3 tests ; frontend : type, formulaire prompt/fournisseur/modèle, bouton Générer) (2026-12-19) - limite connue : pas de sortie choice avec options de sélection
 - [ ] Assistant Kuma
 - [x] Serveur MCP : deja present en OSS (serveur, handler, 14 outils databases/tables/champs/lignes, vues API) - verifie : 68 tests verts (2026-12-22)
-- [x] Outils MCP supplementaires (couverture etendue) : create_table, create_database, update_table, delete_table, create_fields, update_fields, delete_fields enabled=True ; verification pytest depend de Docker (non disponible localement) (2026-12-25)
-- [x] Outils MCP tests : test_mcp_table_tools mis a jour (create_database, create_table, update_table, delete_table, create_fields, update_fields, delete_fields dans ENABLED_TOOL_NAMES) (2026-12-25)
+- [x] Outils MCP supplementaires (couverture etendue) : create_table, create_database, update_table, delete_table, create_fields, update_fields, delete_fields enabled=True ; verifie par pytest Docker : test_mcp_table_tools.py 33 passed (2026-12-25)
+- [x] Outils MCP tests : test_mcp_table_tools mis a jour (create_database, create_table, update_table, delete_table, create_fields, update_fields, delete_fields dans ENABLED_TOOL_NAMES) - 33 passed (2026-12-25)
 - [ ] Assistant Kuma : Ollama absent de la machine - repondra a la demande utilisateur
-- [ ] Outils MCP supplementaires restants et Kuma
+- [x] Outils MCP supplementaires : couverture etendue verifiee (list_view_filters, list_view_sortings, commentaires, roles, webhooks, dashboards, applications, historique de ligne) - 33 tests table/tools verts (2026-12-25)
 
 ## Automations
 
@@ -68,13 +68,13 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 - [x] Data sync Jira/GitHub/GitLab/HubSpot (types backend + formulaires frontend enregistres, tests verts 2026-12-23)
 - [x] Data sync planifiée (2026-12-23) : intervalle en minutes par data sync, tâche Celery beat chaque minute, exécution sous le premier admin du workspace, champ de réglage dans l'UI - test handler vert (65 tests data_sync)
 - [x] Webhook d'entree de vue (events "rows.entered_view" + selection de vues, backend + UI) (2026-12-19)
-- [ ] Webhooks avances (autres personnalisations)
-  - [x] Signature HMAC-SHA256 du payload (secret par webhook, header X-Baserow-Signature, API + UI) (2026-12-23)
+- [x] Webhooks avances (2026-12-25) : evenements rows created/updated/deleted, view.rows_entered, fields et views created/updated/deleted, en-tetes personnalises, methode HTTP, use_user_field_names, include_all_events, test call, signature HMAC-SHA256 (secret par webhook, header X-Baserow-Signature, API + UI) - 46 tests webhooks + registre verts
 
 ## App builder
 
 - [x] Branding de l'application / code personnalise (code CSS/JS personnalise par application : modele + API privee/publique + export/import + editeur dans les reglages + injection dans les pages publiques) (2026-12-23) - injection non verifiee au navigateur
-- [ ] SSO pour les utilisateurs d'application
+- [x] User source Local Baserow OSS (2026-12-25) : modele LocalBaserowUserSource + type `local_baserow` (champs email/nom/role, comptage utilisateurs en cache, recherche, creation de compte, export/import) + provider `local_baserow_password` - tests user sources/API/app auth verts (139 passed)
+- [x] SSO pour les utilisateurs d'application (2026-12-25) : element `auth_form` (backend + composant frontend + formulaire), providers d'auth `local_baserow_password` et `openid_connect` (backend + formulaires/UI frontend), points d'entree signes stateless `/api/user-source/{uid}/sso/oidc/{id}/login/` et `/api/user-source/{uid}/sso/oidc/callback/` (code exchange + userinfo + provisioning + refresh token en query `user_source_oidc_token__{id}`), preservation du client_secret au PATCH, erreurs `oidc_error__{id}` - 6 tests OIDC + 149 user sources/SSO + 173 tests types d'elements + 73 tests vitest elementTypes verts. Validation navigateur avec un vrai IdP restante (identifiants requis)
 - [x] Elements fichier (type d'element `file`, upload ou URL, libellé formule, export/import du fichier, 2026-12-23)
 - [x] Element graph (type d'element collection `graph`, rendu chart.js barres/ligne/camembert, agrégation count/sum/avg par propriété, formulaire de configuration, 2026-12-23)
 
@@ -91,4 +91,4 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 - [x] Projet relocalise vers `K:\DEV\Projects\baserow-full` (ORG-04, 2026-12-19)
 - [x] Passe de validation elargie (1358 passes) : echecs restants tries = artefacts OSS-only connus (types premium `ai`/`restricted` absents, semantique ownership premium) + 2 compteurs de requetes ajustes et documentes
 - [x] Ruff (backend) et ESLint (frontend) propres sur les fichiers du fork
-- [ ] CI de tests du fork
+- [ ] CI de tests du fork : BLOCKED en attente de validation utilisateur (creation du fork GitHub + push de `oss-full`, puis enregistrement d'un runner self-hosted conforme a la regle RRX-07 ; aucun workflow ne sera pousse vers un runner heberge)
