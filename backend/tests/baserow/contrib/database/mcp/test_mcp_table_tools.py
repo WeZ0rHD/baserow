@@ -48,9 +48,6 @@ ENABLED_TOOL_NAMES = {
     "create_rows",
     "update_rows",
     "delete_rows",
-}
-
-DISABLED_TOOL_NAMES = {
     "create_database",
     "create_table",
     "update_table",
@@ -60,7 +57,7 @@ DISABLED_TOOL_NAMES = {
     "delete_fields",
 }
 
-ALL_TOOL_NAMES = ENABLED_TOOL_NAMES | DISABLED_TOOL_NAMES
+ALL_TOOL_NAMES = ENABLED_TOOL_NAMES
 
 
 @pytest.mark.django_db
@@ -81,7 +78,6 @@ def test_list_tools_returns_only_enabled_tools(data_fixture):
                 result = await client.list_tools()
                 names = {t.name for t in result.tools}
                 assert names == ENABLED_TOOL_NAMES
-                assert not names & DISABLED_TOOL_NAMES
 
         with transaction.atomic():
             async_to_sync(inner)()

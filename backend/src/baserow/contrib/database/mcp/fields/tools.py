@@ -20,7 +20,7 @@ class CreateFieldsMcpTool(MCPTool):
     """
 
     type = "create_fields"
-    enabled = False
+    enabled = True
     input_schema = CreateFieldsInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: CreateFieldsInput) -> list[dict]:
@@ -39,7 +39,7 @@ class UpdateFieldsMcpTool(MCPTool):
     """
 
     type = "update_fields"
-    enabled = False
+    enabled = True
     input_schema = UpdateFieldsInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: UpdateFieldsInput) -> list[dict]:
@@ -56,7 +56,7 @@ class DeleteFieldsMcpTool(MCPTool):
     """
 
     type = "delete_fields"
-    enabled = False
+    enabled = True
     input_schema = DeleteFieldsInput
 
     def _sync_call(self, endpoint: MCPEndpoint, args: DeleteFieldsInput) -> str:
