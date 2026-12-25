@@ -23,6 +23,22 @@ class IntegrationsConfig(AppConfig):
         integration_type_registry.register(AIIntegrationType())
         integration_type_registry.register(SlackBotIntegrationType())
 
+        from baserow.contrib.integrations.local_baserow.app_auth_provider_types import (
+            LocalBaserowPasswordAppAuthProviderType,
+        )
+        from baserow.contrib.integrations.local_baserow.user_source_types import (
+            LocalBaserowUserSourceType,
+        )
+        from baserow.core.app_auth_providers.registries import (
+            app_auth_provider_type_registry,
+        )
+        from baserow.core.user_sources.registries import user_source_type_registry
+
+        user_source_type_registry.register(LocalBaserowUserSourceType())
+        app_auth_provider_type_registry.register(
+            LocalBaserowPasswordAppAuthProviderType()
+        )
+
         from baserow.contrib.integrations.local_baserow.service_types import (
             LocalBaserowAggregateRowsUserServiceType,
             LocalBaserowDeleteRowServiceType,

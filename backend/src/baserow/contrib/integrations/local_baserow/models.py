@@ -11,6 +11,7 @@ from baserow.contrib.database.views.models import (
     SORT_ORDER_CHOICES,
     View,
 )
+from baserow.core.app_auth_providers.models import AppAuthProvider
 from baserow.core.formula.field import FormulaField
 from baserow.core.integrations.models import Integration
 from baserow.core.services.models import (
@@ -19,6 +20,7 @@ from baserow.core.services.models import (
     ServiceFilter,
     ServiceSort,
 )
+from baserow.core.user_sources.models import UserSource
 
 User = get_user_model()
 
@@ -304,4 +306,47 @@ class LocalBaserowTableServiceFieldMapping(models.Model):
         related_name="field_mappings",
         on_delete=models.CASCADE,
         help_text="The LocalBaserow Service that this field mapping relates to.",
+    )
+
+class LocalBaserowUserSource(UserSource):
+    """
+    A user source that stores application user accounts in a table of the local
+    Baserow instance.
+    """
+
+    table = models.ForeignKey(Table, null=True, default=None, on_delete=models.SET_NULL)
+    email_field = models.ForeignKey(
+        Field,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="The field that contains the email of the application user.",
+    )
+    name_field = models.ForeignKey(
+        Field,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="The field that contains the name of the application user.",
+    )
+    role_field = models.ForeignKey(
+        Field,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="The field that contains the role of the application user.",
+    )
+
+
+class LocalBaserowPasswordAppAuthProvider(AppAuthProvider):
+    """
+    Password authentication provider for a local Baserow user source.
+    """
+
+    password_field = models.ForeignKey(
+        Field,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="The field that contains the password of the application user.",
     )
