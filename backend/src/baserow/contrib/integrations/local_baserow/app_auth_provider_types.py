@@ -260,10 +260,14 @@ class OpenIdConnectAppAuthProviderType(AppAuthProviderType):
             help_text="The client id of the identity provider.",
         ),
         "client_secret": serializers.CharField(
-            required=True,
+            required=False,
+            allow_blank=True,
             max_length=191,
             write_only=True,
-            help_text="The client secret of the identity provider.",
+            help_text=(
+                "The client secret of the identity provider. Leave empty to keep "
+                "the existing secret when updating."
+            ),
         ),
         "scopes": serializers.CharField(
             required=False,
@@ -296,6 +300,31 @@ class OpenIdConnectAppAuthProviderType(AppAuthProviderType):
             and auth_provider.client_id
             and auth_provider.client_secret
         )
+
+    def prepare_values(
+        self,
+        values: Dict[str, Any],
+        user: AbstractUser,
+        instance: Optional[OpenIdConnectAppAuthProvider] = None,
+    ) -> Dict[str, Any]:
+        if instance is None:
+            if not values.get("client_secret"):
+                raise RequestBodyValidationException(
+                    {
+                        "client_secret": [
+                            {
+                                "detail": "This field is required.",
+                                "code": "required",
+                            }
+                        ]
+                    }
+                )
+        elif not values.get("client_secret"):
+            # The secret is never returned by the API. When the field is left empty
+            # during an update the existing secret is kept.
+            values.pop("client_secret", None)
+
+        return super().prepare_values(values, user, instance)
 
     def get_callback_url(self, instance: OpenIdConnectAppAuthProvider) -> str:
         return urljoin(

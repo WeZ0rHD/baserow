@@ -74,6 +74,27 @@ def test_create_oidc_app_auth_provider_with_api(api_client, data_fixture):
     assert "client_secret" not in provider_json
     assert OpenIdConnectAppAuthProvider.objects.count() == 1
 
+    # Updating without a client secret keeps the existing one.
+    response = api_client.patch(
+        url,
+        {
+            "auth_providers": [
+                {
+                    "type": "openid_connect",
+                    **PROVIDER_DATA,
+                    "name": "Renamed SSO",
+                    "client_secret": "",
+                }
+            ]
+        },
+        format="json",
+        HTTP_AUTHORIZATION=f"JWT {token}",
+    )
+    assert response.status_code == 200, response.content
+    updated = OpenIdConnectAppAuthProvider.objects.get()
+    assert updated.name == "Renamed SSO"
+    assert updated.client_secret == "client-secret"
+
 
 @pytest.mark.django_db
 def test_oidc_app_auth_login_redirects_to_provider(api_client, data_fixture):

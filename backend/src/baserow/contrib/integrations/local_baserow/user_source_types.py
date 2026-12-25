@@ -311,6 +311,32 @@ class LocalBaserowUserSourceType(UserSourceType):
                     user, auth_provider, user_source
                 )
 
+        if "auth_providers" in values:
+            # Auth providers are recreated when the user source is updated. The
+            # client secret is write-only, so keep the existing one when the client
+            # didn't send a new secret.
+            existing_secrets = {}
+            for auth_provider in user_source.auth_providers.all():
+                specific = auth_provider.specific
+                if hasattr(specific, "client_secret"):
+                    existing_secrets[specific.id] = specific.client_secret
+            fallback_secret = next(iter(existing_secrets.values()), None)
+
+            preserved = []
+            for provider_values in values["auth_providers"]:
+                provider_values = dict(provider_values)
+                if (
+                    provider_values.get("type") == "openid_connect"
+                    and not provider_values.get("client_secret")
+                ):
+                    secret = existing_secrets.get(
+                        provider_values.get("id"), fallback_secret
+                    )
+                    if secret:
+                        provider_values["client_secret"] = secret
+                preserved.append(provider_values)
+            values["auth_providers"] = preserved
+
         return super().after_update(
             user, user_source, values, trigger_user_count_update
         )
