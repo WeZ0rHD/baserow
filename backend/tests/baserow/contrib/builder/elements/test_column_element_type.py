@@ -2,6 +2,7 @@ import pytest
 from rest_framework.exceptions import ValidationError
 
 from baserow.contrib.builder.elements.element_types import (
+    AuthFormElementType,
     ButtonElementType,
     CheckboxElementType,
     ChoiceElementType,
@@ -17,7 +18,6 @@ from baserow.contrib.builder.elements.element_types import (
 from baserow.contrib.builder.elements.handler import ElementHandler
 from baserow.contrib.builder.elements.models import Element
 from baserow.core.db import specific_iterator
-from baserow_enterprise.builder.elements.element_types import AuthFormElementType
 
 
 @pytest.mark.django_db
