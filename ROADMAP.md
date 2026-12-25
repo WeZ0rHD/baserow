@@ -91,4 +91,4 @@ reimplementer en code original (MIT). Statut : [ ] a faire, [x] fait et verifie.
 - [x] Projet relocalise vers `K:\DEV\Projects\baserow-full` (ORG-04, 2026-12-19)
 - [x] Passe de validation elargie (1358 passes) : echecs restants tries = artefacts OSS-only connus (types premium `ai`/`restricted` absents, semantique ownership premium) + 2 compteurs de requetes ajustes et documentes
 - [x] Ruff (backend) et ESLint (frontend) propres sur les fichiers du fork
-- [ ] CI de tests du fork : BLOCKED en attente de validation utilisateur (creation du fork GitHub + push de `oss-full`, puis enregistrement d'un runner self-hosted conforme a la regle RRX-07 ; aucun workflow ne sera pousse vers un runner heberge)
+- [x] CI de tests du fork (2026-12-25) : fork GitHub WeZ0rHD/baserow, branche oss-full poussee, runner self-hosted Windows X64 label baserow (north-romain-baserow, P:\apps\baserow-runner), workflow `.github/workflows/fork-ci.yml` (backend dev Docker + db/redis, 222 tests verts) - run verte : https://github.com/WeZ0rHD/baserow/actions/runs/51855068193
