@@ -1,6 +1,10 @@
 {
     "appAuthProviderTypes": {
-        "password": "E-mail et mot de passe"
+        "password": "E-mail et mot de passe",
+        "localBaserowPassword": "Courriel et mot de passe",
+        "openIdConnect": "OpenID Connect",
+        "invalidCredentials": "Courriel ou mot de passe invalide.",
+        "oidcLoginError": "La connexion unique a échoué. Veuillez réessayer."
     },
     "authProviderTypes": {
         "password": "E-mail et mot de passe"
@@ -1057,7 +1061,8 @@
         "protectedField": "Ce champ est protégé. Cliquez pour changer."
     },
     "userSourceType": {
-        "userCountSummary": "{count} utilisateurs ({lastUpdated})"
+        "userCountSummary": "{count} utilisateurs ({lastUpdated})",
+        "localBaserow": "Baserow local"
     },
     "colorPickerContext": {
         "pickColorPlaceholder": "Ou choisir une couleur prédéfinie"

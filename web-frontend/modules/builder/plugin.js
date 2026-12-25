@@ -29,6 +29,7 @@ import formDataStore from '@baserow/modules/builder/store/formData'
 import builderToast from '@baserow/modules/builder/store/builderToast'
 import { registerRealtimeEvents } from '@baserow/modules/builder/realtime'
 import {
+  AuthFormElementType,
   HeadingElementType,
   ImageElementType,
   FileElementType,
@@ -63,6 +64,11 @@ import {
   PublishBuilderJobType,
 } from '@baserow/modules/builder/jobTypes'
 import { BuilderApplicationType } from '@baserow/modules/builder/applicationTypes'
+import { LocalBaserowUserSourceType } from '@baserow/modules/builder/userSourceTypes'
+import {
+  LocalBaserowPasswordAppAuthProviderType,
+  OpenIdConnectAppAuthProviderType,
+} from '@baserow/modules/builder/appAuthProviderTypes'
 import { PublicSiteErrorPageType } from '@baserow/modules/builder/errorPageTypes'
 import {
   DataSourcesPageHeaderItemType,
@@ -232,10 +238,21 @@ export default defineNuxtPlugin({
 
     $registry.register('errorPage', new PublicSiteErrorPageType(context))
 
+    $registry.register('userSource', new LocalBaserowUserSourceType(context))
+    $registry.register(
+      'appAuthProvider',
+      new LocalBaserowPasswordAppAuthProviderType(context)
+    )
+    $registry.register(
+      'appAuthProvider',
+      new OpenIdConnectAppAuthProviderType(context)
+    )
+
     $registry.register('element', new HeadingElementType(context))
     $registry.register('element', new TextElementType(context))
     $registry.register('element', new ImageElementType(context))
     $registry.register('element', new FileElementType(context))
+    $registry.register('element', new AuthFormElementType(context))
     $registry.register('element', new IFrameElementType(context))
     $registry.register('element', new LinkElementType(context))
     $registry.register('element', new ButtonElementType(context))

@@ -1,6 +1,10 @@
 {
   "appAuthProviderTypes": {
-    "password": "Email & password"
+    "password": "Email & password",
+    "localBaserowPassword": "Email & password",
+    "openIdConnect": "OpenID Connect",
+    "invalidCredentials": "Invalid email or password.",
+    "oidcLoginError": "The single sign-on failed. Please try again."
   },
   "authProviderTypes": {
     "password": "Email & password"
@@ -1074,7 +1078,8 @@
     "cancelProtectedField": "Cancel change"
   },
   "userSourceType": {
-    "userCountSummary": "{count} users ({lastUpdated})"
+    "userCountSummary": "{count} users ({lastUpdated})",
+    "localBaserow": "Local Baserow"
   },
   "guidedTourStep": {
     "step": "{step} of {totalSteps}",

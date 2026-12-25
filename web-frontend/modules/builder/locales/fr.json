@@ -178,7 +178,9 @@
         "errorSchemaPropertyMissing": "Aucune propriété de schéma sélectionnée",
         "errorWorkflowActionInError": "Au moins une action est mal configurée",
         "errorCollectionFieldInError": "Au moins un champ est mal configuré",
-        "errorNavigateToPageMissing": "Propriété Naviguer vers manquante"
+        "errorNavigateToPageMissing": "Propriété Naviguer vers manquante",
+        "errorUserSourceMissing": "Sélectionnez une source d'utilisateurs pour ce formulaire de connexion.",
+        "errorUserSourceHasNoLoginOption": "Configurez une méthode d'authentification pour la source d'utilisateurs sélectionnée."
     },
     "elementMenu": {
         "moveDown": "Descendre",
@@ -747,7 +749,9 @@
         "defaultMessage": "Une erreur s'est produite lors du chargement des données de la page."
     },
     "authFormElementForm": {
-        "userSource": "Source d'utilisateur"
+        "userSource": "Source d'utilisateurs",
+        "loginButtonLabel": "Libellé du bouton de connexion",
+        "loginButtonLabelPlaceholder": "Saisissez un libellé..."
     },
     "formContainerElement": {
         "submitDeactivatedText": "Veuillez remplir tous les champs requis pour soumettre le formulaire",
@@ -1293,5 +1297,34 @@
         "serviceMisconfiguredMessage": "Veuillez vérifier la configuration.",
         "errorWorkflowActionDispatch": "L'action « {nom} » a échoué : ",
         "errorDataSourceDispatch": "Échec du chargement de « {name} » : "
+    },
+    "localBaserowUserSourceType": {
+        "notConfigured": "Non configuré"
+    },
+    "localBaserowUserSourceForm": {
+        "description": "Sélectionnez la table et les champs qui stockent les utilisateurs de l'application.",
+        "emailFieldLabel": "Champ courriel",
+        "emailFieldPlaceholder": "Sélectionnez un champ courriel",
+        "nameFieldLabel": "Champ nom",
+        "nameFieldPlaceholder": "Sélectionnez un champ nom",
+        "roleFieldLabel": "Champ rôle",
+        "roleFieldPlaceholder": "Sélectionnez un champ rôle",
+        "defaultRole": "Utiliser le rôle par défaut",
+        "noFields": "Aucun champ compatible"
+    },
+    "localBaserowPasswordAppAuthProviderForm": {
+        "passwordFieldLabel": "Champ mot de passe",
+        "noFields": "Aucun champ mot de passe compatible"
+    },
+    "openIdConnectAppAuthProviderForm": {
+        "nameLabel": "Nom du fournisseur",
+        "namePlaceholder": "SSO de l'entreprise",
+        "authorizationEndpointLabel": "Point de terminaison d'autorisation",
+        "tokenEndpointLabel": "Point de terminaison de jeton",
+        "userinfoEndpointLabel": "Point de terminaison des informations utilisateur",
+        "clientIdLabel": "Identifiant client",
+        "clientSecretLabel": "Secret client",
+        "clientSecretPlaceholder": "Laisser vide pour conserver le secret actuel",
+        "scopesLabel": "Portées"
     }
 }

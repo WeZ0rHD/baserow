@@ -10,6 +10,8 @@ import ImageElementForm from '@baserow/modules/builder/components/elements/compo
 import ImageElement from '@baserow/modules/builder/components/elements/components/ImageElement'
 import FileElementForm from '@baserow/modules/builder/components/elements/components/forms/general/FileElementForm'
 import FileElement from '@baserow/modules/builder/components/elements/components/FileElement'
+import AuthFormElement from '@baserow/modules/builder/components/elements/components/AuthFormElement.vue'
+import AuthFormElementForm from '@baserow/modules/builder/components/elements/components/forms/general/AuthFormElementForm.vue'
 import InputTextElement from '@baserow/modules/builder/components/elements/components/InputTextElement'
 import InputTextElementForm from '@baserow/modules/builder/components/elements/components/forms/general/InputTextElementForm'
 import TableElement from '@baserow/modules/builder/components/elements/components/TableElement'
@@ -38,7 +40,11 @@ import ColumnElementForm from '@baserow/modules/builder/components/elements/comp
 import DefaultStyleForm from '@baserow/modules/builder/components/elements/components/forms/style/DefaultStyleForm'
 import ButtonElement from '@baserow/modules/builder/components/elements/components/ButtonElement'
 import ButtonElementForm from '@baserow/modules/builder/components/elements/components/forms/general/ButtonElementForm'
-import { ClickEvent, SubmitEvent } from '@baserow/modules/builder/eventTypes'
+import {
+  AfterLoginEvent,
+  ClickEvent,
+  SubmitEvent,
+} from '@baserow/modules/builder/eventTypes'
 import RuntimeFormulaContext from '@baserow/modules/core/runtimeFormulaContext'
 import { resolveFormula } from '@baserow/modules/core/formula'
 import FormContainerElement from '@baserow/modules/builder/components/elements/components/FormContainerElement.vue'
@@ -2824,5 +2830,57 @@ export class MenuElementType extends ElementType {
 
   getDisplayName(element, applicationContext) {
     return this.name
+  }
+}
+
+export class AuthFormElementType extends ElementType {
+  static getType() {
+    return 'auth_form'
+  }
+
+  get name() {
+    return this.app.$i18n.t('elementType.authForm')
+  }
+
+  get description() {
+    return this.app.$i18n.t('elementType.authFormDescription')
+  }
+
+  get iconClass() {
+    return 'iconoir-log-in'
+  }
+
+  get component() {
+    return AuthFormElement
+  }
+
+  get generalFormComponent() {
+    return AuthFormElementForm
+  }
+
+  getEvents() {
+    return [new AfterLoginEvent({ app: this.app })]
+  }
+
+  getErrorMessage(element, applicationContext) {
+    const { builder } = applicationContext
+
+    if (!element.user_source_id) {
+      return this.app.$i18n.t('elementType.errorUserSourceMissing')
+    }
+    const userSource = this.app.$store.getters['userSource/getUserSourceById'](
+      builder,
+      element.user_source_id
+    )
+    if (!userSource) {
+      return this.app.$i18n.t('elementType.errorUserSourceMissing')
+    }
+    if (
+      !userSource.auth_providers ||
+      userSource.auth_providers.length === 0
+    ) {
+      return this.app.$i18n.t('elementType.errorUserSourceHasNoLoginOption')
+    }
+    return super.getErrorMessage(element, applicationContext)
   }
 }

@@ -219,7 +219,9 @@
     "errorIframeContentMissing": "Missing IFrame content",
     "errorNoMenuItem": "No menu item configured",
     "errorMenuItemInError": "At least one menu is misconfigured",
-    "errorSubMenuItemInError": "At least one sub menu is misconfigured"
+    "errorSubMenuItemInError": "At least one sub menu is misconfigured",
+    "errorUserSourceMissing": "Select a user source for this login form.",
+    "errorUserSourceHasNoLoginOption": "Configure an authentication method for the selected user source."
   },
   "addElementButton": {
     "label": "Element"
@@ -1158,5 +1160,46 @@
   "previewPublishGuidedTourStep": {
     "title": "Preview & Publish Your App",
     "content": "Click **Preview** to test your app privately. When ready, click **Publish** to share it with the public via a domain."
+  },
+  "localBaserowUserSourceType": {
+    "notConfigured": "Not configured"
+  },
+  "localBaserowUserSourceForm": {
+    "description": "Select the table and the fields that store the application users.",
+    "emailFieldLabel": "Email field",
+    "emailFieldPlaceholder": "Select an email field",
+    "nameFieldLabel": "Name field",
+    "nameFieldPlaceholder": "Select a name field",
+    "roleFieldLabel": "Role field",
+    "roleFieldPlaceholder": "Select a role field",
+    "defaultRole": "Use default role",
+    "noFields": "No compatible fields"
+  },
+  "localBaserowPasswordAppAuthProviderForm": {
+    "passwordFieldLabel": "Password field",
+    "noFields": "No compatible password fields"
+  },
+  "openIdConnectAppAuthProviderForm": {
+    "nameLabel": "Provider name",
+    "namePlaceholder": "Company SSO",
+    "authorizationEndpointLabel": "Authorization endpoint",
+    "tokenEndpointLabel": "Token endpoint",
+    "userinfoEndpointLabel": "User info endpoint",
+    "clientIdLabel": "Client ID",
+    "clientSecretLabel": "Client secret",
+    "clientSecretPlaceholder": "Leave empty to keep the current secret",
+    "scopesLabel": "Scopes"
+  },
+  "authFormElement": {
+    "email": "Email",
+    "emailPlaceholder": "Enter your email...",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password...",
+    "selectOrConfigureUserSourceFirst": "Select a user source to use this login form."
+  },
+  "authFormElementForm": {
+    "userSource": "User source",
+    "loginButtonLabel": "Login button label",
+    "loginButtonLabelPlaceholder": "Enter a label..."
   }
 }
