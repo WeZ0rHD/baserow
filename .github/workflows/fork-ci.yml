@@ -1,0 +1,53 @@
+name: Fork CI
+
+on:
+  push:
+    branches:
+      - oss-full
+  pull_request:
+    branches:
+      - oss-full
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Backend tests (OSS full)
+    runs-on: [self-hosted, Windows, X64, baserow]
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare Docker environment
+        shell: powershell
+        run: |
+          Copy-Item .env.docker-dev.example .env.docker-dev
+          $content = Get-Content .env.docker-dev
+          $content = $content -replace '^SECRET_KEY=.*', 'SECRET_KEY=ci-secret-key'
+          $content += 'POSTGRES_PORT=25432'
+          $content += 'DEBUG_REDIS_PORT=26379'
+          $content += 'BASEROW_OLLAMA_HOST=http://host.docker.internal:11434'
+          $content += 'BASEROW_OLLAMA_MODELS=qwen3:1.7b'
+          Set-Content -Path .env.docker-dev -Value $content -Encoding Ascii
+
+      - name: Build backend dev image
+        shell: powershell
+        run: docker compose --env-file .env.docker-dev -f docker-compose.yml -f docker-compose.dev.yml build backend
+
+      - name: Start dependencies
+        shell: powershell
+        run: docker compose --env-file .env.docker-dev -f docker-compose.yml -f docker-compose.dev.yml up -d db redis otel-collector
+
+      - name: Run backend test suites
+        shell: powershell
+        run: |
+          docker compose --env-file .env.docker-dev -f docker-compose.yml -f docker-compose.dev.yml run --rm --no-deps -e TEST_ENV_FILE=.env.testing-oss backend bash -c "cd /baserow/backend && pytest tests/baserow/core/assistant tests/baserow/core/sso tests/baserow/core/user_sources tests/baserow/core/app_auth_providers tests/baserow/api/user_sources tests/baserow/contrib/integrations/local_baserow/test_oidc_app_auth.py tests/baserow/contrib/builder/elements/test_column_element_type.py tests/baserow/contrib/builder/test_builder_application_type.py tests/baserow/contrib/database/mcp/test_mcp_table_tools.py -q"
+
+      - name: Cleanup
+        if: always()
+        shell: powershell
+        run: docker compose --env-file .env.docker-dev -f docker-compose.yml -f docker-compose.dev.yml down --remove-orphans
