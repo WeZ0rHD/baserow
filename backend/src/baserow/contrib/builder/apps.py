@@ -170,6 +170,7 @@ class BuilderConfig(AppConfig):
         )
 
         from .elements.element_types import (
+            AuthFormElementType,
             ButtonElementType,
             CheckboxElementType,
             ChoiceElementType,
@@ -203,6 +204,7 @@ class BuilderConfig(AppConfig):
         element_type_registry.register(LinkElementType())
         element_type_registry.register(ImageElementType())
         element_type_registry.register(FileElementType())
+        element_type_registry.register(AuthFormElementType())
         element_type_registry.register(InputTextElementType())
         element_type_registry.register(ColumnElementType())
         element_type_registry.register(ButtonElementType())

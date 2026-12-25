@@ -355,6 +355,8 @@ class LocalBaserowUserSourceType(UserSourceType):
         ):
             raise UserSourceImproperlyConfigured("The table doesn't exist.")
 
+        integration = integration.specific
+
         auth_providers = list(
             AppAuthProviderHandler.list_app_auth_providers_for_user_source(user_source)
         )

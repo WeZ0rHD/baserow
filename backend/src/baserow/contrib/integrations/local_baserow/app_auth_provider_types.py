@@ -1,7 +1,10 @@
 from typing import Any, Dict, Optional
+from urllib.parse import urljoin
 
+from django.conf import settings
 from django.contrib.auth.hashers import check_password
 from django.contrib.auth.models import AbstractUser
+from django.urls import include, path, reverse
 
 from rest_framework import exceptions, serializers
 
@@ -11,6 +14,7 @@ from baserow.contrib.database.fields.field_types import PasswordFieldType
 from baserow.contrib.database.fields.handler import FieldHandler
 from baserow.contrib.integrations.local_baserow.models import (
     LocalBaserowPasswordAppAuthProvider,
+    OpenIdConnectAppAuthProvider,
 )
 from baserow.core.app_auth_providers.auth_provider_types import AppAuthProviderType
 from baserow.core.app_auth_providers.types import AppAuthProviderTypeDict
@@ -201,3 +205,135 @@ class LocalBaserowPasswordAppAuthProviderType(AppAuthProviderType):
         raise exceptions.AuthenticationFailed(
             "Your credentials are invalid.", "invalid_credentials"
         )
+
+
+class OpenIdConnectAppAuthProviderType(AppAuthProviderType):
+    """
+    OpenID Connect authentication provider for application users. The users
+    authenticate on an external identity provider and are provisioned in the
+    user source of the application.
+    """
+
+    type = "openid_connect"
+    model_class = OpenIdConnectAppAuthProvider
+    compatible_user_source_types = ["local_baserow"]
+
+    allowed_fields = [
+        "name",
+        "authorization_endpoint",
+        "token_endpoint",
+        "userinfo_endpoint",
+        "client_id",
+        "client_secret",
+        "scopes",
+    ]
+    serializer_field_names = [
+        "name",
+        "authorization_endpoint",
+        "token_endpoint",
+        "userinfo_endpoint",
+        "client_id",
+        "client_secret",
+        "scopes",
+    ]
+    serializer_field_overrides = {
+        "name": serializers.CharField(
+            required=False,
+            allow_blank=True,
+            help_text="The name displayed for this authentication provider.",
+        ),
+        "authorization_endpoint": serializers.URLField(
+            required=True,
+            help_text="The URL to redirect the user to in order to start the login.",
+        ),
+        "token_endpoint": serializers.URLField(
+            required=True,
+            help_text="The URL used to exchange the authorization code for tokens.",
+        ),
+        "userinfo_endpoint": serializers.URLField(
+            required=True,
+            help_text="The URL used to fetch the user information.",
+        ),
+        "client_id": serializers.CharField(
+            required=True,
+            max_length=191,
+            help_text="The client id of the identity provider.",
+        ),
+        "client_secret": serializers.CharField(
+            required=True,
+            max_length=191,
+            write_only=True,
+            help_text="The client secret of the identity provider.",
+        ),
+        "scopes": serializers.CharField(
+            required=False,
+            allow_blank=True,
+            max_length=255,
+            help_text="The scopes requested to the identity provider.",
+        ),
+    }
+    public_serializer_field_names = ["name"]
+    public_serializer_field_overrides = {}
+
+    class SerializedDict(AppAuthProviderTypeDict):
+        id: int
+        type: str
+        domain: str
+        enabled: bool
+        name: str
+        authorization_endpoint: str
+        token_endpoint: str
+        userinfo_endpoint: str
+        client_id: str
+        client_secret: str
+        scopes: str
+
+    def is_configured(self, auth_provider: AuthProviderModelSubClass) -> bool:
+        return bool(
+            auth_provider.authorization_endpoint
+            and auth_provider.token_endpoint
+            and auth_provider.userinfo_endpoint
+            and auth_provider.client_id
+            and auth_provider.client_secret
+        )
+
+    def get_callback_url(self, instance: OpenIdConnectAppAuthProvider) -> str:
+        return urljoin(
+            settings.PUBLIC_BACKEND_URL,
+            reverse(
+                f"api:user_sources:sso_oidc_{self.type}:callback",
+                args=(instance.user_source.uid,),
+            ),
+        )
+
+    def get_api_urls(self):
+        from baserow.contrib.integrations.local_baserow.oidc_views import (
+            OpenIdConnectAppAuthCallbackView,
+            OpenIdConnectAppAuthLoginView,
+        )
+
+        urls = [
+            path(
+                "user-source/<str:user_source_uid>/sso/oidc/"
+                "<int:provider_id>/login/",
+                OpenIdConnectAppAuthLoginView.as_view(),
+                name="login",
+            ),
+            path(
+                "user-source/<str:user_source_uid>/sso/oidc/callback/",
+                OpenIdConnectAppAuthCallbackView.as_view(),
+                name="callback",
+            ),
+        ]
+        return [path("", include((urls, f"sso_oidc_{self.type}")))]
+
+    def get_pytest_params(self, pytest_data_fixture) -> dict[str, Any]:
+        return {
+            "name": "OIDC provider",
+            "authorization_endpoint": "https://idp.example.com/authorize",
+            "token_endpoint": "https://idp.example.com/token",
+            "userinfo_endpoint": "https://idp.example.com/userinfo",
+            "client_id": "client-id",
+            "client_secret": "client-secret",
+            "scopes": "openid email profile",
+        }

@@ -350,3 +350,40 @@ class LocalBaserowPasswordAppAuthProvider(AppAuthProvider):
         related_name="+",
         help_text="The field that contains the password of the application user.",
     )
+
+
+class OpenIdConnectAppAuthProvider(AppAuthProvider):
+    """
+    OpenID Connect authentication provider for application users. The provider
+    delegates the authentication to an external OIDC identity provider.
+    """
+
+    name = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        help_text="The name displayed for this authentication provider.",
+    )
+    authorization_endpoint = models.URLField(
+        max_length=2000,
+        help_text="The URL to redirect the user to in order to start the login.",
+    )
+    token_endpoint = models.URLField(
+        max_length=2000,
+        help_text="The URL used to exchange the authorization code for tokens.",
+    )
+    userinfo_endpoint = models.URLField(
+        max_length=2000,
+        help_text="The URL used to fetch the user information.",
+    )
+    client_id = models.CharField(
+        max_length=191, help_text="The client id of the identity provider."
+    )
+    client_secret = models.CharField(
+        max_length=191, help_text="The client secret of the identity provider."
+    )
+    scopes = models.CharField(
+        max_length=255,
+        default="openid email profile",
+        help_text="The scopes requested to the identity provider.",
+    )

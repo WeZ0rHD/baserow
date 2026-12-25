@@ -25,6 +25,7 @@ class IntegrationsConfig(AppConfig):
 
         from baserow.contrib.integrations.local_baserow.app_auth_provider_types import (
             LocalBaserowPasswordAppAuthProviderType,
+            OpenIdConnectAppAuthProviderType,
         )
         from baserow.contrib.integrations.local_baserow.user_source_types import (
             LocalBaserowUserSourceType,
@@ -38,6 +39,7 @@ class IntegrationsConfig(AppConfig):
         app_auth_provider_type_registry.register(
             LocalBaserowPasswordAppAuthProviderType()
         )
+        app_auth_provider_type_registry.register(OpenIdConnectAppAuthProviderType())
 
         from baserow.contrib.integrations.local_baserow.service_types import (
             LocalBaserowAggregateRowsUserServiceType,

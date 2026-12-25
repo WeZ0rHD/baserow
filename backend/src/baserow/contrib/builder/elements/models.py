@@ -1190,3 +1190,21 @@ class SimpleContainerElement(ContainerElement):
     """
     A simple container to group elements
     """
+
+
+class AuthFormElement(Element):
+    """
+    An element that renders the login form for a user source, allowing
+    application users to authenticate on public pages.
+    """
+
+    user_source = models.ForeignKey(
+        "core.UserSource",
+        null=True,
+        on_delete=SET_NULL,
+        help_text="The user source to authenticate the application users against.",
+    )
+    login_button_label = FormulaField(
+        help_text="The label of the login button.",
+        blank=True,
+    )

@@ -24,6 +24,7 @@ from django.db.models.functions import Cast
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
+from baserow.api.exceptions import RequestBodyValidationException
 from baserow.contrib.builder.api.elements.serializers import (
     ChoiceOptionSerializer,
     MenuItemSerializer,
@@ -41,6 +42,7 @@ from baserow.contrib.builder.elements.mixins import (
 )
 from baserow.contrib.builder.elements.models import (
     INPUT_TEXT_TYPES,
+    AuthFormElement,
     ButtonElement,
     CheckboxElement,
     ChoiceElement,
@@ -2716,3 +2718,103 @@ class MenuElementType(ElementType):
                 if new_formula is not None:
                     setattr(item, formula_field, new_formula)
                     yield item
+
+
+class AuthFormElementType(ElementType):
+    """
+    An element that displays a login form (and the configured single sign-on
+    options) for a user source on a public page.
+    """
+
+    type = "auth_form"
+    model_class = AuthFormElement
+    allowed_fields = ["user_source", "user_source_id", "login_button_label"]
+    serializer_field_names = ["user_source_id", "login_button_label"]
+    simple_formula_fields = ["login_button_label"]
+
+    class SerializedDict(ElementDict):
+        user_source_id: int
+        login_button_label: BaserowFormula
+
+    @property
+    def serializer_field_overrides(self):
+        from baserow.core.formula.serializers import FormulaSerializerField
+
+        overrides = {
+            "user_source_id": serializers.IntegerField(
+                allow_null=True,
+                default=None,
+                required=False,
+                help_text=AuthFormElement._meta.get_field("user_source").help_text,
+            ),
+            "login_button_label": FormulaSerializerField(
+                help_text=AuthFormElement._meta.get_field(
+                    "login_button_label"
+                ).help_text,
+                required=False,
+            ),
+        }
+        overrides.update(super().serializer_field_overrides)
+        return overrides
+
+    def prepare_value_for_db(
+        self, values: Dict, instance: Optional[AuthFormElement] = None
+    ):
+        if "user_source_id" in values:
+            from baserow.contrib.builder.pages.handler import PageHandler
+            from baserow.core.user_sources.handler import UserSourceHandler
+
+            user_source_id = values.pop("user_source_id")
+            if user_source_id is not None:
+                user_source = UserSourceHandler().get_user_source(user_source_id)
+                page = (
+                    PageHandler().get_page(instance.page_id)
+                    if instance
+                    else values["page"]
+                )
+
+                if page.builder_id != user_source.application_id:
+                    raise RequestBodyValidationException(
+                        {
+                            "user_source_id": [
+                                {
+                                    "detail": (
+                                        "The provided user source doesn't belong "
+                                        "to the same application."
+                                    ),
+                                    "code": "invalid_user_source",
+                                }
+                            ]
+                        }
+                    )
+                values["user_source"] = user_source
+            else:
+                values["user_source"] = None
+
+        return super().prepare_value_for_db(values, instance)
+
+    def deserialize_property(
+        self,
+        prop_name: str,
+        value: Any,
+        id_mapping: Dict[str, Any],
+        files_zip=None,
+        storage=None,
+        cache=None,
+        **kwargs,
+    ) -> Any:
+        if prop_name == "user_source_id" and value:
+            return id_mapping["user_sources"][value]
+
+        return super().deserialize_property(
+            prop_name,
+            value,
+            id_mapping,
+            files_zip=files_zip,
+            storage=storage,
+            cache=cache,
+            **kwargs,
+        )
+
+    def get_pytest_params(self, pytest_data_fixture):
+        return {"user_source_id": None}
