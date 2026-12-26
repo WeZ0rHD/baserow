@@ -131,3 +131,16 @@ class AssistantFeedbackSerializer(serializers.Serializer):
 
 class AssistantReindexSerializer(serializers.Serializer):
     workspace_id = serializers.IntegerField()
+
+
+ERROR_ASSISTANT_SCHEDULE_DOES_NOT_EXIST = (
+    "ERROR_ASSISTANT_SCHEDULE_DOES_NOT_EXIST",
+    HTTP_404_NOT_FOUND,
+    "The requested assistant schedule does not exist.",
+)
+
+ERROR_ASSISTANT_SCHEDULE_INVALID = (
+    "ERROR_ASSISTANT_SCHEDULE_INVALID",
+    HTTP_400_BAD_REQUEST,
+    "The assistant schedule is invalid.",
+)

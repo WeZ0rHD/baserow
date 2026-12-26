@@ -5,6 +5,10 @@ from celery_singleton import Singleton
 from baserow.config.celery import app
 
 from .action.tasks import cleanup_old_actions, setup_periodic_action_tasks
+from .assistant.tasks import (  # noqa: F401
+    run_due_assistant_schedules,
+    setup_periodic_assistant_schedule_tasks,
+)
 from .snapshots.tasks import delete_expired_snapshots
 from .telemetry.tasks import initialize_otel
 from .trash.tasks import (
