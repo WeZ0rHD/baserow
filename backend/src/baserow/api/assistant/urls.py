@@ -6,6 +6,11 @@ from .memory import (
     AssistantMemoryListView,
     AssistantMemoryView,
 )
+from .observability import (
+    AssistantChatExportView,
+    AssistantUsageView,
+    AssistantWorkspaceExportView,
+)
 from .schedules import (
     AssistantScheduleRunView,
     AssistantSchedulesView,
@@ -39,7 +44,14 @@ urlpatterns = [
         AssistantDocumentView.as_view(),
         name="documents_detail",
     ),
+    path("usage/", AssistantUsageView.as_view(), name="usage"),
+    path("export/", AssistantWorkspaceExportView.as_view(), name="export"),
     path("chat/", AssistantChatsView.as_view(), name="list"),
+    path(
+        "chat/<uuid:chat_uuid>/export/",
+        AssistantChatExportView.as_view(),
+        name="chat_export",
+    ),
     path(
         "chat/<uuid:chat_uuid>/messages/",
         AssistantChatView.as_view(),

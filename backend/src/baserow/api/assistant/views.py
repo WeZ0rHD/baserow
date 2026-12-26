@@ -96,6 +96,7 @@ def _stream_assistant_events(
     try:
         system_prompt = service.get_system_prompt(user, workspace)
         answer_parts: list[str] = []
+        usage: dict = {}
         for event in service.stream_answer(
             user,
             workspace,
@@ -105,6 +106,8 @@ def _stream_assistant_events(
             chat=chat,
             should_cancel=lambda: service.should_cancel(chat),
             tool_call_ids=tool_call_ids,
+            usage_out=usage,
+            operation="regenerate" if regenerate else "answer",
         ):
             if event.get("type") == "token":
                 answer_parts.append(event.get("content") or "")
@@ -126,17 +129,23 @@ def _stream_assistant_events(
             AssistantToolCall.objects.filter(id__in=tool_call_ids).order_by("id")
         )
         output_messages = [ai_message] if regenerate else [human_message, ai_message]
-        yield _sse(
-            {
-                "type": "done",
-                "operation": "regenerate" if regenerate else "send",
-                "chat": AssistantChatSerializer(chat).data,
-                "messages": AssistantChatMessageSerializer(
-                    output_messages, many=True
-                ).data,
-                "tool_calls": AssistantToolCallSerializer(tool_calls, many=True).data,
+        done_payload = {
+            "type": "done",
+            "operation": "regenerate" if regenerate else "send",
+            "chat": AssistantChatSerializer(chat).data,
+            "messages": AssistantChatMessageSerializer(
+                output_messages, many=True
+            ).data,
+            "tool_calls": AssistantToolCallSerializer(tool_calls, many=True).data,
+        }
+        if usage:
+            done_payload["usage"] = {
+                "prompt_tokens": usage.get("prompt_tokens", 0),
+                "completion_tokens": usage.get("completion_tokens", 0),
+                "total_tokens": usage.get("prompt_tokens", 0)
+                + usage.get("completion_tokens", 0),
             }
-        )
+        yield _sse(done_payload)
     except KumaCancelledError:
         yield _sse({"type": "cancelled"})
     except KumaError as exc:
