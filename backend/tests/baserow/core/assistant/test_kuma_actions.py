@@ -740,6 +740,8 @@ def test_cloud_dispatch_exposes_action_tools(data_fixture):
         "list_views",
         "list_rows",
         "semantic_search_rows",
+        "remember_fact",
+        "search_documents",
         "create_rows",
         "update_rows",
         "create_fields",
