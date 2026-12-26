@@ -24,7 +24,28 @@
         </a>
       </div>
     </div>
-    <div ref="scrollContainer" class="assistant__content">
+    <nav class="assistant__tabs" :aria-label="$t('assistantPanel.views.label')">
+      <button
+        v-for="view in views"
+        :key="view.key"
+        type="button"
+        :class="[
+          'assistant__tab',
+          { 'assistant__tab--active': activeView === view.key },
+        ]"
+        :title="$t(view.labelKey)"
+        :aria-label="$t(view.labelKey)"
+        :aria-pressed="activeView === view.key ? 'true' : 'false'"
+        @click="activeView = view.key"
+      >
+        <i :class="view.icon"></i>
+      </button>
+    </nav>
+    <div
+      v-if="activeView === 'chat'"
+      ref="scrollContainer"
+      class="assistant__content"
+    >
       <Alert v-if="errorMessage" type="error-primary">
         {{ errorMessage }}
       </Alert>
@@ -218,7 +239,25 @@
         </div>
       </template>
     </div>
-    <div class="assistant__footer">
+    <div v-else class="assistant__view">
+      <AssistantSchedulesPanel
+        v-if="activeView === 'schedules'"
+        :workspace="workspace"
+        @back="showChat"
+      />
+      <AssistantMemoryPanel
+        v-else-if="activeView === 'memory'"
+        :workspace="workspace"
+        @back="showChat"
+      />
+      <AssistantUsagePanel
+        v-else-if="activeView === 'usage'"
+        :workspace="workspace"
+        :current-chat-uuid="currentChat ? currentChat.uuid : null"
+        @back="showChat"
+      />
+    </div>
+    <div v-if="activeView === 'chat'" class="assistant__footer">
       <div class="assistant__model-row">
         <label class="assistant__model-label" for="kuma-model-select">
           {{ $t('assistantPanel.model') }}
@@ -276,6 +315,10 @@
 import MarkdownIt from 'markdown-it'
 import { mapGetters, mapActions } from 'vuex'
 
+import AssistantSchedulesPanel from '@baserow/modules/core/components/assistant/AssistantSchedulesPanel'
+import AssistantMemoryPanel from '@baserow/modules/core/components/assistant/AssistantMemoryPanel'
+import AssistantUsagePanel from '@baserow/modules/core/components/assistant/AssistantUsagePanel'
+
 const markdown = new MarkdownIt({
   html: false,
   linkify: true,
@@ -301,6 +344,11 @@ const ERROR_MESSAGES = {
 
 export default {
   name: 'AssistantPanel',
+  components: {
+    AssistantSchedulesPanel,
+    AssistantMemoryPanel,
+    AssistantUsagePanel,
+  },
   props: {
     workspace: {
       type: Object,
@@ -309,6 +357,7 @@ export default {
   },
   data() {
     return {
+      activeView: 'chat',
       message: '',
       errorMessage: '',
       copiedMessageId: null,
@@ -328,6 +377,30 @@ export default {
       isSending: 'assistant/isSending',
       isLoadingMessages: 'assistant/isLoadingMessages',
     }),
+    views() {
+      return [
+        {
+          key: 'chat',
+          icon: 'iconoir-message-text',
+          labelKey: 'assistantPanel.views.chat',
+        },
+        {
+          key: 'schedules',
+          icon: 'iconoir-calendar',
+          labelKey: 'assistantPanel.views.schedules',
+        },
+        {
+          key: 'memory',
+          icon: 'iconoir-brain',
+          labelKey: 'assistantPanel.views.memory',
+        },
+        {
+          key: 'usage',
+          icon: 'iconoir-stats-report',
+          labelKey: 'assistantPanel.views.usage',
+        },
+      ]
+    },
     currentChatTitle() {
       return this.currentChat?.title
     },
@@ -347,8 +420,14 @@ export default {
   watch: {
     workspace: {
       async handler() {
+        this.activeView = 'chat'
         await this.initialize()
       },
+    },
+    activeView(view) {
+      if (view === 'chat') {
+        this.$nextTick(this.scrollToBottom)
+      }
     },
     currentChat: {
       handler(chat, previousChat) {
@@ -439,6 +518,9 @@ export default {
     },
     close() {
       this.$bus.$emit('toggle-right-sidebar')
+    },
+    showChat() {
+      this.activeView = 'chat'
     },
     onModelChange(event) {
       this.actionSetSelectedModel(event.target.value)
@@ -587,6 +669,40 @@ export default {
   display: inline-flex;
   padding: 4px;
   color: inherit;
+}
+.assistant__tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #e4e4e7;
+}
+.assistant__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #71717a;
+  cursor: pointer;
+  font-size: 15px;
+}
+.assistant__tab:hover {
+  background: #f4f4f5;
+  color: #18181b;
+}
+.assistant__tab--active {
+  background: #e4e4e7;
+  color: #18181b;
+}
+.assistant__view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 .assistant__content {
   flex: 1;

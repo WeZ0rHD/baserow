@@ -15,6 +15,9 @@ import toastStoreModule from '../store/toast'
 import routeMountedStoreModule from '../store/routeMounted'
 import integrationStoreModule from '../store/integration'
 import assistantStoreModule from '../store/assistant'
+import assistantSchedulesStoreModule from '../store/assistantSchedules'
+import assistantMemoryStoreModule from '../store/assistantMemory'
+import assistantUsageStoreModule from '../store/assistantUsage'
 
 export default defineNuxtPlugin({
   name: 'create-store',
@@ -36,6 +39,9 @@ export default defineNuxtPlugin({
         toast: toastStoreModule,
         integration: integrationStoreModule,
         assistant: assistantStoreModule,
+        assistantSchedules: assistantSchedulesStoreModule,
+        assistantMemory: assistantMemoryStoreModule,
+        assistantUsage: assistantUsageStoreModule,
       },
     })
     nuxtApp.vueApp.use(store)
