@@ -131,3 +131,28 @@ class AssistantFeedbackSerializer(serializers.Serializer):
 
 class AssistantReindexSerializer(serializers.Serializer):
     workspace_id = serializers.IntegerField()
+
+
+ERROR_ASSISTANT_MEMORY_INVALID = (
+    "ERROR_ASSISTANT_MEMORY_INVALID",
+    HTTP_400_BAD_REQUEST,
+    "The assistant memory content is invalid.",
+)
+
+ERROR_ASSISTANT_MEMORY_DOES_NOT_EXIST = (
+    "ERROR_ASSISTANT_MEMORY_DOES_NOT_EXIST",
+    HTTP_404_NOT_FOUND,
+    "The requested assistant memory does not exist.",
+)
+
+ERROR_ASSISTANT_DOCUMENT_INVALID = (
+    "ERROR_ASSISTANT_DOCUMENT_INVALID",
+    HTTP_400_BAD_REQUEST,
+    "The assistant document is invalid or unsupported.",
+)
+
+ERROR_ASSISTANT_DOCUMENT_DOES_NOT_EXIST = (
+    "ERROR_ASSISTANT_DOCUMENT_DOES_NOT_EXIST",
+    HTTP_404_NOT_FOUND,
+    "The requested assistant document does not exist.",
+)

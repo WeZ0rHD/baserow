@@ -1053,3 +1053,81 @@ class AssistantChunk(models.Model):
         indexes = [
             models.Index(fields=["workspace", "table_id"]),
         ]
+
+
+class AssistantMemory(CreatedAndUpdatedOnMixin, models.Model):
+    """
+    A shared fact remembered by the Kuma assistant for a workspace. Memories
+    are visible to every member of the workspace.
+    """
+
+    SOURCE_MANUAL = "manual"
+    SOURCE_CHAT = "chat"
+
+    workspace = models.ForeignKey(
+        "core.Workspace",
+        on_delete=models.CASCADE,
+        related_name="assistant_memories",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="assistant_memories",
+    )
+    content = models.TextField()
+    source = models.CharField(max_length=32, default="manual")
+
+    class Meta:
+        ordering = ("id",)
+
+
+class AssistantDocument(CreatedAndUpdatedOnMixin, models.Model):
+    """
+    A text document uploaded to the workspace knowledge base for the Kuma
+    assistant document search.
+    """
+
+    workspace = models.ForeignKey(
+        "core.Workspace",
+        on_delete=models.CASCADE,
+        related_name="assistant_documents",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="assistant_documents",
+    )
+    name = models.CharField(max_length=255)
+    content = models.TextField()
+
+    class Meta:
+        ordering = ("-created_on",)
+
+
+class AssistantDocumentChunk(models.Model):
+    """
+    A chunk of an uploaded assistant document indexed in pgvector for the Kuma
+    document search tool. The pgvector `embedding_vec vector(768)` column is
+    managed outside the Django model state (created by migration and lazily
+    when needed) so that the test database setup, which syncs models without
+    migrations, works even when the pgvector extension is not created yet.
+    """
+
+    document = models.ForeignKey(
+        AssistantDocument,
+        on_delete=models.CASCADE,
+        related_name="chunks",
+    )
+    chunk_index = models.PositiveIntegerField()
+    content = models.TextField()
+    updated_on = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("document", "chunk_index")
+        indexes = [
+            models.Index(fields=["document"]),
+        ]

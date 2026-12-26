@@ -1,5 +1,11 @@
 from django.urls import path
 
+from .memory import (
+    AssistantDocumentsView,
+    AssistantDocumentView,
+    AssistantMemoryListView,
+    AssistantMemoryView,
+)
 from .views import (
     AssistantActionView,
     AssistantCancelView,
@@ -16,6 +22,18 @@ app_name = "baserow.api.assistant"
 urlpatterns = [
     path("models/", AssistantModelsView.as_view(), name="models"),
     path("index/", AssistantReindexView.as_view(), name="index"),
+    path("memory/", AssistantMemoryListView.as_view(), name="memory_list"),
+    path(
+        "memory/<int:memory_id>/",
+        AssistantMemoryView.as_view(),
+        name="memory_detail",
+    ),
+    path("documents/", AssistantDocumentsView.as_view(), name="documents_list"),
+    path(
+        "documents/<int:document_id>/",
+        AssistantDocumentView.as_view(),
+        name="documents_detail",
+    ),
     path("chat/", AssistantChatsView.as_view(), name="list"),
     path(
         "chat/<uuid:chat_uuid>/messages/",
