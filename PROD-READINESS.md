@@ -79,6 +79,14 @@ phase, les limites connues et les seules taches manuelles restantes.
 - Data sync Baserow : creation de table synced et synchronisation validees
   (cle primaire `id`, types, pagination, upsert, suppression) ; blocage des
   adresses privees contournable via `BASEROW_INTEGRATIONS_ALLOW_PRIVATE_ADDRESS=true`.
+  E2E reel apres corrections (processus avec
+  `BASEROW_INTEGRATIONS_ALLOW_PRIVATE_ADDRESS=1`, API reelle
+  `POST /api/database/data-sync/database/{id}/` -> 200, propriete `id`
+  `unique_primary=true` du premier coup) : sync 1 = 2 lignes creees (Notes +
+  date), puis mise a jour d'une ligne source + suppression + ajout -> sync 2
+  reflete exactement les 3 changements (2 lignes finales), sync 3 sans
+  changement OK ; le token n'apparait jamais dans les reponses API
+  (`GET`/`POST`).
 - GitHub / GitLab / HubSpot : enregistrement, creation de tables et gestion
   d'erreur d'authentification (401) verifiees avec de faux jetons ; une
   synchronisation reelle necessite de vrais comptes.
@@ -134,6 +142,14 @@ phase, les limites connues et les seules taches manuelles restantes.
   expose) ; retaper un secret dans l'edition le remplace.
 - `check --deploy` conserve 4 warnings de securite lies aux variables d'env
   de production et des warnings drf_spectacular preexistants.
+- 2 tests upstream lies au champ IA `ai_choice` echouent de facon preexistante
+  (`test_get_row_serializer_with_user_field_names`,
+  `test_serialize_group_by_metadata_on_all_fields_in_interesting_table`) :
+  limite deja documentee dans `ROADMAP.md` (pas de sortie choice avec options
+  de selection pour le champ IA).
+- Tests webhooks upstream utilisant le domaine `mydomain.com` : echouent dans
+  ce conteneur car ce domaine ne se resout pas dans le DNS local (validateur
+  d'URL inchange) ; non lies aux modifications.
 
 ## 4. Taches manuelles restantes
 
