@@ -35,6 +35,7 @@ from baserow.api.schemas import (
 )
 from baserow.api.trash.errors import ERROR_CANNOT_DELETE_ALREADY_DELETED_ITEM
 from baserow.api.user_files.errors import ERROR_FILE_SIZE_TOO_LARGE, ERROR_INVALID_FILE
+from baserow.api.exceptions import RequestBodyValidationException
 from baserow.api.utils import validate_data
 from baserow.api.workspaces.users.serializers import WorkspaceUserWorkspaceSerializer
 from baserow.core.action.registries import action_type_registry
@@ -871,8 +872,6 @@ class WorkspaceRolesView(APIView):
     )
     @map_exceptions({WorkspaceDoesNotExist: ERROR_GROUP_DOES_NOT_EXIST})
     def post(self, request, workspace_id: int):
-        from rest_framework.exceptions import ValidationError as DRFValidationError
-
         from baserow.core.models import WorkspaceRole
         from baserow.core.workspace_roles import WorkspaceRoleHandler
 
@@ -885,7 +884,7 @@ class WorkspaceRolesView(APIView):
         if WorkspaceRole.objects.filter(
             workspace=workspace, name=data["name"]
         ).exists():
-            raise DRFValidationError(
+            raise RequestBodyValidationException(
                 {"name": ["A role with this name already exists."]}
             )
         role = WorkspaceRoleHandler().create_role(
@@ -930,6 +929,7 @@ class WorkspaceRoleView(APIView):
         responses={200: WorkspaceRoleSerializer},
     )
     def patch(self, request, workspace_id: int, role_id: int):
+        from baserow.core.models import WorkspaceRole
         from baserow.core.workspace_roles import WorkspaceRoleHandler
 
         from .serializers import WorkspaceRoleAssignSerializer, WorkspaceRoleSerializer
@@ -941,6 +941,19 @@ class WorkspaceRoleView(APIView):
             partial=True,
             return_validated=True,
         )
+        new_name = data.get("name")
+        if (
+            new_name is not None
+            and new_name != role.name
+            and WorkspaceRole.objects.filter(
+                workspace=role.workspace, name=new_name
+            )
+            .exclude(pk=role.pk)
+            .exists()
+        ):
+            raise RequestBodyValidationException(
+                {"name": ["A role with this name already exists."]}
+            )
         role = WorkspaceRoleHandler().update_role(
             request.user,
             role,

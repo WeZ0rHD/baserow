@@ -4,6 +4,9 @@
     <p class="workspace-roles__description">
       {{ $t('workspaceRoles.description') }}
     </p>
+    <Alert v-if="errorMessage" type="error" class="margin-bottom-2">
+      {{ errorMessage }}
+    </Alert>
     <div class="workspace-roles__create margin-bottom-2">
       <FormInput
         v-model="newRoleName"
@@ -116,6 +119,7 @@ export default {
     return {
       roles: [],
       newRoleName: '',
+      errorMessage: '',
       creating: false,
       editingRoleId: null,
       editingPermissions: [],
@@ -137,14 +141,32 @@ export default {
     await this.fetchRoles()
   },
   methods: {
+    clearError() {
+      this.errorMessage = ''
+    },
+    handleError(error) {
+      if (error.handler?.hasRequestBodyValidationError?.()) {
+        const detail = error.handler.response?.data?.detail
+        if (detail && typeof detail === 'object' && detail.name) {
+          this.errorMessage = this.$t('workspaceRoles.errorDuplicateName')
+        } else if (detail && typeof detail === 'object' && detail.permissions) {
+          this.errorMessage = this.$t('workspaceRoles.errorInvalidPermissions')
+        } else {
+          this.errorMessage = this.$t('workspaceRoles.errorGeneric')
+        }
+        return
+      }
+      notifyIf(error, 'workspace')
+    },
     async fetchRoles() {
+      this.clearError()
       try {
         const { data } = await WorkspaceRoleService(this.$client).fetchAll(
           this.workspace.id
         )
         this.roles = data
       } catch (error) {
-        notifyIf(error, 'workspace')
+        this.handleError(error)
       }
     },
     async createRole() {
@@ -153,6 +175,7 @@ export default {
         return
       }
       this.creating = true
+      this.clearError()
       try {
         const { data } = await WorkspaceRoleService(this.$client).create(
           this.workspace.id,
@@ -161,12 +184,13 @@ export default {
         this.roles.push(data)
         this.newRoleName = ''
       } catch (error) {
-        notifyIf(error, 'workspace')
+        this.handleError(error)
       } finally {
         this.creating = false
       }
     },
     async deleteRole(role) {
+      this.clearError()
       try {
         await WorkspaceRoleService(this.$client).delete(
           this.workspace.id,
@@ -174,10 +198,11 @@ export default {
         )
         this.roles = this.roles.filter((item) => item.id !== role.id)
       } catch (error) {
-        notifyIf(error, 'workspace')
+        this.handleError(error)
       }
     },
     async assignRole(role, userId) {
+      this.clearError()
       try {
         await WorkspaceRoleService(this.$client).assign(
           this.workspace.id,
@@ -185,7 +210,7 @@ export default {
           userId
         )
       } catch (error) {
-        notifyIf(error, 'workspace')
+        this.handleError(error)
       }
     },
     startEditing(role) {
@@ -208,6 +233,7 @@ export default {
     },
     async saveRole(role) {
       const permissions = this.editingPermissions
+      this.clearError()
       try {
         const { data } = await WorkspaceRoleService(this.$client).update(
           this.workspace.id,
@@ -222,7 +248,7 @@ export default {
         this.editingPermissions = []
         this.newPermission = ''
       } catch (error) {
-        notifyIf(error, 'workspace')
+        this.handleError(error)
       }
     },
   },

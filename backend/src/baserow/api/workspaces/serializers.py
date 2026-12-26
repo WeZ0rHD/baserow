@@ -74,6 +74,13 @@ class ActionSerializer(serializers.ModelSerializer):
 
 
 class WorkspaceRoleSerializer(serializers.ModelSerializer):
+    permissions = serializers.ListField(
+        child=serializers.CharField(allow_blank=False, trim_whitespace=True),
+        required=False,
+        allow_null=True,
+        help_text="The list of operation type permissions allowed by this role.",
+    )
+
     class Meta:
         model = WorkspaceRole
         fields = ("id", "name", "permissions", "order")

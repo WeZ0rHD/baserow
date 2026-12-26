@@ -627,7 +627,10 @@
     "save": "Save",
     "delete": "Delete",
     "assignTo": "Assign to...",
-    "empty": "No custom role yet."
+    "empty": "No custom role yet.",
+    "errorDuplicateName": "A role with this name already exists.",
+    "errorInvalidPermissions": "One or more permissions are invalid. Check the permission names and try again.",
+    "errorGeneric": "The action could not be completed."
   },
   "auditLogs": {
     "title": "Audit logs",

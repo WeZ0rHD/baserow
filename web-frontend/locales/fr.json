@@ -617,7 +617,10 @@
         "save": "Enregistrer",
         "delete": "Supprimer",
         "assignTo": "Assigner à...",
-        "empty": "Aucun rôle personnalisé pour le moment."
+        "empty": "Aucun rôle personnalisé pour le moment.",
+        "errorDuplicateName": "Un rôle porte déjà ce nom.",
+        "errorInvalidPermissions": "Une ou plusieurs permissions sont invalides. Vérifiez les noms des permissions puis réessayez.",
+        "errorGeneric": "L'action n'a pas pu être réalisée."
     },
     "auditLogs": {
         "title": "Journaux d'audit",
