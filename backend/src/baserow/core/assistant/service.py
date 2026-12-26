@@ -1514,6 +1514,7 @@ class KumaService:
             raise KumaToolCallNotFound() from exc
         return chat, tool_call
 
+    @transaction.atomic
     def confirm_tool_call(
         self, user, chat_uuid, tool_call_id: int
     ) -> AssistantToolCall:
@@ -1663,6 +1664,7 @@ class KumaService:
         tool_call.save(update_fields=["status", "updated_on"])
         return tool_call
 
+    @transaction.atomic
     def undo_tool_call(self, user, chat_uuid, tool_call_id: int) -> AssistantToolCall:
         from baserow.contrib.database.mcp import services as mcp
 

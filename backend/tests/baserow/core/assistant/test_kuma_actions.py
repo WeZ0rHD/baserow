@@ -791,3 +791,38 @@ def test_cloud_dispatch_exposes_action_tools(data_fixture):
         "create_database_schema",
     ):
         assert name in system_prompt
+
+@pytest.mark.django_db(transaction=True)
+def test_create_fields_undo_works_without_outer_transaction(data_fixture):
+    from baserow.contrib.database.mcp import services as mcp
+
+    user = data_fixture.create_user()
+    workspace = data_fixture.create_workspace(user=user)
+    database = data_fixture.create_database_application(user=user, workspace=workspace)
+    table, _, _ = data_fixture.build_table(
+        user=user,
+        database=database,
+        name="Tasks",
+        columns=[("Name", "text")],
+        rows=[],
+    )
+    service = KumaService()
+    chat = service.create_chat(user, workspace)
+    result, _ = service.run_tool_call(
+        user,
+        workspace,
+        chat,
+        "create_fields",
+        {"table_id": table.id, "fields": [{"name": "Budget", "type": "number"}]},
+    )
+    action_id = result["action_id"]
+    confirmed = service.confirm_tool_call(user, chat.uuid, action_id)
+    assert confirmed.status == "confirmed"
+    assert "Budget" in [
+        field["name"] for field in mcp.list_fields(user, workspace, table.id)
+    ]
+    undone = service.undo_tool_call(user, chat.uuid, action_id)
+    assert undone.status == "undone"
+    assert "Budget" not in [
+        field["name"] for field in mcp.list_fields(user, workspace, table.id)
+    ]
