@@ -285,8 +285,13 @@ export default (client) => {
       const formData = new FormData()
       formData.append('workspace_id', workspaceId)
       formData.append('file', file)
-      // axios lets the browser set the multipart boundary for FormData.
-      return client.post('/assistant/documents/', formData)
+      // Override the client's JSON default content type so axios sends
+      // multipart/form-data with the boundary expected by DRF.
+      return client.post('/assistant/documents/', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
     },
     deleteDocument(documentId) {
       return client.delete(`/assistant/documents/${documentId}/`)
