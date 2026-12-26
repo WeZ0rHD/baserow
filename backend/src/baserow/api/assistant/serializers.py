@@ -42,7 +42,7 @@ ERROR_ASSISTANT_PROVIDER_ERROR = (
 class AssistantChatSerializer(serializers.ModelSerializer):
     class Meta:
         model = AssistantChat
-        fields = ("uuid", "title", "created_on", "updated_on")
+        fields = ("uuid", "title", "model", "created_on", "updated_on")
 
 
 class AssistantChatMessageSerializer(serializers.ModelSerializer):
@@ -62,8 +62,19 @@ class AssistantChatCreateSerializer(serializers.Serializer):
     )
 
 
+class AssistantModelsQuerySerializer(serializers.Serializer):
+    workspace_id = serializers.IntegerField()
+
+
 class AssistantSendMessageSerializer(serializers.Serializer):
     message = serializers.CharField(required=True, allow_blank=False)
+    model = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        max_length=191,
+        default=None,
+    )
 
     def validate_message(self, value):
         if not value.strip():

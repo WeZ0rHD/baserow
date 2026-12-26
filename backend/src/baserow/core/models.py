@@ -959,6 +959,12 @@ class AssistantChat(CreatedAndUpdatedOnMixin, models.Model):
         related_name="assistant_chats",
     )
     title = models.CharField(max_length=255, blank=True, default="")
+    model = models.CharField(
+        max_length=191,
+        blank=True,
+        default="",
+        help_text="The Ollama model used for this chat.",
+    )
 
 
 class AssistantChatMessage(CreatedAndUpdatedOnMixin, models.Model):
