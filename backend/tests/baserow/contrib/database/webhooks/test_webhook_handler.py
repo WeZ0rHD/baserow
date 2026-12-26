@@ -413,3 +413,25 @@ def test_clean_webhook_calls(data_fixture):
         ).count()
         == 0
     )
+
+
+@pytest.mark.django_db
+@responses.activate
+def test_trigger_test_call_signs_payload_when_secret_is_set(data_fixture):
+    from baserow.contrib.database.webhooks.tasks import sign_payload
+
+    user = data_fixture.create_user()
+    table = data_fixture.create_database_table(user=user)
+    responses.add(responses.POST, "http://localhost", json={}, status=200)
+
+    request, response = WebhookHandler().trigger_test_call(
+        user=user,
+        table=table,
+        event_type="rows.created",
+        request_method="POST",
+        url="http://localhost",
+        secret="my-secret",
+    )
+    assert response.ok
+    body = json.loads(request.body)
+    assert request.headers["X-Baserow-Signature"] == sign_payload(body, "my-secret")

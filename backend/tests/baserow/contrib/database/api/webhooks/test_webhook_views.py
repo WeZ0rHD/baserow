@@ -1,3 +1,5 @@
+import json
+
 from django.shortcuts import reverse
 from django.test.utils import override_settings
 
@@ -453,6 +455,7 @@ def test_update_webhook(api_client, data_fixture):
         format="json",
         HTTP_AUTHORIZATION=f"JWT {jwt_token}",
     )
+    print("DEBUG_PATCH_RESPONSE", response.status_code, response.json())
     assert response.status_code == HTTP_200_OK
     response_json = response.json()
     assert response_json["id"] == webhook.id
@@ -712,3 +715,77 @@ def test_can_query_private_http_addresses_when_env_var_on(api_client, data_fixtu
         HTTP_AUTHORIZATION=f"JWT {jwt_token}",
     )
     assert response.status_code == HTTP_200_OK, response_json
+
+
+@pytest.mark.django_db
+def test_update_webhook_without_secret_preserves_the_stored_secret(
+    api_client, data_fixture
+):
+    user, jwt_token = data_fixture.create_user_and_token()
+    table = data_fixture.create_database_table(user=user)
+    webhook = data_fixture.create_table_webhook(
+        table=table, name="Initial", secret="my-secret"
+    )
+    url = reverse("api:database:webhooks:item", kwargs={"webhook_id": webhook.id})
+
+    response = api_client.patch(
+        url,
+        {"name": "Renamed"},
+        format="json",
+        HTTP_AUTHORIZATION=f"JWT {jwt_token}",
+    )
+    assert response.status_code == HTTP_200_OK
+    assert response.json()["name"] == "Renamed"
+    assert response.json()["has_secret"] is True
+    webhook.refresh_from_db()
+    assert webhook.secret == "my-secret"
+
+    response = api_client.patch(
+        url,
+        {"secret": "new-secret"},
+        format="json",
+        HTTP_AUTHORIZATION=f"JWT {jwt_token}",
+    )
+    assert response.status_code == HTTP_200_OK
+    assert response.json()["has_secret"] is True
+    webhook.refresh_from_db()
+    assert webhook.secret == "new-secret"
+
+    response = api_client.patch(
+        url,
+        {"secret": ""},
+        format="json",
+        HTTP_AUTHORIZATION=f"JWT {jwt_token}",
+    )
+    assert response.status_code == HTTP_200_OK
+    assert response.json()["has_secret"] is False
+    webhook.refresh_from_db()
+    assert not webhook.secret
+
+
+@pytest.mark.django_db
+@responses.activate
+@override_settings(DEBUG=True)
+def test_trigger_test_call_signs_payload_when_secret_is_provided(
+    api_client, data_fixture
+):
+    from baserow.contrib.database.webhooks.tasks import sign_payload
+
+    user, jwt_token = data_fixture.create_user_and_token()
+    table = data_fixture.create_database_table(user=user)
+    responses.add(responses.POST, "http://baserow.io", json={}, status=200)
+
+    response = api_client.post(
+        reverse("api:database:webhooks:test", kwargs={"table_id": table.id}),
+        {
+            "url": "http://baserow.io",
+            "event_type": "rows.created",
+            "secret": "my-secret",
+        },
+        format="json",
+        HTTP_AUTHORIZATION=f"JWT {jwt_token}",
+    )
+    assert response.status_code == HTTP_200_OK
+    assert "X-Baserow-Signature" in response.json()["request"]
+    body = json.loads(responses.calls[0].request.body)
+    assert sign_payload(body, "my-secret") in response.json()["request"]

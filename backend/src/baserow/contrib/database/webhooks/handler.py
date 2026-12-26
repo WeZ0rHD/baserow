@@ -489,6 +489,7 @@ class WebhookHandler:
             "request_method",
             "name",
             "include_all_events",
+            "secret",
         ]
         values = extract_allowed(kwargs, allowed_fields)
         webhook = TableWebhook(table=table, **values)  # Must not be saved.
@@ -501,6 +502,9 @@ class WebhookHandler:
         payload = event.get_test_call_payload(table, model, event_id, webhook)
         headers.update(self.get_headers(event_type, event_id))
 
+        from baserow.contrib.database.webhooks.tasks import add_signature_header
+
+        headers = add_signature_header(headers, payload, webhook.secret)
         return self.make_request(webhook.request_method, webhook.url, headers, payload)
 
     def format_request(self, request: PreparedRequest) -> str:

@@ -551,6 +551,11 @@ export default {
     getFormValues() {
       const values = form.methods.getFormValues.call(this)
       values.headers = this.prepareHeaders(this.headers)
+      // An empty secret field must not be submitted, otherwise updating a
+      // webhook would overwrite its stored signing secret with an empty value.
+      if (!values.secret) {
+        delete values.secret
+      }
       return values
     },
     openTestModal() {

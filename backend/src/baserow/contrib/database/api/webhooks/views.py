@@ -205,6 +205,15 @@ class TableWebhookView(APIView):
             webhook_id,
             base_queryset=TableWebhook.objects.select_for_update(of=("self",)),
         )
+        # The serializer renders defaults for omitted fields. Only forward the
+        # fields that were actually submitted so that a partial update (for
+        # example renaming a webhook) does not clear omitted values like the
+        # signing secret.
+        if hasattr(request.data, "keys"):
+            submitted_fields = set(request.data.keys())
+            data = {
+                key: value for key, value in data.items() if key in submitted_fields
+            }
         webhook = action_type_registry.get(UpdateWebhookActionType.type).do(
             user=request.user, webhook=webhook, **data
         )

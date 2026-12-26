@@ -251,6 +251,14 @@ class TableWebhookTestCallRequestSerializer(serializers.ModelSerializer):
         validators=[url_validation],
         help_text="The URL that must be called when the webhook is triggered.",
     )
+    secret = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        max_length=200,
+        help_text="When set, the test payload is signed with this secret and the "
+        "signature is sent in the X-Baserow-Signature header.",
+    )
 
     class Meta:
         model = TableWebhook
@@ -260,6 +268,7 @@ class TableWebhookTestCallRequestSerializer(serializers.ModelSerializer):
             "request_method",
             "headers",
             "use_user_field_names",
+            "secret",
         )
 
 
