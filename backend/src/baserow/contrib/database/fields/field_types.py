@@ -1593,6 +1593,24 @@ class CreatedOnLastModifiedBaseFieldType(ReadOnlyFieldType, DateFieldType):
     can_be_in_form_view = False
     field_data_is_derived_from_attrs = True
 
+    # These fields are derived from a timestamp column and have no date
+    # dependency configuration of their own (those fields only exist on
+    # DateField). Excluding them keeps the generated serializers and the
+    # OpenAPI schema valid for created_on/last_modified fields.
+    allowed_fields = [
+        field
+        for field in DateFieldType.allowed_fields
+        if field not in ("date_dependency_field_id", "date_dependency_days")
+    ]
+    serializer_field_names = [
+        field
+        for field in DateFieldType.serializer_field_names
+        if field not in ("date_dependency_field_id", "date_dependency_days")
+    ]
+    request_serializer_field_names = serializer_field_names + [
+        "date_force_timezone_offset",
+    ]
+
     source_field_name = None
     model_field_class = SyncedDateTimeField
     model_field_kwargs = {}

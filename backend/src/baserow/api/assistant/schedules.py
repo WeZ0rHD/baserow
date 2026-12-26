@@ -135,6 +135,7 @@ class AssistantScheduleRunView(APIView):
         tags=["Assistant"],
         operation_id="run_assistant_schedule",
         description="Runs an assistant schedule immediately.",
+        request=None,
         responses={200: AssistantScheduleSerializer},
     )
     @map_exceptions(

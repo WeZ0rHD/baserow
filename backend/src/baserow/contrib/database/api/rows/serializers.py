@@ -441,6 +441,12 @@ def get_example_row_metadata_serializer() -> serializers.Serializer:
 
     metadata_types: List[RowMetadataType] = row_metadata_registry.get_all()
 
+    if not metadata_types:
+        # No row metadata provider is registered (for example in OSS-only
+        # builds). Fall back to a free-form object so that serializers and the
+        # generated OpenAPI schema remain valid.
+        return serializers.DictField
+
     fields = {}
     for metadata_type in metadata_types:
         fields[metadata_type.type] = metadata_type.get_example_serializer_field()

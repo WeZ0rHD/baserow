@@ -287,3 +287,20 @@ def test_created_on_and_update_on_values_are_consistent_when_a_row_is_created_or
     assert row.created_on != row.updated_on
     assert getattr(row, f"field_{created_on_field_date.id}") == row.created_on
     assert getattr(row, f"field_{updated_on_field_datetime.id}") == row.updated_on
+
+def test_created_on_and_last_modified_do_not_expose_date_dependency_fields():
+    from baserow.contrib.database.fields.registries import field_type_registry
+
+    date_type = field_type_registry.get("date")
+    for type_name in ("created_on", "last_modified"):
+        field_type = field_type_registry.get(type_name)
+        for attr in (
+            "allowed_fields",
+            "serializer_field_names",
+            "request_serializer_field_names",
+        ):
+            values = getattr(field_type, attr)
+            assert "date_dependency_field_id" not in values, (type_name, attr)
+            assert "date_dependency_days" not in values, (type_name, attr)
+    assert "date_dependency_field_id" in date_type.serializer_field_names
+    assert "date_dependency_days" in date_type.allowed_fields

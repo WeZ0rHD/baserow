@@ -663,3 +663,23 @@ def test_get_table_serializer_single_select_default(data_fixture):
     serializer_instance = serializer_class(data={"status": None})
     assert serializer_instance.is_valid()
     assert serializer_instance.data["status"] is None
+
+def test_example_row_metadata_serializer_falls_back_when_registry_is_empty():
+    from unittest.mock import patch
+
+    from rest_framework import serializers as drf_serializers
+
+    from baserow.contrib.database.api.rows.serializers import (
+        get_example_multiple_rows_metadata_serializer,
+        get_example_row_metadata_serializer,
+    )
+
+    with patch(
+        "baserow.contrib.database.api.rows.serializers.row_metadata_registry"
+    ) as registry:
+        registry.get_all.return_value = []
+        per_row = get_example_row_metadata_serializer()
+        assert issubclass(per_row, drf_serializers.DictField)
+        multiple = get_example_multiple_rows_metadata_serializer()
+        assert isinstance(multiple, drf_serializers.DictField)
+        assert isinstance(multiple.child, drf_serializers.DictField)

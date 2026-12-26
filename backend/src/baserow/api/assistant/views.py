@@ -399,6 +399,7 @@ class AssistantActionView(APIView):
             "Confirms, rejects or undoes a proposed Kuma write action "
             "(action = confirm | reject | undo)."
         ),
+        request=None,
         responses={200: AssistantToolCallSerializer},
     )
     @map_exceptions(
@@ -429,6 +430,7 @@ class AssistantCancelView(APIView):
         tags=["Assistant"],
         operation_id="cancel_assistant_message",
         description="Requests cancellation of the current Kuma answer.",
+        request=None,
         responses={204: None},
     )
     @map_exceptions(
