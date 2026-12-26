@@ -38,20 +38,27 @@
           :class="[
             'assistant__message',
             `assistant__message--${chatMessage.role}`,
+            { 'assistant__message--pending': chatMessage.streaming },
           ]"
         >
-          <div class="assistant__message-content">
-            {{ chatMessage.content }}
-          </div>
-        </div>
-        <div
-          v-if="isSending"
-          class="assistant__message assistant__message--ai assistant__message--pending"
-        >
-          <div class="assistant__message-content">
+          <div
+            v-if="chatMessage.streaming && !chatMessage.content"
+            class="assistant__message-content"
+          >
             <i class="iconoir-sparks"></i>
-            {{ $t('assistantPanel.thinking') }}
+            {{
+              chatMessage.toolActive
+                ? $t('assistantPanel.searchingWorkspace')
+                : $t('assistantPanel.thinking')
+            }}
           </div>
+          <!-- eslint-disable vue/no-v-html -->
+          <div
+            v-else
+            class="assistant__message-content assistant__message-content--markdown"
+            v-html="renderMarkdown(chatMessage.content)"
+          ></div>
+          <!-- eslint-enable vue/no-v-html -->
         </div>
       </template>
       <template v-else>
@@ -86,6 +93,26 @@
       </template>
     </div>
     <div class="assistant__footer">
+      <div class="assistant__model-row">
+        <label class="assistant__model-label" for="kuma-model-select">
+          {{ $t('assistantPanel.model') }}
+        </label>
+        <select
+          id="kuma-model-select"
+          class="assistant__model-select"
+          :value="selectedModel"
+          :disabled="isSending || !modelOptions.length"
+          @change="onModelChange"
+        >
+          <option
+            v-for="model in modelOptions"
+            :key="model"
+            :value="model"
+          >
+            {{ model }}
+          </option>
+        </select>
+      </div>
       <form @submit.prevent="send">
         <textarea
           v-model="message"
@@ -112,7 +139,24 @@
 </template>
 
 <script>
+import MarkdownIt from 'markdown-it'
 import { mapGetters, mapActions } from 'vuex'
+
+const markdown = new MarkdownIt({
+  html: false,
+  linkify: true,
+  breaks: true,
+})
+const defaultLinkOpen =
+  markdown.renderer.rules.link_open ||
+  function (tokens, idx, options, env, self) {
+    return self.renderToken(tokens, idx, options)
+  }
+markdown.renderer.rules.link_open = function (tokens, idx, options, env, self) {
+  tokens[idx].attrSet('target', '_blank')
+  tokens[idx].attrSet('rel', 'noopener noreferrer')
+  return defaultLinkOpen(tokens, idx, options, env, self)
+}
 
 const ERROR_MESSAGES = {
   ERROR_ASSISTANT_UNAVAILABLE: 'assistantPanel.errorUnavailable',
@@ -139,11 +183,26 @@ export default {
       chats: 'assistant/chats',
       currentChat: 'assistant/currentChat',
       messages: 'assistant/messages',
+      models: 'assistant/models',
+      defaultModel: 'assistant/defaultModel',
+      selectedModel: 'assistant/selectedModel',
       isSending: 'assistant/isSending',
       isLoadingMessages: 'assistant/isLoadingMessages',
     }),
     currentChatTitle() {
       return this.currentChat?.title
+    },
+    modelOptions() {
+      if (this.models.length) {
+        return this.models
+      }
+      if (this.selectedModel) {
+        return [this.selectedModel]
+      }
+      if (this.defaultModel) {
+        return [this.defaultModel]
+      }
+      return []
     },
   },
   watch: {
@@ -165,12 +224,17 @@ export default {
   methods: {
     ...mapActions({
       actionFetchChats: 'assistant/fetchChats',
+      actionFetchModels: 'assistant/fetchModels',
       actionSelectChat: 'assistant/selectChat',
       actionStartNewChat: 'assistant/startNewChat',
-      actionSendMessage: 'assistant/sendMessage',
+      actionSetSelectedModel: 'assistant/setSelectedModel',
+      actionSendMessageStreaming: 'assistant/sendMessageStreaming',
       actionDeleteChat: 'assistant/deleteChat',
       actionReset: 'assistant/reset',
     }),
+    renderMarkdown(content) {
+      return markdown.render(content || '')
+    },
     async initialize() {
       this.errorMessage = ''
       this.actionReset()
@@ -178,6 +242,12 @@ export default {
         await this.actionFetchChats({ workspace: this.workspace })
       } catch (error) {
         this.handleAssistantError(error)
+      }
+      try {
+        await this.actionFetchModels({ workspace: this.workspace })
+      } catch (error) {
+        // The chat remains usable with the default model; the model list is
+        // optional when Ollama is temporarily unavailable.
       }
     },
     handleAssistantError(error) {
@@ -197,9 +267,12 @@ export default {
     close() {
       this.$bus.$emit('toggle-right-sidebar')
     },
+    onModelChange(event) {
+      this.actionSetSelectedModel(event.target.value)
+    },
     async startNewChat() {
       this.errorMessage = ''
-      this.actionStartNewChat()
+      await this.actionStartNewChat()
     },
     async selectChat(chat) {
       this.errorMessage = ''
@@ -225,9 +298,11 @@ export default {
       this.errorMessage = ''
       this.message = ''
       try {
-        await this.actionSendMessage({
+        await this.actionSendMessageStreaming({
           workspace: this.workspace,
           message: content,
+          baseUrl: this.$config.public.publicBackendUrl,
+          token: this.$store.getters['auth/token'],
         })
       } catch (error) {
         this.handleAssistantError(error)
@@ -299,9 +374,48 @@ export default {
   word-break: break-word;
   line-height: 1.45;
 }
+.assistant__message-content--markdown {
+  white-space: normal;
+}
+.assistant__message-content--markdown :deep(p) {
+  margin: 0 0 8px;
+}
+.assistant__message-content--markdown :deep(p:last-child) {
+  margin-bottom: 0;
+}
+.assistant__message-content--markdown :deep(ul),
+.assistant__message-content--markdown :deep(ol) {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+.assistant__message-content--markdown :deep(code) {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.08);
+  font-size: 12px;
+}
+.assistant__message-content--markdown :deep(pre) {
+  margin: 8px 0;
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+  white-space: pre;
+}
+.assistant__message-content--markdown :deep(pre code) {
+  padding: 0;
+  background: transparent;
+}
+.assistant__message-content--markdown :deep(a) {
+  text-decoration: underline;
+}
 .assistant__message--human .assistant__message-content {
   background: #1d4ed8;
   color: #fff;
+}
+.assistant__message--human .assistant__message-content--markdown :deep(code),
+.assistant__message--human .assistant__message-content--markdown :deep(pre) {
+  background: rgba(255, 255, 255, 0.18);
 }
 .assistant__message--ai .assistant__message-content {
   background: #f4f4f5;
@@ -358,6 +472,26 @@ export default {
 .assistant__footer {
   padding: 12px 16px;
   border-top: 1px solid #e4e4e7;
+}
+.assistant__model-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.assistant__model-label {
+  font-size: 12px;
+  color: #52525b;
+  white-space: nowrap;
+}
+.assistant__model-select {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 12px;
 }
 .assistant__input {
   width: 100%;

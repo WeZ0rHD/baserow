@@ -1169,7 +1169,7 @@
   "assistantPanel": {
     "title": "Kuma",
     "welcomeTitle": "Hi, I'm Kuma",
-    "welcomeMessage": "Ask me anything about Baserow or your workspace. Your messages are processed by your local Ollama instance.",
+    "welcomeMessage": "Ask me anything about Baserow or your workspace. I can inspect your databases, tables and rows (read-only) through your local Ollama instance.",
     "placeholder": "Ask Kuma a question...",
     "send": "Send",
     "newChat": "New chat",
@@ -1181,6 +1181,8 @@
     "errorGeneric": "The assistant request failed. Please try again.",
     "errorUnavailable": "The local Ollama server cannot be reached.",
     "errorNoModel": "No Ollama model is installed or configured.",
-    "errorProvider": "Ollama returned an invalid response."
+    "errorProvider": "Ollama returned an invalid response.",
+    "model": "Model",
+    "searchingWorkspace": "Searching the workspace..."
   }
 }

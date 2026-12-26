@@ -1297,7 +1297,7 @@
     "assistantPanel": {
         "title": "Kuma",
         "welcomeTitle": "Bonjour, je suis Kuma",
-        "welcomeMessage": "Posez-moi vos questions sur Baserow ou votre espace de travail. Vos messages sont traités par votre instance Ollama locale.",
+        "welcomeMessage": "Posez-moi vos questions sur Baserow ou votre espace de travail. Je peux consulter vos bases, tables et lignes (lecture seule) via votre instance Ollama locale.",
         "placeholder": "Posez une question à Kuma...",
         "send": "Envoyer",
         "newChat": "Nouvelle conversation",
@@ -1309,6 +1309,8 @@
         "errorGeneric": "La demande à l’assistant a échoué. Veuillez réessayer.",
         "errorUnavailable": "Le serveur Ollama local est injoignable.",
         "errorNoModel": "Aucun modèle Ollama installé ou configuré.",
-        "errorProvider": "Ollama a renvoyé une réponse invalide."
+        "errorProvider": "Ollama a renvoyé une réponse invalide.",
+        "model": "Modèle",
+        "searchingWorkspace": "Recherche dans le workspace..."
     }
 }
