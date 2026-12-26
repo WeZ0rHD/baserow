@@ -1183,6 +1183,24 @@
     "errorNoModel": "No Ollama model is installed or configured.",
     "errorProvider": "Ollama returned an invalid response.",
     "model": "Model",
-    "searchingWorkspace": "Searching the workspace..."
+    "searchingWorkspace": "Searching the workspace...",
+    "stop": "Stop",
+    "copy": "Copy",
+    "regenerate": "Regenerate",
+    "feedbackUp": "Helpful",
+    "feedbackDown": "Not helpful",
+    "journal": "Action journal ({count})",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "undo": "Undo",
+    "errorAction": "The action could not be completed.",
+    "toolStatus": {
+      "pending": "Pending confirmation",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected",
+      "undone": "Undone",
+      "success": "Done",
+      "error": "Error"
+    }
   }
 }

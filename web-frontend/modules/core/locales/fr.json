@@ -1311,6 +1311,24 @@
         "errorNoModel": "Aucun modèle Ollama installé ou configuré.",
         "errorProvider": "Ollama a renvoyé une réponse invalide.",
         "model": "Modèle",
-        "searchingWorkspace": "Recherche dans le workspace..."
+        "searchingWorkspace": "Recherche dans le workspace...",
+        "stop": "Arrêter",
+        "copy": "Copier",
+        "regenerate": "Régénérer",
+        "feedbackUp": "Utile",
+        "feedbackDown": "Pas utile",
+        "journal": "Journal d'actions ({count})",
+        "confirm": "Confirmer",
+        "reject": "Refuser",
+        "undo": "Annuler l'action",
+        "errorAction": "L'action n'a pas pu être effectuée.",
+        "toolStatus": {
+            "pending": "À confirmer",
+            "confirmed": "Confirmée",
+            "rejected": "Refusée",
+            "undone": "Annulée",
+            "success": "Terminée",
+            "error": "Erreur"
+        }
     }
 }
