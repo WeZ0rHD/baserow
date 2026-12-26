@@ -45,8 +45,8 @@ def test_gitlab_data_sync_get_properties_and_rows(data_fixture):
     sync_type = data_sync_type_registry.get("gitlab")
 
     with patch(
-        "baserow.contrib.database.data_sync.gitlab_data_sync_type.advocate.get",
-        side_effect=fake_get,
+        "baserow.contrib.database.data_sync.gitlab_data_sync_type.get_http_request_function",
+        return_value=lambda method, url, headers=None, timeout=None: fake_get(url, headers=headers, timeout=timeout),
     ):
         properties = sync_type.get_properties(instance)
         rows = sync_type.get_all_rows(instance)

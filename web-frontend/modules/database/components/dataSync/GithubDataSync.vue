@@ -26,7 +26,10 @@
       :helper-text="$t('githubDataSync.tokenDescription')"
       required
       small-label
+      :protected-edit="update"
       class="margin-bottom-2"
+      @enabled-protected-edit="values.github_token = ''"
+      @disable-protected-edit="values.github_token = undefined"
     >
       <template #label>{{ $t('githubDataSync.token') }}</template>
       <FormInput
@@ -47,7 +50,7 @@
 </template>
 
 <script>
-import { required } from '@vuelidate/validators'
+import { required, requiredIf } from '@vuelidate/validators'
 import { useVuelidate } from '@vuelidate/core'
 import form from '@baserow/modules/core/mixins/form'
 
@@ -74,7 +77,7 @@ export default {
       allowedValues: ['github_repository', 'github_token'],
       values: {
         github_repository: '',
-        github_token: '',
+        github_token: this.update ? undefined : '',
       },
     }
   },
@@ -82,7 +85,11 @@ export default {
     return {
       values: {
         github_repository: { required },
-        github_token: { required },
+        github_token: {
+          required: requiredIf(() => {
+            return this.values.github_token !== undefined
+          }),
+        },
       },
     }
   },

@@ -2,9 +2,7 @@ from typing import Any, Dict, List, Optional
 
 from requests.exceptions import RequestException
 
-import advocate
 from advocate.exceptions import UnacceptableAddressException
-
 from baserow.contrib.database.fields.models import (
     BooleanField,
     DateField,
@@ -12,6 +10,7 @@ from baserow.contrib.database.fields.models import (
     NumberField,
     TextField,
 )
+from baserow.contrib.integrations.utils import get_http_request_function
 from baserow.core.utils import ChildProgressBuilder
 
 from .exceptions import SyncError
@@ -62,7 +61,7 @@ class BaserowDataSyncType(DataSyncType):
     type = "baserow"
     model_class = BaserowDataSync
     allowed_fields = ["baserow_url", "baserow_token", "baserow_table_id"]
-    serializer_field_names = allowed_fields
+    serializer_field_names = ["baserow_url", "baserow_table_id"]
     request_serializer_field_names = allowed_fields
 
     def _request(self, instance, path: str) -> Any:
@@ -78,7 +77,8 @@ class BaserowDataSyncType(DataSyncType):
 
         url = f"{instance.baserow_url.rstrip('/')}{path}"
         try:
-            response = advocate.get(
+            response = get_http_request_function()(
+                "GET",
                 url,
                 headers={"Authorization": f"Token {instance.baserow_token}"},
                 timeout=60,
@@ -119,7 +119,8 @@ class BaserowDataSyncType(DataSyncType):
         remote_fields = self._request(
             instance, f"/api/database/fields/table/{instance.baserow_table_id}/"
         )
-        return [
+        properties = [BaserowDataSyncProperty("id", "ID", "number")]
+        properties += [
             BaserowDataSyncProperty(
                 f"field_{remote_field['id']}",
                 remote_field["name"],
@@ -127,6 +128,7 @@ class BaserowDataSyncType(DataSyncType):
             )
             for remote_field in remote_fields
         ]
+        return properties
 
     def get_all_rows(
         self,

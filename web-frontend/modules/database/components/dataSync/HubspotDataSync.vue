@@ -5,7 +5,10 @@
       :helper-text="$t('hubspotDataSync.tokenDescription')"
       required
       small-label
+      :protected-edit="update"
       class="margin-bottom-2"
+      @enabled-protected-edit="values.hubspot_token = ''"
+      @disable-protected-edit="values.hubspot_token = undefined"
     >
       <template #label>{{ $t('hubspotDataSync.token') }}</template>
       <FormInput
@@ -26,7 +29,7 @@
 </template>
 
 <script>
-import { required } from '@vuelidate/validators'
+import { required, requiredIf } from '@vuelidate/validators'
 import { useVuelidate } from '@vuelidate/core'
 import form from '@baserow/modules/core/mixins/form'
 
@@ -52,14 +55,18 @@ export default {
     return {
       allowedValues: ['hubspot_token'],
       values: {
-        hubspot_token: '',
+        hubspot_token: this.update ? undefined : '',
       },
     }
   },
   validations() {
     return {
       values: {
-        hubspot_token: { required },
+        hubspot_token: {
+          required: requiredIf(() => {
+            return this.values.hubspot_token !== undefined
+          }),
+        },
       },
     }
   },

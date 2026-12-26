@@ -47,7 +47,10 @@
       :helper-text="$t('jiraDataSync.tokenDescription')"
       required
       small-label
+      :protected-edit="update"
       class="margin-bottom-2"
+      @enabled-protected-edit="values.jira_token = ''"
+      @disable-protected-edit="values.jira_token = undefined"
     >
       <template #label>{{ $t('jiraDataSync.token') }}</template>
       <FormInput
@@ -78,7 +81,7 @@
 </template>
 
 <script>
-import { required, url } from '@vuelidate/validators'
+import { required, url, requiredIf } from '@vuelidate/validators'
 import { useVuelidate } from '@vuelidate/core'
 import form from '@baserow/modules/core/mixins/form'
 
@@ -111,7 +114,7 @@ export default {
       values: {
         jira_url: '',
         jira_email: '',
-        jira_token: '',
+        jira_token: this.update ? undefined : '',
         jira_project_key: '',
       },
     }
@@ -121,7 +124,11 @@ export default {
       values: {
         jira_url: { required, url },
         jira_email: { required },
-        jira_token: { required },
+        jira_token: {
+          required: requiredIf(() => {
+            return this.values.jira_token !== undefined
+          }),
+        },
       },
     }
   },

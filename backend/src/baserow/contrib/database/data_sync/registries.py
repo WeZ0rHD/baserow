@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import date, datetime, timezone
 from typing import Any, Callable, Dict, Iterable, List, Optional
 
 from django.contrib.auth import get_user_model
@@ -98,7 +99,48 @@ class DataSyncProperty(ABC):
         :return: `True` if the value is equal.
         """
 
+        if isinstance(data_sync_row_value, str) and isinstance(
+            baserow_row_value, (date, datetime)
+        ):
+            normalized = self._normalize_date_value(data_sync_row_value)
+            if normalized is not None:
+                if isinstance(baserow_row_value, datetime):
+                    if not isinstance(normalized, datetime):
+                        normalized = datetime(
+                            normalized.year,
+                            normalized.month,
+                            normalized.day,
+                            tzinfo=timezone.utc,
+                        )
+                    elif normalized.tzinfo is None:
+                        normalized = normalized.replace(tzinfo=timezone.utc)
+                    other = baserow_row_value
+                    if other.tzinfo is None:
+                        other = other.replace(tzinfo=timezone.utc)
+                    return other == normalized
+                if isinstance(normalized, datetime):
+                    return baserow_row_value == normalized.date()
+                return baserow_row_value == normalized
         return baserow_row_value == data_sync_row_value
+
+    @staticmethod
+    def _normalize_date_value(value: str) -> Optional[Any]:
+        """
+        Parses an ISO date or datetime string coming from a remote data source so
+        that it can be compared with the stored Baserow date/datetime value.
+        """
+
+        text = value.strip()
+        if not text:
+            return None
+        try:
+            return datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            pass
+        try:
+            return date.fromisoformat(text[:10])
+        except ValueError:
+            return None
 
 
 class DataSyncType(

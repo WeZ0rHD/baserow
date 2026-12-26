@@ -26,7 +26,10 @@
       :helper-text="$t('baserowDataSync.tokenDescription')"
       required
       small-label
+      :protected-edit="update"
       class="margin-bottom-2"
+      @enabled-protected-edit="values.baserow_token = ''"
+      @disable-protected-edit="values.baserow_token = undefined"
     >
       <template #label>{{ $t('baserowDataSync.token') }}</template>
       <FormInput
@@ -69,7 +72,7 @@
 </template>
 
 <script>
-import { required, url, integer, minValue } from '@vuelidate/validators'
+import { required, url, integer, minValue, requiredIf } from '@vuelidate/validators'
 import { useVuelidate } from '@vuelidate/core'
 import form from '@baserow/modules/core/mixins/form'
 
@@ -96,7 +99,7 @@ export default {
       allowedValues: ['baserow_url', 'baserow_token', 'baserow_table_id'],
       values: {
         baserow_url: '',
-        baserow_token: '',
+        baserow_token: this.update ? undefined : '',
         baserow_table_id: '',
       },
     }
@@ -105,7 +108,11 @@ export default {
     return {
       values: {
         baserow_url: { required, url },
-        baserow_token: { required },
+        baserow_token: {
+          required: requiredIf(() => {
+            return this.values.baserow_token !== undefined
+          }),
+        },
         baserow_table_id: { required, integer, minValue: minValue(1) },
       },
     }

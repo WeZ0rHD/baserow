@@ -2,15 +2,14 @@ from typing import Any, Dict, List, Optional
 
 from requests.exceptions import RequestException
 
-import advocate
 from advocate.exceptions import UnacceptableAddressException
-
 from baserow.contrib.database.fields.models import (
     DateField,
     LongTextField,
     NumberField,
     TextField,
 )
+from baserow.contrib.integrations.utils import get_http_request_function
 from baserow.core.utils import ChildProgressBuilder
 
 from .exceptions import SyncError
@@ -92,7 +91,7 @@ class GithubDataSyncType(DataSyncType):
     type = "github"
     model_class = GithubDataSync
     allowed_fields = ["github_token", "github_repository"]
-    serializer_field_names = allowed_fields
+    serializer_field_names = ["github_repository"]
     request_serializer_field_names = allowed_fields
 
     def get_properties(self, instance) -> List[DataSyncProperty]:
@@ -109,7 +108,8 @@ class GithubDataSyncType(DataSyncType):
     def _request(self, instance, path: str) -> Any:
         url = f"{GITHUB_API_URL}{path}"
         try:
-            response = advocate.get(
+            response = get_http_request_function()(
+                "GET",
                 url,
                 headers={
                     "Authorization": f"Bearer {instance.github_token}",

@@ -3,10 +3,9 @@ from urllib.parse import urlencode
 
 from requests.exceptions import RequestException
 
-import advocate
 from advocate.exceptions import UnacceptableAddressException
-
 from baserow.contrib.database.fields.models import DateField, TextField
+from baserow.contrib.integrations.utils import get_http_request_function
 from baserow.core.utils import ChildProgressBuilder
 
 from .exceptions import SyncError
@@ -53,7 +52,7 @@ class HubspotDataSyncType(DataSyncType):
     type = "hubspot"
     model_class = HubspotDataSync
     allowed_fields = ["hubspot_token"]
-    serializer_field_names = allowed_fields
+    serializer_field_names = []
     request_serializer_field_names = allowed_fields
 
     def get_properties(self, instance) -> List[DataSyncProperty]:
@@ -69,7 +68,8 @@ class HubspotDataSyncType(DataSyncType):
     def _request(self, instance, path: str) -> Any:
         url = f"{HUBSPOT_API_URL}{path}"
         try:
-            response = advocate.get(
+            response = get_http_request_function()(
+                "GET",
                 url,
                 headers={"Authorization": f"Bearer {instance.hubspot_token}"},
                 timeout=60,
