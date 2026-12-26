@@ -1,5 +1,10 @@
 from django.urls import path
 
+from .schedules import (
+    AssistantScheduleRunView,
+    AssistantSchedulesView,
+    AssistantScheduleView,
+)
 from .views import (
     AssistantActionView,
     AssistantCancelView,
@@ -41,5 +46,20 @@ urlpatterns = [
         "chat/<uuid:chat_uuid>/messages/<int:message_id>/feedback/",
         AssistantFeedbackView.as_view(),
         name="feedback",
+    ),
+    path(
+        "schedules/",
+        AssistantSchedulesView.as_view(),
+        name="schedules",
+    ),
+    path(
+        "schedules/<int:schedule_id>/",
+        AssistantScheduleView.as_view(),
+        name="schedule",
+    ),
+    path(
+        "schedules/<int:schedule_id>/run/",
+        AssistantScheduleRunView.as_view(),
+        name="schedule_run",
     ),
 ]

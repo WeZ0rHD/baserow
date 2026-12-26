@@ -1053,3 +1053,30 @@ class AssistantChunk(models.Model):
         indexes = [
             models.Index(fields=["workspace", "table_id"]),
         ]
+
+
+class AssistantSchedule(CreatedAndUpdatedOnMixin, models.Model):
+    """
+    A prompt scheduled to be executed periodically by the Kuma assistant in a
+    workspace.
+    """
+
+    workspace = models.ForeignKey(
+        "core.Workspace",
+        on_delete=models.CASCADE,
+        related_name="assistant_schedules",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="assistant_schedules",
+    )
+    name = models.CharField(max_length=255)
+    prompt = models.TextField()
+    model = models.CharField(max_length=191, blank=True, default="")
+    interval_minutes = models.PositiveIntegerField(default=1440)
+    enabled = models.BooleanField(default=True)
+    next_run_at = models.DateTimeField()
+    last_run_at = models.DateTimeField(null=True, blank=True)
+    last_status = models.CharField(max_length=16, blank=True, default="")
+    last_result = models.TextField(blank=True, default="")
