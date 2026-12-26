@@ -983,6 +983,73 @@ class AssistantChatMessage(CreatedAndUpdatedOnMixin, models.Model):
     )
     role = models.CharField(max_length=10, choices=Role.choices)
     content = models.TextField()
+    feedback = models.CharField(max_length=10, blank=True, default="")
 
     class Meta:
         ordering = ("id",)
+
+
+class AssistantToolCall(CreatedAndUpdatedOnMixin, models.Model):
+    """
+    Local journal entry for a tool call made by Kuma in a chat, including
+    write actions waiting for an explicit user confirmation.
+    """
+
+    class Status(models.TextChoices):
+        SUCCESS = "success", "Success"
+        ERROR = "error", "Error"
+        PENDING = "pending", "Pending"
+        CONFIRMED = "confirmed", "Confirmed"
+        REJECTED = "rejected", "Rejected"
+        UNDONE = "undone", "Undone"
+
+    chat = models.ForeignKey(
+        AssistantChat,
+        on_delete=models.CASCADE,
+        related_name="tool_calls",
+    )
+    message = models.ForeignKey(
+        AssistantChatMessage,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="tool_calls",
+    )
+    name = models.CharField(max_length=64)
+    arguments = models.JSONField(default=dict, blank=True)
+    result = models.JSONField(null=True, blank=True)
+    undo_data = models.JSONField(default=dict, blank=True)
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.SUCCESS
+    )
+    requires_confirmation = models.BooleanField(default=False)
+    summary = models.CharField(max_length=255, blank=True, default="")
+    executed_on = models.DateTimeField(null=True, blank=True)
+
+
+class AssistantChunk(models.Model):
+    """
+    A chunk of workspace content (currently one table row) indexed in pgvector
+    for the Kuma semantic search tool.
+    """
+
+    workspace = models.ForeignKey(
+        "core.Workspace",
+        on_delete=models.CASCADE,
+        related_name="assistant_chunks",
+    )
+    table_id = models.IntegerField()
+    row_id = models.IntegerField()
+    table_name = models.CharField(max_length=255)
+    content = models.TextField()
+    # The pgvector `embedding_vec vector(768)` column is managed outside the
+    # Django model state (created by migration and lazily when needed) so that
+    # the test database setup, which syncs models without migrations, works
+    # even when the pgvector extension is not created yet.
+    updated_on = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("workspace", "table_id", "row_id")
+        indexes = [
+            models.Index(fields=["workspace", "table_id"]),
+        ]

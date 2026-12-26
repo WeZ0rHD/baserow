@@ -1,9 +1,14 @@
 import json
 import logging
 import re
+from dataclasses import dataclass, field
+from datetime import timedelta
 from typing import Any, Iterable, List, Optional, Tuple
 
 from django.conf import settings
+from django.core.cache import cache
+from django.db import transaction
+from django.utils import timezone
 
 import requests
 
@@ -11,6 +16,8 @@ from baserow.core.exceptions import UserNotInWorkspace
 from baserow.core.models import (
     AssistantChat,
     AssistantChatMessage,
+    AssistantChunk,
+    AssistantToolCall,
     Workspace,
     WorkspaceUser,
 )
@@ -23,15 +30,15 @@ class KumaError(Exception):
 
 
 class KumaConfigurationError(KumaError):
-    """Raised when no Ollama model is available."""
+    """Raised when no model is available or a provider is not configured."""
 
 
 class KumaUnavailableError(KumaError):
-    """Raised when the local Ollama server cannot be reached."""
+    """Raised when the model provider cannot be reached."""
 
 
 class KumaProviderError(KumaError):
-    """Raised when Ollama returns an invalid or error response."""
+    """Raised when a provider returns an invalid or error response."""
 
 
 class KumaToolsUnsupportedError(KumaProviderError):
@@ -46,11 +53,46 @@ class KumaEmptyMessage(KumaError):
     """Raised when trying to send an empty message."""
 
 
+class KumaCancelledError(KumaError):
+    """Raised when the user cancelled the current assistant answer."""
+
+
+class KumaActionError(KumaError):
+    """Raised when a write action cannot be executed or undone."""
+
+
+class KumaToolCallNotFound(KumaError):
+    """Raised when a tool call / action does not exist for the chat."""
+
+
+@dataclass
+class KumaToolDeps:
+    user: Any
+    workspace: Any
+    chat: Any
+    service: "KumaService"
+    tool_call_ids: list = field(default_factory=list)
+
+    def run_tool(self, name: str, arguments: dict) -> str:
+        result, _ = self.service.run_tool_call(
+            self.user,
+            self.workspace,
+            self.chat,
+            name,
+            arguments,
+            tool_call_ids=self.tool_call_ids,
+        )
+        return json.dumps(result, ensure_ascii=False, default=str)[
+            : self.service.MAX_TOOL_RESULT_CHARS
+        ]
+
+
 class KumaService:
     """
-    Assistant chat service backed by a local Ollama instance.
+    Assistant chat service backed by local Ollama and the configured cloud
+    generative AI providers.
 
-    The settings are read from the workspace generative AI settings first
+    Ollama settings are read from the workspace generative AI settings first
     (`ollama.host` and `ollama.models`), then from the environment variables
     `BASEROW_OLLAMA_HOST` and `BASEROW_OLLAMA_MODELS`. When no host is
     configured the local default `http://127.0.0.1:11434` is used.
@@ -60,7 +102,17 @@ class KumaService:
     MAX_HISTORY_MESSAGES = 40
     MAX_TOOL_RESULT_CHARS = 12000
     MAX_TOOL_ROUNDS = 4
+    MAX_WRITE_ROWS = 50
+    MAX_FAILED_ANSWER_ROWS = 50
+    MAX_RAG_TABLES = 30
+    MAX_RAG_ROWS_PER_TABLE = 200
+    RAG_EMBED_BATCH_SIZE = 16
+    RAG_INDEX_TTL_SECONDS = 300
+    EMBEDDING_DIMENSIONS = 768
     TITLE_MAX_LENGTH = 80
+    KNOWN_PROVIDERS = ("ollama", "openai", "anthropic", "mistral", "openrouter")
+    CLOUD_PROVIDERS = ("openai", "anthropic", "mistral", "openrouter")
+    CONFIRMATION_TOOLS = ("create_rows", "update_rows")
     LANGUAGE_NAMES = {
         "cs": "Czech",
         "de": "German",
@@ -88,11 +140,7 @@ class KumaService:
             "function": {
                 "name": "list_databases",
                 "description": "List the databases in the current workspace.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {},
-                    "required": [],
-                },
+                "parameters": {"type": "object", "properties": {}, "required": []},
             },
         },
         {
@@ -172,6 +220,82 @@ class KumaService:
                 },
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "semantic_search_rows",
+                "description": (
+                    "Semantically search across the rows of the workspace tables "
+                    "using pgvector embeddings. Returns the most relevant rows with "
+                    "their table and row ids so you can cite them."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "Natural language search query.",
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": "Maximum number of results (max 10).",
+                        },
+                    },
+                    "required": ["query"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "create_rows",
+                "description": (
+                    "Propose creating rows in a table using user field names. The "
+                    "action is NOT executed immediately: it is returned to the user "
+                    "for explicit confirmation in the interface."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "table_id": {"type": "integer", "description": "Table id."},
+                        "rows": {
+                            "type": "array",
+                            "items": {"type": "object"},
+                            "description": (
+                                "Rows to create, mapping field names to values."
+                            ),
+                        },
+                    },
+                    "required": ["table_id", "rows"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "update_rows",
+                "description": (
+                    "Propose updating rows in a table using user field names. Each row "
+                    "must contain its id. The action is NOT executed immediately: it is "
+                    "returned to the user for explicit confirmation in the interface."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "table_id": {"type": "integer", "description": "Table id."},
+                        "rows": {
+                            "type": "array",
+                            "items": {"type": "object"},
+                            "description": (
+                                "Rows to update, each containing id and the fields to "
+                                "change."
+                            ),
+                        },
+                    },
+                    "required": ["table_id", "rows"],
+                },
+            },
+        },
     ]
 
     def check_access(self, user, workspace: Workspace):
@@ -212,6 +336,9 @@ class KumaService:
     def list_messages(self, chat: AssistantChat) -> List[AssistantChatMessage]:
         return list(chat.messages.all().order_by("id"))
 
+    def list_tool_calls(self, chat: AssistantChat) -> List[AssistantToolCall]:
+        return list(chat.tool_calls.all().order_by("id"))
+
     def get_ollama_settings(self, workspace: Workspace):
         workspace_settings = workspace.generative_ai_models_settings or {}
         ollama_settings = workspace_settings.get("ollama") or {}
@@ -223,28 +350,71 @@ class KumaService:
         models = ollama_settings.get("models") or settings.BASEROW_OLLAMA_MODELS or []
         return host, models
 
+    def parse_model_id(self, model_id: str) -> Tuple[str, str]:
+        model_id = (model_id or "").strip()
+        if ":" in model_id:
+            provider, model_name = model_id.split(":", 1)
+            if provider in self.KNOWN_PROVIDERS and model_name:
+                return provider, model_name
+        return "ollama", model_id
+
+    def get_model_type(self, provider: str):
+        from baserow.core.generative_ai.registries import (
+            generative_ai_model_type_registry,
+        )
+
+        return generative_ai_model_type_registry.get(provider)
+
     def get_available_models(self, workspace: Workspace) -> List[str]:
+        models: List[str] = []
+        ollama_error: Optional[KumaError] = None
         host, configured_models = self.get_ollama_settings(workspace)
         try:
             response = requests.get(f"{host}/api/tags", timeout=10)
             response.raise_for_status()
             data = response.json()
+            installed_names = []
+            for model in data.get("models", []):
+                name = model.get("name")
+                if not name:
+                    continue
+                capabilities = model.get("capabilities")
+                if isinstance(capabilities, list) and capabilities:
+                    if "completion" not in capabilities:
+                        continue
+                elif "embed" in name.lower():
+                    continue
+                installed_names.append(name)
+            if not installed_names:
+                ollama_error = KumaConfigurationError("No Ollama model is installed.")
+            else:
+                ordered = [
+                    name for name in configured_models if name in installed_names
+                ]
+                ordered += [name for name in installed_names if name not in ordered]
+                models.extend(ordered)
         except (requests.RequestException, ValueError) as exc:
-            raise KumaUnavailableError(
+            ollama_error = KumaUnavailableError(
                 "The local Ollama server could not be reached."
-            ) from exc
+            )
+            logger.info("Ollama models unavailable: %s", exc)
 
-        installed_names = [
-            model.get("name") for model in data.get("models", []) if model.get("name")
-        ]
-        if not installed_names:
-            raise KumaConfigurationError("No Ollama model is installed.")
+        for provider in self.CLOUD_PROVIDERS:
+            try:
+                model_type = self.get_model_type(provider)
+                if not model_type.is_enabled(workspace):
+                    continue
+                for name in model_type.get_enabled_models(workspace) or []:
+                    if name:
+                        models.append(f"{provider}:{name}")
+            except Exception:
+                logger.debug("Could not list %s models.", provider, exc_info=True)
 
-        # Put the workspace-configured models first while keeping the other
-        # installed models available in the selector.
-        ordered = [name for name in configured_models if name in installed_names]
-        ordered += [name for name in installed_names if name not in ordered]
-        return ordered
+        if not models:
+            if ollama_error is not None:
+                raise ollama_error
+            raise KumaConfigurationError("No model is configured.")
+        return models
 
     def resolve_model(
         self, workspace: Workspace, requested_model: Optional[str] = None
@@ -266,10 +436,16 @@ class KumaService:
             "are not sure, say so.\n"
             f"Always answer in {language_name} (interface language code: {language}). "
             "If the user explicitly asks for another language, you may use it.\n"
-            "You have read-only tools to inspect the current workspace. Use them "
+            "You have read-only tools to inspect the current workspace and two "
+            "write-proposal tools (create_rows, update_rows). Use the live tools "
             "whenever the user asks about existing databases, tables, fields, views "
-            "or rows. Never invent table ids, field names or row values: rely on the "
-            "tool results. You cannot modify data in this version.\n"
+            "or rows. Use semantic_search_rows for conceptual or fuzzy questions "
+            "across workspace rows and cite the table name and row id from the "
+            "results. Never invent table ids, field names or row values.\n"
+            "create_rows and update_rows do NOT execute immediately: they create a "
+            "proposal that the user must explicitly confirm in the interface. Never "
+            "claim that a write is done before the user confirms it; tell the user "
+            "to confirm the proposed action. Deleting data is not available.\n"
             "Workspace context (JSON):\n"
             f"{context_json}"
         )
@@ -311,6 +487,15 @@ class KumaService:
         except Exception:
             logger.warning("Could not build the Kuma workspace context.", exc_info=True)
         return context
+
+    def _slim_result(self, result: Any) -> Any:
+        try:
+            dumped = json.dumps(result, ensure_ascii=False, default=str)
+        except Exception:
+            return {"result": str(result)[: self.MAX_TOOL_RESULT_CHARS]}
+        if len(dumped) <= 4000:
+            return result
+        return {"truncated": dumped[:4000]}
 
     def execute_tool(
         self, user, workspace: Workspace, name: str, arguments: Any
@@ -367,10 +552,519 @@ class KumaService:
                     page=page,
                     size=size,
                 )
+            if name == "semantic_search_rows":
+                query = str(arguments.get("query") or "").strip()
+                if not query:
+                    raise ValueError("The query cannot be empty.")
+                limit = max(1, min(get_int("limit") or 5, 10))
+                return self.semantic_search_rows(user, workspace, query, limit)
             return {"error": f"Unknown tool '{name}'."}
         except Exception as exc:
             logger.info("Kuma tool %s failed: %s", name, exc)
             return {"error": str(exc) or exc.__class__.__name__}
+
+    # ------------------------------------------------------------------
+    # RAG / pgvector semantic search
+    # ------------------------------------------------------------------
+
+    def get_embedding_model(self, workspace: Workspace) -> str:
+        workspace_settings = workspace.generative_ai_models_settings or {}
+        ollama_settings = workspace_settings.get("ollama") or {}
+        configured = ollama_settings.get("embeddings_model")
+        if configured:
+            return configured
+        host, _ = self.get_ollama_settings(workspace)
+        try:
+            response = requests.get(f"{host}/api/tags", timeout=10)
+            response.raise_for_status()
+            data = response.json()
+        except (requests.RequestException, ValueError) as exc:
+            raise KumaUnavailableError(
+                "The local Ollama server could not be reached."
+            ) from exc
+        for model in data.get("models", []):
+            name = model.get("name") or ""
+            if "embed" in name.lower():
+                return name
+        raise KumaConfigurationError("No Ollama embedding model is installed.")
+
+    def _embed_texts(self, workspace: Workspace, texts: List[str]) -> List[List[float]]:
+        if not texts:
+            return []
+        host, _ = self.get_ollama_settings(workspace)
+        model = self.get_embedding_model(workspace)
+        try:
+            response = requests.post(
+                f"{host}/api/embed",
+                json={"model": model, "input": texts},
+                timeout=120,
+            )
+        except requests.RequestException as exc:
+            raise KumaUnavailableError(
+                "The local Ollama embedding server could not be reached."
+            ) from exc
+        if response.status_code != 200:
+            raise KumaProviderError(
+                f"The embedding provider returned an error ({response.status_code})."
+            )
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise KumaProviderError(
+                "The embedding provider returned an invalid response."
+            ) from exc
+        embeddings = data.get("embeddings")
+        if not isinstance(embeddings, list) or len(embeddings) != len(texts):
+            raise KumaProviderError(
+                "The embedding provider returned an unexpected number of vectors."
+            )
+        for embedding in embeddings:
+            if len(embedding) != self.EMBEDDING_DIMENSIONS:
+                raise KumaProviderError(
+                    "The embedding provider must return 768 dimensions."
+                )
+        return embeddings
+
+    def _embed_query(self, workspace: Workspace, text: str) -> List[float]:
+        return self._embed_texts(workspace, [text])[0]
+
+    def _build_chunk_content(self, table, row: dict) -> str:
+        lines = [f"Table: {table.name} (id={table.id})", f"Row id: {row.get('id')}"]
+        for key, value in row.items():
+            if key == "id" or value in (None, "", [], {}):
+                continue
+            lines.append(f"{key}: {value}")
+        return "\n".join(lines)[:4000]
+
+    def _ensure_rag_schema(self):
+        from django.db import connection
+
+        table = AssistantChunk._meta.db_table
+        with connection.cursor() as cursor:
+            cursor.execute("CREATE EXTENSION IF NOT EXISTS vector;")
+            cursor.execute(
+                f"ALTER TABLE {table} "
+                "ADD COLUMN IF NOT EXISTS embedding_vec vector(768);"
+            )
+
+    def _vector_literal(self, vector: List[float]) -> str:
+        return "[" + ",".join(str(float(value)) for value in vector) + "]"
+
+    def ensure_workspace_index(
+        self, user, workspace: Workspace, force: bool = False
+    ) -> int:
+        from django.db import connection
+
+        from baserow.contrib.database.mcp import services as mcp
+
+        self._ensure_rag_schema()
+        if not force:
+            latest = (
+                AssistantChunk.objects.filter(workspace=workspace)
+                .order_by("-updated_on")
+                .values_list("updated_on", flat=True)
+                .first()
+            )
+            if latest and timezone.now() - latest < timedelta(
+                seconds=self.RAG_INDEX_TTL_SECONDS
+            ):
+                return AssistantChunk.objects.filter(workspace=workspace).count()
+
+        tables = list(mcp.list_tables(user, workspace))[: self.MAX_RAG_TABLES]
+        table_ids = [table.id for table in tables]
+        AssistantChunk.objects.filter(
+            workspace=workspace, table_id__in=table_ids
+        ).delete()
+
+        chunk_table = AssistantChunk._meta.db_table
+        total = 0
+        for table in tables:
+            rows = []
+            page = 1
+            while len(rows) < self.MAX_RAG_ROWS_PER_TABLE:
+                data = mcp.list_rows(user, workspace, table.id, page=page, size=50)
+                batch = data.get("results") or []
+                if not batch:
+                    break
+                rows.extend(batch[: self.MAX_RAG_ROWS_PER_TABLE - len(rows)])
+                if len(batch) < 50:
+                    break
+                page += 1
+            entries = [
+                (row.get("id"), self._build_chunk_content(table, row))
+                for row in rows
+                if row.get("id") is not None
+            ]
+            for start in range(0, len(entries), self.RAG_EMBED_BATCH_SIZE):
+                batch = entries[start : start + self.RAG_EMBED_BATCH_SIZE]
+                vectors = self._embed_texts(
+                    workspace, [content for _, content in batch]
+                )
+                created = AssistantChunk.objects.bulk_create(
+                    [
+                        AssistantChunk(
+                            workspace=workspace,
+                            table_id=table.id,
+                            row_id=row_id,
+                            table_name=table.name,
+                            content=content,
+                        )
+                        for (row_id, content) in batch
+                    ]
+                )
+                with connection.cursor() as cursor:
+                    for chunk, vector in zip(created, vectors):
+                        cursor.execute(
+                            f"UPDATE {chunk_table} SET embedding_vec = %s::vector "  # noqa: S608
+                            "WHERE id = %s",
+                            (self._vector_literal(vector), chunk.id),
+                        )
+                total += len(created)
+        return total
+
+    def semantic_search_rows(
+        self, user, workspace: Workspace, query: str, limit: int = 5
+    ) -> list:
+        from django.db import connection
+
+        from baserow.contrib.database.mcp import services as mcp
+
+        self._ensure_rag_schema()
+        self.ensure_workspace_index(user, workspace)
+        allowed_tables = {
+            table.id: table.name for table in mcp.list_tables(user, workspace)
+        }
+        if not allowed_tables:
+            return []
+        vector = self._embed_query(workspace, query)
+        chunk_table = AssistantChunk._meta.db_table
+        with connection.cursor() as cursor:
+            cursor.execute(
+                f"SELECT table_id, table_name, row_id, content, "  # noqa: S608
+                f"embedding_vec <=> %s::vector AS distance "
+                f"FROM {chunk_table} "
+                "WHERE workspace_id = %s AND table_id = ANY(%s) "
+                "AND embedding_vec IS NOT NULL "
+                "ORDER BY distance LIMIT %s",
+                [
+                    self._vector_literal(vector),
+                    workspace.id,
+                    list(allowed_tables.keys()),
+                    limit,
+                ],
+            )
+            rows = cursor.fetchall()
+        return [
+            {
+                "table_id": row[0],
+                "table_name": row[1],
+                "row_id": row[2],
+                "content": row[3][:1500],
+                "score": round(1 - float(row[4]), 4),
+            }
+            for row in rows
+        ]
+
+    # ------------------------------------------------------------------
+    # Tool journal and write proposals
+    # ------------------------------------------------------------------
+
+    def serialize_tool_call(self, tool_call: AssistantToolCall) -> dict:
+        return {
+            "id": tool_call.id,
+            "message_id": tool_call.message_id,
+            "name": tool_call.name,
+            "arguments": tool_call.arguments,
+            "result": tool_call.result,
+            "status": tool_call.status,
+            "requires_confirmation": tool_call.requires_confirmation,
+            "summary": tool_call.summary,
+            "created_on": (
+                tool_call.created_on.isoformat() if tool_call.created_on else None
+            ),
+            "executed_on": (
+                tool_call.executed_on.isoformat() if tool_call.executed_on else None
+            ),
+        }
+
+    def _validate_write_arguments(
+        self, user, workspace: Workspace, name: str, arguments: Any
+    ) -> Tuple[int, list, Any]:
+        from baserow.contrib.database.mcp import services as mcp
+
+        if not isinstance(arguments, dict):
+            raise ValueError("The tool arguments must be an object.")
+        table_id = int(arguments.get("table_id"))
+        rows = arguments.get("rows")
+        if not isinstance(rows, list) or not rows:
+            raise ValueError("The 'rows' argument must be a non-empty list.")
+        if len(rows) > self.MAX_WRITE_ROWS:
+            raise ValueError(
+                f"At most {self.MAX_WRITE_ROWS} rows are allowed per action."
+            )
+        if not all(isinstance(row, dict) for row in rows):
+            raise ValueError("Each row must be an object of field names and values.")
+        table = mcp.get_table(user, workspace, table_id)
+        model = table.get_model()
+        if name == "update_rows":
+            for row in rows:
+                if "id" not in row:
+                    raise ValueError("Each updated row must contain its id.")
+            # Validate field names by converting them like the write service does.
+            mcp._map_user_field_names(model, rows)
+        else:
+            mcp._map_user_field_names(model, rows)
+        return table_id, rows, table
+
+    def run_tool_call(
+        self,
+        user,
+        workspace: Workspace,
+        chat: AssistantChat,
+        name: str,
+        arguments: Any,
+        tool_call_ids: Optional[list] = None,
+    ) -> Tuple[Any, list]:
+        from baserow.contrib.database.mcp import services as mcp
+
+        events = [{"type": "tool", "status": "start", "name": name}]
+        if isinstance(arguments, dict):
+            journal_arguments = arguments
+        else:
+            journal_arguments = {"raw": arguments}
+
+        if name in self.CONFIRMATION_TOOLS:
+            try:
+                table_id, rows, table = self._validate_write_arguments(
+                    user, workspace, name, arguments
+                )
+                if name == "create_rows":
+                    summary = f"Create {len(rows)} row(s) in table '{table.name}'"
+                    undo_data = {"table_id": table_id}
+                    result = {
+                        "table_name": table.name,
+                        "rows": rows,
+                        "preview": True,
+                    }
+                else:
+                    previous_rows = []
+                    previous_map = {}
+                    for row in rows:
+                        row_id = int(row["id"])
+                        previous = mcp.get_row(user, workspace, table_id, row_id)
+                        previous_rows.append(previous)
+                        previous_map[row_id] = previous
+                    restored_rows = []
+                    for row in rows:
+                        row_id = int(row["id"])
+                        previous = previous_map[row_id]
+                        restore = {"id": row_id}
+                        for key in row.keys():
+                            if key == "id":
+                                continue
+                            if key in previous:
+                                restore[key] = previous[key]
+                        restored_rows.append(restore)
+                    summary = f"Update {len(rows)} row(s) in table '{table.name}'"
+                    undo_data = {
+                        "table_id": table_id,
+                        "previous_rows": restored_rows,
+                    }
+                    result = {
+                        "table_name": table.name,
+                        "rows": rows,
+                        "previous_rows": previous_rows,
+                        "preview": True,
+                    }
+                tool_call = AssistantToolCall.objects.create(
+                    chat=chat,
+                    name=name,
+                    arguments=journal_arguments,
+                    result=result,
+                    undo_data=undo_data,
+                    status=AssistantToolCall.Status.PENDING,
+                    requires_confirmation=True,
+                    summary=summary,
+                )
+                if tool_call_ids is not None:
+                    tool_call_ids.append(tool_call.id)
+                events.append(
+                    {
+                        "type": "action",
+                        "action": self.serialize_tool_call(tool_call),
+                    }
+                )
+                events.append(
+                    {
+                        "type": "tool",
+                        "status": "done",
+                        "name": name,
+                        "run_id": tool_call.id,
+                        "pending": True,
+                    }
+                )
+                return (
+                    {
+                        "status": "pending_confirmation",
+                        "action_id": tool_call.id,
+                        "summary": summary,
+                        "message": (
+                            "The action has been proposed to the user and requires "
+                            "explicit confirmation in the interface before execution."
+                        ),
+                    },
+                    events,
+                )
+            except Exception as exc:
+                logger.info("Kuma write proposal %s failed: %s", name, exc)
+                result = {"error": str(exc) or exc.__class__.__name__}
+                tool_call = AssistantToolCall.objects.create(
+                    chat=chat,
+                    name=name,
+                    arguments=journal_arguments,
+                    result=self._slim_result(result),
+                    status=AssistantToolCall.Status.ERROR,
+                    requires_confirmation=False,
+                    summary=f"Failed to prepare {name}",
+                )
+                if tool_call_ids is not None:
+                    tool_call_ids.append(tool_call.id)
+                events.append(
+                    {
+                        "type": "tool",
+                        "status": "done",
+                        "name": name,
+                        "run_id": tool_call.id,
+                        "ok": False,
+                    }
+                )
+                return result, events
+
+        result = self.execute_tool(user, workspace, name, arguments)
+        error = isinstance(result, dict) and "error" in result
+        tool_call = AssistantToolCall.objects.create(
+            chat=chat,
+            name=name,
+            arguments=journal_arguments,
+            result=self._slim_result(result),
+            status=(
+                AssistantToolCall.Status.ERROR
+                if error
+                else AssistantToolCall.Status.SUCCESS
+            ),
+            requires_confirmation=False,
+            summary=f"{name}",
+        )
+        if tool_call_ids is not None:
+            tool_call_ids.append(tool_call.id)
+        events.append(
+            {
+                "type": "tool",
+                "status": "done",
+                "name": name,
+                "run_id": tool_call.id,
+                "ok": not error,
+            }
+        )
+        return result, events
+
+    def get_tool_call_for_user(
+        self, user, chat_uuid, tool_call_id: int
+    ) -> Tuple[AssistantChat, AssistantToolCall]:
+        chat = self.get_chat_for_user(user, chat_uuid)
+        try:
+            tool_call = AssistantToolCall.objects.get(id=tool_call_id, chat=chat)
+        except AssistantToolCall.DoesNotExist as exc:
+            raise KumaToolCallNotFound() from exc
+        return chat, tool_call
+
+    def confirm_tool_call(
+        self, user, chat_uuid, tool_call_id: int
+    ) -> AssistantToolCall:
+        from baserow.contrib.database.mcp import services as mcp
+
+        chat, tool_call = self.get_tool_call_for_user(user, chat_uuid, tool_call_id)
+        if (
+            not tool_call.requires_confirmation
+            or tool_call.status != AssistantToolCall.Status.PENDING
+        ):
+            raise KumaActionError("This action is not pending confirmation.")
+        workspace = chat.workspace
+        table_id = int(tool_call.arguments.get("table_id"))
+        rows = tool_call.arguments.get("rows") or []
+        try:
+            if tool_call.name == "create_rows":
+                created = mcp.create_rows(user, workspace, table_id, rows)
+                row_ids = [row.get("id") for row in created if row.get("id")]
+                tool_call.result = {"rows": created}
+                tool_call.undo_data = {
+                    **(tool_call.undo_data or {}),
+                    "table_id": table_id,
+                    "row_ids": row_ids,
+                }
+            elif tool_call.name == "update_rows":
+                updated = mcp.update_rows(user, workspace, table_id, rows)
+                tool_call.result = {"rows": updated}
+            else:
+                raise KumaActionError("Unsupported action type.")
+        except KumaActionError:
+            raise
+        except Exception as exc:
+            logger.info("Kuma action confirmation failed: %s", exc)
+            raise KumaActionError("The action could not be executed.") from exc
+        tool_call.status = AssistantToolCall.Status.CONFIRMED
+        tool_call.executed_on = timezone.now()
+        tool_call.save()
+        return tool_call
+
+    def reject_tool_call(self, user, chat_uuid, tool_call_id: int) -> AssistantToolCall:
+        chat, tool_call = self.get_tool_call_for_user(user, chat_uuid, tool_call_id)
+        if (
+            not tool_call.requires_confirmation
+            or tool_call.status != AssistantToolCall.Status.PENDING
+        ):
+            raise KumaActionError("This action is not pending confirmation.")
+        tool_call.status = AssistantToolCall.Status.REJECTED
+        tool_call.save(update_fields=["status", "updated_on"])
+        return tool_call
+
+    def undo_tool_call(self, user, chat_uuid, tool_call_id: int) -> AssistantToolCall:
+        from baserow.contrib.database.mcp import services as mcp
+
+        chat, tool_call = self.get_tool_call_for_user(user, chat_uuid, tool_call_id)
+        if tool_call.status != AssistantToolCall.Status.CONFIRMED:
+            raise KumaActionError("Only a confirmed action can be undone.")
+        workspace = chat.workspace
+        undo_data = tool_call.undo_data or {}
+        table_id = int(undo_data.get("table_id") or tool_call.arguments.get("table_id"))
+        try:
+            if tool_call.name == "create_rows":
+                row_ids = undo_data.get("row_ids") or [
+                    row.get("id")
+                    for row in (tool_call.result or {}).get("rows", [])
+                    if row.get("id")
+                ]
+                if row_ids:
+                    mcp.delete_rows(user, workspace, table_id, row_ids)
+            elif tool_call.name == "update_rows":
+                previous_rows = undo_data.get("previous_rows") or []
+                if previous_rows:
+                    mcp.update_rows(user, workspace, table_id, previous_rows)
+            else:
+                raise KumaActionError("Unsupported action type.")
+        except KumaActionError:
+            raise
+        except Exception as exc:
+            logger.info("Kuma action undo failed: %s", exc)
+            raise KumaActionError("The action could not be undone.") from exc
+        tool_call.status = AssistantToolCall.Status.UNDONE
+        tool_call.undo_data = {**undo_data, "undone": True}
+        tool_call.save()
+        return tool_call
+
+    # ------------------------------------------------------------------
+    # Ollama / cloud streaming
+    # ------------------------------------------------------------------
 
     def _stream_ollama_once(
         self,
@@ -378,6 +1072,7 @@ class KumaService:
         model: str,
         messages: list[dict],
         tools: Optional[list[dict]] = None,
+        should_cancel=None,
     ):
         payload = {
             "model": model,
@@ -419,6 +1114,8 @@ class KumaService:
             seen_tool_calls: set[str] = set()
             try:
                 for raw_line in response.iter_lines(decode_unicode=True):
+                    if should_cancel is not None and should_cancel():
+                        raise KumaCancelledError()
                     if not raw_line:
                         continue
                     line = raw_line.strip()
@@ -451,6 +1148,139 @@ class KumaService:
         finally:
             response.close()
 
+    def _run_cloud_answer(
+        self,
+        provider: str,
+        model_name: str,
+        user,
+        workspace: Workspace,
+        history: list[dict],
+        system_prompt: str,
+        chat: AssistantChat,
+        tool_call_ids: list,
+    ) -> list[dict]:
+        from pydantic_ai import Agent, RunContext, Tool
+        from pydantic_ai.usage import UsageLimits
+
+        model_type = self.get_model_type(provider)
+        if not model_type.is_enabled(workspace):
+            raise KumaConfigurationError(
+                f"The {provider} provider is not configured for this workspace."
+            )
+        ai_model = model_type.get_ai_model(model_name, workspace)
+        deps = KumaToolDeps(
+            user=user,
+            workspace=workspace,
+            chat=chat,
+            service=self,
+            tool_call_ids=tool_call_ids,
+        )
+
+        def _list_databases(ctx: RunContext[KumaToolDeps]) -> str:
+            """List the databases in the current workspace."""
+            return ctx.deps.run_tool("list_databases", {})
+
+        def _list_tables(
+            ctx: RunContext[KumaToolDeps], database_id: Optional[int] = None
+        ) -> str:
+            """List tables in the workspace, optionally filtered by database."""
+            return ctx.deps.run_tool(
+                "list_tables",
+                {"database_id": database_id} if database_id is not None else {},
+            )
+
+        def _list_fields(ctx: RunContext[KumaToolDeps], table_id: int) -> str:
+            """List the fields of a table with their types."""
+            return ctx.deps.run_tool("list_fields", {"table_id": table_id})
+
+        def _list_views(ctx: RunContext[KumaToolDeps], table_id: int) -> str:
+            """List the views of a table."""
+            return ctx.deps.run_tool("list_views", {"table_id": table_id})
+
+        def _list_rows(
+            ctx: RunContext[KumaToolDeps],
+            table_id: int,
+            search: Optional[str] = None,
+            page: Optional[int] = None,
+            size: Optional[int] = None,
+        ) -> str:
+            """List or search rows of a table."""
+            arguments = {"table_id": table_id}
+            if search:
+                arguments["search"] = search
+            if page is not None:
+                arguments["page"] = page
+            if size is not None:
+                arguments["size"] = size
+            return ctx.deps.run_tool("list_rows", arguments)
+
+        def _semantic_search_rows(
+            ctx: RunContext[KumaToolDeps], query: str, limit: Optional[int] = None
+        ) -> str:
+            """Semantically search rows of the workspace tables."""
+            arguments = {"query": query}
+            if limit is not None:
+                arguments["limit"] = limit
+            return ctx.deps.run_tool("semantic_search_rows", arguments)
+
+        def _create_rows(
+            ctx: RunContext[KumaToolDeps], table_id: int, rows: list[dict]
+        ) -> str:
+            """Propose creating rows; the user must confirm in the interface."""
+            return ctx.deps.run_tool(
+                "create_rows", {"table_id": table_id, "rows": rows}
+            )
+
+        def _update_rows(
+            ctx: RunContext[KumaToolDeps], table_id: int, rows: list[dict]
+        ) -> str:
+            """Propose updating rows; the user must confirm in the interface."""
+            return ctx.deps.run_tool(
+                "update_rows", {"table_id": table_id, "rows": rows}
+            )
+
+        tools = [
+            Tool(_list_databases),
+            Tool(_list_tables),
+            Tool(_list_fields),
+            Tool(_list_views),
+            Tool(_list_rows),
+            Tool(_semantic_search_rows),
+            Tool(_create_rows),
+            Tool(_update_rows),
+        ]
+        agent = Agent(
+            ai_model,
+            system_prompt=system_prompt,
+            deps_type=KumaToolDeps,
+            tools=tools,
+        )
+        if not history:
+            raise KumaEmptyMessage()
+        last_user = history[-1]["content"]
+        previous = history[:-1]
+        if previous:
+            transcript = "\n".join(
+                f"{'User' if item['role'] == 'user' else 'Assistant'}: "
+                f"{item['content']}"
+                for item in previous[-self.MAX_HISTORY_MESSAGES :]
+            )
+            prompt = f"Previous conversation:\n{transcript}\n\nUser: {last_user}"
+        else:
+            prompt = last_user
+        usage_limits = UsageLimits(request_limit=8, tool_calls_limit=8)
+        try:
+            result = agent.run_sync(prompt, deps=deps, usage_limits=usage_limits)
+        except KumaError:
+            raise
+        except Exception as exc:
+            logger.info("Kuma cloud provider error (%s): %s", provider, exc)
+            raise KumaProviderError("The model provider returned an error.") from exc
+        answer = result.output if isinstance(result.output, str) else str(result.output)
+        if not answer.strip():
+            raise KumaProviderError("The model provider returned an empty response.")
+        return [{"type": "token", "content": answer}]
+
     def stream_answer(
         self,
         user,
@@ -458,19 +1288,67 @@ class KumaService:
         history: list[dict],
         model: str,
         system_prompt: str,
+        chat: Optional[AssistantChat] = None,
+        should_cancel=None,
+        tool_call_ids: Optional[list] = None,
     ):
+        if tool_call_ids is None:
+            tool_call_ids = []
+        provider, model_name = self.parse_model_id(model)
+
+        if provider != "ollama":
+            if should_cancel is not None and should_cancel():
+                raise KumaCancelledError()
+            events = self._run_cloud_answer(
+                provider,
+                model_name,
+                user,
+                workspace,
+                history,
+                system_prompt,
+                chat,
+                tool_call_ids,
+            )
+            # Emit the recorded tool journal events, then the answer token.
+            if chat is not None:
+                calls = AssistantToolCall.objects.filter(id__in=tool_call_ids).order_by(
+                    "id"
+                )
+                for tool_call in calls:
+                    yield {"type": "tool", "status": "start", "name": tool_call.name}
+                    if (
+                        tool_call.requires_confirmation
+                        and tool_call.status == AssistantToolCall.Status.PENDING
+                    ):
+                        yield {
+                            "type": "action",
+                            "action": self.serialize_tool_call(tool_call),
+                        }
+                    yield {
+                        "type": "tool",
+                        "status": "done",
+                        "name": tool_call.name,
+                        "run_id": tool_call.id,
+                    }
+            for event in events:
+                yield event
+            return
+
         host, _ = self.get_ollama_settings(workspace)
         messages = [{"role": "system", "content": system_prompt}] + history[
             -self.MAX_HISTORY_MESSAGES :
         ]
         tools_enabled = True
         for round_index in range(self.MAX_TOOL_ROUNDS + 1):
+            if should_cancel is not None and should_cancel():
+                raise KumaCancelledError()
             try:
                 tool_calls, content = yield from self._stream_ollama_once(
                     host,
-                    model,
+                    model_name,
                     messages,
                     tools=self.TOOL_DEFINITIONS if tools_enabled else None,
+                    should_cancel=should_cancel,
                 )
             except KumaToolsUnsupportedError:
                 if not tools_enabled:
@@ -491,11 +1369,21 @@ class KumaService:
                     }
                 )
                 for tool_call in tool_calls:
+                    if should_cancel is not None and should_cancel():
+                        raise KumaCancelledError()
                     function = tool_call.get("function") or {}
                     name = function.get("name") or ""
                     arguments = function.get("arguments") or {}
-                    yield {"type": "tool", "status": "start", "name": name}
-                    result = self.execute_tool(user, workspace, name, arguments)
+                    result, events = self.run_tool_call(
+                        user,
+                        workspace,
+                        chat,
+                        name,
+                        arguments,
+                        tool_call_ids=tool_call_ids,
+                    )
+                    for event in events:
+                        yield event
                     result_json = json.dumps(result, ensure_ascii=False, default=str)
                     if len(result_json) > self.MAX_TOOL_RESULT_CHARS:
                         result_json = (
@@ -509,7 +1397,6 @@ class KumaService:
                             "tool_name": name,
                         }
                     )
-                    yield {"type": "tool", "status": "done", "name": name}
                 continue
 
             if not content or not content.strip():
@@ -528,40 +1415,54 @@ class KumaService:
         answer: str,
     ) -> str:
         fallback = " ".join((user_message or "").split())[:60] or "Untitled"
-        host, _ = self.get_ollama_settings(workspace)
+        provider, model_name = self.parse_model_id(model)
+        title_prompt = (
+            "Generate a concise title for this support chat conversation. "
+            "Reply with only the title, 2 to 6 words, in the same language as the "
+            "user's message, without quotes or final punctuation.\n\n"
+            f"User: {user_message[:500]}\nAssistant: {answer[:800]}"
+        )
         try:
-            response = requests.post(
-                f"{host}/api/chat",
-                json={
-                    "model": model,
-                    "stream": False,
-                    "think": False,
-                    "messages": [
-                        {
-                            "role": "system",
-                            "content": (
-                                "You generate concise titles for support chat "
-                                "conversations. Reply with only the title, 2 to 6 "
-                                "words, in the same language as the user's message, "
-                                "without quotes or final punctuation."
-                            ),
-                        },
-                        {
-                            "role": "user",
-                            "content": (
-                                f"User: {user_message[:500]}\nAssistant: {answer[:800]}"
-                            ),
-                        },
-                    ],
-                    "options": {"num_predict": 24, "temperature": 0.2},
-                },
-                timeout=60,
-            )
-            if response.status_code != 200:
-                return fallback
-            data = response.json()
-            raw_title = (data.get("message") or {}).get("content", "") or ""
-            title = " ".join(raw_title.replace('"', " ").split()).strip(" .:-\t\n")
+            if provider == "ollama":
+                host, _ = self.get_ollama_settings(workspace)
+                response = requests.post(
+                    f"{host}/api/chat",
+                    json={
+                        "model": model_name,
+                        "stream": False,
+                        "think": False,
+                        "messages": [
+                            {
+                                "role": "system",
+                                "content": (
+                                    "You generate concise titles for support chat "
+                                    "conversations. Reply with only the title."
+                                ),
+                            },
+                            {"role": "user", "content": title_prompt},
+                        ],
+                        "options": {"num_predict": 24, "temperature": 0.2},
+                    },
+                    timeout=60,
+                )
+                if response.status_code != 200:
+                    return fallback
+                data = response.json()
+                raw_title = (data.get("message") or {}).get("content", "") or ""
+            else:
+                model_type = self.get_model_type(provider)
+                if not model_type.is_enabled(workspace):
+                    return fallback
+                raw_title = (
+                    model_type.prompt(
+                        model_name,
+                        title_prompt,
+                        workspace=workspace,
+                        temperature=0.2,
+                    )
+                    or ""
+                )
+            title = " ".join(str(raw_title).replace('"', " ").split()).strip(" .:-\t\n")
             title = re.sub(r"^(title|titre)\s*:\s*", "", title, flags=re.IGNORECASE)
             title = title[: self.TITLE_MAX_LENGTH].strip()
             return title or fallback
@@ -604,6 +1505,51 @@ class KumaService:
             "model": resolved_model,
             "human_message": human_message,
             "history": history,
+            "regenerate": False,
+        }
+
+    def start_regenerate(
+        self,
+        user,
+        workspace: Workspace,
+        chat: AssistantChat,
+        model: Optional[str] = None,
+    ) -> dict:
+        messages = list(chat.messages.all().order_by("id"))
+        last_ai = None
+        if messages and messages[-1].role == AssistantChatMessage.Role.AI:
+            last_ai = messages[-1]
+            messages = messages[:-1]
+        last_human = None
+        for message in reversed(messages):
+            if message.role == AssistantChatMessage.Role.HUMAN:
+                last_human = message
+                break
+        if last_human is None:
+            raise KumaEmptyMessage()
+
+        resolved_model = self.resolve_model(workspace, model or chat.model)
+        if chat.model != resolved_model:
+            chat.model = resolved_model
+            chat.save(update_fields=["model", "updated_on"])
+
+        history = [
+            {
+                "role": (
+                    "user"
+                    if message.role == AssistantChatMessage.Role.HUMAN
+                    else "assistant"
+                ),
+                "content": message.content,
+            }
+            for message in messages
+        ]
+        return {
+            "model": resolved_model,
+            "human_message": last_human,
+            "history": history,
+            "regenerate": True,
+            "replace_message_id": last_ai.id if last_ai else None,
         }
 
     def finalize_answer(
@@ -613,14 +1559,57 @@ class KumaService:
         model: str,
         human_message: AssistantChatMessage,
         answer: str,
+        replace_message_id: Optional[int] = None,
+        tool_call_ids: Optional[list] = None,
     ) -> Tuple[AssistantChatMessage, AssistantChat]:
-        ai_message = AssistantChatMessage.objects.create(
-            chat=chat, role=AssistantChatMessage.Role.AI, content=answer
-        )
-        if not chat.title:
-            chat.title = self.generate_title(
-                workspace, model, human_message.content, answer
-            )[:255]
-            chat.save(update_fields=["title", "updated_on"])
+        with transaction.atomic():
+            if replace_message_id:
+                AssistantChatMessage.objects.filter(
+                    id=replace_message_id, chat=chat, role=AssistantChatMessage.Role.AI
+                ).delete()
+            ai_message = AssistantChatMessage.objects.create(
+                chat=chat, role=AssistantChatMessage.Role.AI, content=answer
+            )
+            if tool_call_ids:
+                AssistantToolCall.objects.filter(
+                    id__in=tool_call_ids, chat=chat
+                ).update(message=ai_message)
+            if not chat.title:
+                chat.title = self.generate_title(
+                    workspace, model, human_message.content, answer
+                )[:255]
+                chat.save(update_fields=["title", "updated_on"])
         chat.refresh_from_db()
         return ai_message, chat
+
+    # ------------------------------------------------------------------
+    # Feedback and cancellation
+    # ------------------------------------------------------------------
+
+    def set_feedback(
+        self, user, chat_uuid, message_id: int, feedback: str
+    ) -> AssistantChatMessage:
+        chat = self.get_chat_for_user(user, chat_uuid)
+        try:
+            message = AssistantChatMessage.objects.get(
+                id=message_id, chat=chat, role=AssistantChatMessage.Role.AI
+            )
+        except AssistantChatMessage.DoesNotExist as exc:
+            raise KumaChatNotFound() from exc
+        message.feedback = feedback if feedback in ("up", "down") else ""
+        message.save(update_fields=["feedback"])
+        return message
+
+    def cancel_cache_key(self, chat: AssistantChat) -> str:
+        return f"kuma_cancel_{chat.uuid}"
+
+    def request_cancel(self, user, chat_uuid):
+        chat = self.get_chat_for_user(user, chat_uuid)
+        cache.set(self.cancel_cache_key(chat), True, timeout=120)
+        return chat
+
+    def clear_cancel(self, chat: AssistantChat):
+        cache.delete(self.cancel_cache_key(chat))
+
+    def should_cancel(self, chat: AssistantChat) -> bool:
+        return bool(cache.get(self.cancel_cache_key(chat)))

@@ -6,12 +6,28 @@ from rest_framework.status import (
     HTTP_503_SERVICE_UNAVAILABLE,
 )
 
-from baserow.core.models import AssistantChat, AssistantChatMessage
+from baserow.core.models import (
+    AssistantChat,
+    AssistantChatMessage,
+    AssistantToolCall,
+)
 
 ERROR_ASSISTANT_CHAT_DOES_NOT_EXIST = (
     "ERROR_ASSISTANT_CHAT_DOES_NOT_EXIST",
     HTTP_404_NOT_FOUND,
     "The requested assistant chat does not exist.",
+)
+
+ERROR_ASSISTANT_ACTION_DOES_NOT_EXIST = (
+    "ERROR_ASSISTANT_ACTION_DOES_NOT_EXIST",
+    HTTP_404_NOT_FOUND,
+    "The requested assistant action does not exist.",
+)
+
+ERROR_ASSISTANT_ACTION_FAILED = (
+    "ERROR_ASSISTANT_ACTION_FAILED",
+    HTTP_400_BAD_REQUEST,
+    "The assistant action could not be performed.",
 )
 
 ERROR_ASSISTANT_EMPTY_MESSAGE = (
@@ -48,7 +64,24 @@ class AssistantChatSerializer(serializers.ModelSerializer):
 class AssistantChatMessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = AssistantChatMessage
-        fields = ("id", "role", "content", "created_on")
+        fields = ("id", "role", "content", "feedback", "created_on")
+
+
+class AssistantToolCallSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AssistantToolCall
+        fields = (
+            "id",
+            "message_id",
+            "name",
+            "arguments",
+            "result",
+            "status",
+            "requires_confirmation",
+            "summary",
+            "created_on",
+            "executed_on",
+        )
 
 
 class AssistantChatListQuerySerializer(serializers.Serializer):
@@ -80,3 +113,21 @@ class AssistantSendMessageSerializer(serializers.Serializer):
         if not value.strip():
             raise serializers.ValidationError("The message cannot be empty.")
         return value
+
+
+class AssistantRegenerateSerializer(serializers.Serializer):
+    model = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        max_length=191,
+        default=None,
+    )
+
+
+class AssistantFeedbackSerializer(serializers.Serializer):
+    feedback = serializers.ChoiceField(choices=["up", "down", ""], required=True)
+
+
+class AssistantReindexSerializer(serializers.Serializer):
+    workspace_id = serializers.IntegerField()
