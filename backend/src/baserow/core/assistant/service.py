@@ -248,6 +248,55 @@ class KumaService:
         {
             "type": "function",
             "function": {
+                "name": "remember_fact",
+                "description": (
+                    "Save a durable fact in the shared workspace memory. Use it "
+                    "when the user explicitly asks you to remember something. This "
+                    "is a local write that does not need confirmation."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "content": {
+                            "type": "string",
+                            "description": (
+                                "The fact to remember, as a clear standalone sentence."
+                            ),
+                        }
+                    },
+                    "required": ["content"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "search_documents",
+                "description": (
+                    "Semantically search the text documents uploaded to this "
+                    "workspace. Returns the most relevant document excerpts with "
+                    "their document id, name and relevance score so you can cite "
+                    "them."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "Natural language search query.",
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": "Maximum number of results (max 10).",
+                        },
+                    },
+                    "required": ["query"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
                 "name": "create_rows",
                 "description": (
                     "Propose creating rows in a table using user field names. The "
@@ -429,6 +478,20 @@ class KumaService:
         language_name = self.LANGUAGE_NAMES.get(language, "English")
         context = self.build_workspace_context(user, workspace)
         context_json = json.dumps(context, ensure_ascii=False, default=str)
+        memory_text = ""
+        try:
+            from baserow.core.assistant.memory import KumaMemoryService
+
+            memory_text = KumaMemoryService().get_memory_prompt_text(workspace)
+        except Exception:
+            logger.debug("Could not load the Kuma workspace memory.", exc_info=True)
+        memory_section = ""
+        if memory_text:
+            memory_section = (
+                "Workspace memory (shared facts explicitly remembered for this "
+                "workspace; use them when they are relevant):\n"
+                f"{memory_text}\n"
+            )
         return (
             "You are Kuma, the AI assistant embedded in Baserow. You help users "
             "understand and work with their workspace, databases, tables, fields, "
@@ -442,10 +505,17 @@ class KumaService:
             "or rows. Use semantic_search_rows for conceptual or fuzzy questions "
             "across workspace rows and cite the table name and row id from the "
             "results. Never invent table ids, field names or row values.\n"
+            "Use remember_fact to store a durable shared fact in the workspace memory "
+            "when the user explicitly asks you to remember it or when a stable fact "
+            "is clearly worth keeping for future conversations. Use search_documents "
+            "to semantically search the text documents uploaded to this workspace "
+            "when the answer may be in them, and cite the document name from the "
+            "results.\n"
             "create_rows and update_rows do NOT execute immediately: they create a "
             "proposal that the user must explicitly confirm in the interface. Never "
             "claim that a write is done before the user confirms it; tell the user "
             "to confirm the proposed action. Deleting data is not available.\n"
+            f"{memory_section}"
             "Workspace context (JSON):\n"
             f"{context_json}"
         )
@@ -558,6 +628,24 @@ class KumaService:
                     raise ValueError("The query cannot be empty.")
                 limit = max(1, min(get_int("limit") or 5, 10))
                 return self.semantic_search_rows(user, workspace, query, limit)
+            if name == "remember_fact":
+                content = str(arguments.get("content") or "").strip()
+                if not content:
+                    raise ValueError("The fact content cannot be empty.")
+                from baserow.core.assistant.memory import KumaMemoryService
+
+                memory = KumaMemoryService().add_memory(
+                    workspace, user, content, source="chat"
+                )
+                return {"saved": True, "id": memory.id}
+            if name == "search_documents":
+                query = str(arguments.get("query") or "").strip()
+                if not query:
+                    raise ValueError("The query cannot be empty.")
+                limit = max(1, min(get_int("limit") or 5, 10))
+                from baserow.core.assistant.memory import KumaMemoryService
+
+                return KumaMemoryService().search_documents(workspace, query, limit)
             return {"error": f"Unknown tool '{name}'."}
         except Exception as exc:
             logger.info("Kuma tool %s failed: %s", name, exc)
@@ -1223,6 +1311,19 @@ class KumaService:
                 arguments["limit"] = limit
             return ctx.deps.run_tool("semantic_search_rows", arguments)
 
+        def _remember_fact(ctx: RunContext[KumaToolDeps], content: str) -> str:
+            """Save a durable fact in the shared workspace memory."""
+            return ctx.deps.run_tool("remember_fact", {"content": content})
+
+        def _search_documents(
+            ctx: RunContext[KumaToolDeps], query: str, limit: Optional[int] = None
+        ) -> str:
+            """Semantically search the documents uploaded to the workspace."""
+            arguments = {"query": query}
+            if limit is not None:
+                arguments["limit"] = limit
+            return ctx.deps.run_tool("search_documents", arguments)
+
         def _create_rows(
             ctx: RunContext[KumaToolDeps], table_id: int, rows: list[dict]
         ) -> str:
@@ -1246,6 +1347,8 @@ class KumaService:
             Tool(_list_views),
             Tool(_list_rows),
             Tool(_semantic_search_rows),
+            Tool(_remember_fact),
+            Tool(_search_documents),
             Tool(_create_rows),
             Tool(_update_rows),
         ]
