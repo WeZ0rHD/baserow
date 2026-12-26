@@ -1,5 +1,10 @@
 from django.urls import path
 
+from .observability import (
+    AssistantChatExportView,
+    AssistantUsageView,
+    AssistantWorkspaceExportView,
+)
 from .views import (
     AssistantActionView,
     AssistantCancelView,
@@ -41,5 +46,12 @@ urlpatterns = [
         "chat/<uuid:chat_uuid>/messages/<int:message_id>/feedback/",
         AssistantFeedbackView.as_view(),
         name="feedback",
+    ),
+    path("usage/", AssistantUsageView.as_view(), name="usage"),
+    path("export/", AssistantWorkspaceExportView.as_view(), name="export"),
+    path(
+        "chat/<uuid:chat_uuid>/export/",
+        AssistantChatExportView.as_view(),
+        name="chat_export",
     ),
 ]

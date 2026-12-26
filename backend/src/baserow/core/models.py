@@ -1053,3 +1053,51 @@ class AssistantChunk(models.Model):
         indexes = [
             models.Index(fields=["workspace", "table_id"]),
         ]
+
+
+class AssistantUsage(CreatedAndUpdatedOnMixin, models.Model):
+    """
+    Token usage record for a Kuma assistant operation in a workspace.
+    """
+
+    class Operation(models.TextChoices):
+        ANSWER = "answer", "Answer"
+        REGENERATE = "regenerate", "Regenerate"
+        TITLE = "title", "Title"
+        SCHEDULE = "schedule", "Schedule"
+        CLOUD = "cloud", "Cloud"
+
+    workspace = models.ForeignKey(
+        "core.Workspace",
+        on_delete=models.CASCADE,
+        related_name="assistant_usage",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assistant_usage",
+    )
+    chat = models.ForeignKey(
+        AssistantChat,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="usage_records",
+    )
+    model = models.CharField(max_length=191, blank=True, default="")
+    operation = models.CharField(
+        max_length=32,
+        choices=Operation.choices,
+        default=Operation.ANSWER,
+    )
+    prompt_tokens = models.PositiveIntegerField(default=0)
+    completion_tokens = models.PositiveIntegerField(default=0)
+    total_tokens = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ("-created_on",)
+        indexes = [
+            models.Index(fields=["workspace", "-created_on"]),
+        ]

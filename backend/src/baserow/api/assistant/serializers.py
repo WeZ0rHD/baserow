@@ -54,6 +54,12 @@ ERROR_ASSISTANT_PROVIDER_ERROR = (
     "The assistant provider returned an invalid response.",
 )
 
+ERROR_ASSISTANT_INVALID_EXPORT_FORMAT = (
+    "ERROR_ASSISTANT_INVALID_EXPORT_FORMAT",
+    HTTP_400_BAD_REQUEST,
+    "The assistant export format must be 'md' or 'json'.",
+)
+
 
 class AssistantChatSerializer(serializers.ModelSerializer):
     class Meta:

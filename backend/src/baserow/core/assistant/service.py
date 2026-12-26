@@ -12,6 +12,7 @@ from django.utils import timezone
 
 import requests
 
+from baserow.core.assistant.observability import record_usage
 from baserow.core.exceptions import UserNotInWorkspace
 from baserow.core.models import (
     AssistantChat,
@@ -1066,6 +1067,30 @@ class KumaService:
     # Ollama / cloud streaming
     # ------------------------------------------------------------------
 
+    def _safe_record_usage(
+        self,
+        workspace: Workspace,
+        user,
+        chat: Optional[AssistantChat],
+        model: str,
+        operation: str,
+        prompt_tokens: int = 0,
+        completion_tokens: int = 0,
+    ):
+        try:
+            return record_usage(
+                workspace,
+                user,
+                chat,
+                model,
+                operation,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+            )
+        except Exception as exc:
+            logger.debug("Kuma usage recording failed: %s", exc)
+            return None
+
     def _stream_ollama_once(
         self,
         host: str,
@@ -1073,6 +1098,7 @@ class KumaService:
         messages: list[dict],
         tools: Optional[list[dict]] = None,
         should_cancel=None,
+        usage_out: Optional[dict] = None,
     ):
         payload = {
             "model": model,
@@ -1138,6 +1164,17 @@ class KumaService:
                             seen_tool_calls.add(key)
                             tool_calls.append(tool_call)
                     if chunk.get("done"):
+                        if usage_out is not None:
+                            for key, source in (
+                                ("prompt_tokens", "prompt_eval_count"),
+                                ("completion_tokens", "eval_count"),
+                            ):
+                                try:
+                                    value = max(0, int(chunk.get(source) or 0))
+                                except (TypeError, ValueError):
+                                    value = 0
+                                if value:
+                                    usage_out[key] = usage_out.get(key, 0) + value
                         break
             except requests.RequestException as exc:
                 raise KumaUnavailableError(
@@ -1158,6 +1195,7 @@ class KumaService:
         system_prompt: str,
         chat: AssistantChat,
         tool_call_ids: list,
+        usage_out: Optional[dict] = None,
     ) -> list[dict]:
         from pydantic_ai import Agent, RunContext, Tool
         from pydantic_ai.usage import UsageLimits
@@ -1279,6 +1317,35 @@ class KumaService:
         answer = result.output if isinstance(result.output, str) else str(result.output)
         if not answer.strip():
             raise KumaProviderError("The model provider returned an empty response.")
+
+        prompt_tokens = 0
+        completion_tokens = 0
+        try:
+            result_usage = result.usage()
+            for attr in ("input_tokens", "request_tokens"):
+                value = getattr(result_usage, attr, None)
+                if value:
+                    prompt_tokens = max(0, int(value))
+                    break
+            for attr in ("output_tokens", "response_tokens"):
+                value = getattr(result_usage, attr, None)
+                if value:
+                    completion_tokens = max(0, int(value))
+                    break
+        except Exception:
+            logger.debug("Could not read cloud provider usage.", exc_info=True)
+        if usage_out is not None:
+            usage_out["prompt_tokens"] = prompt_tokens
+            usage_out["completion_tokens"] = completion_tokens
+        self._safe_record_usage(
+            workspace,
+            user,
+            chat,
+            f"{provider}:{model_name}",
+            "cloud",
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+        )
         return [{"type": "token", "content": answer}]
 
     def stream_answer(
@@ -1291,6 +1358,8 @@ class KumaService:
         chat: Optional[AssistantChat] = None,
         should_cancel=None,
         tool_call_ids: Optional[list] = None,
+        usage_out: Optional[dict] = None,
+        operation: str = "answer",
     ):
         if tool_call_ids is None:
             tool_call_ids = []
@@ -1308,6 +1377,7 @@ class KumaService:
                 system_prompt,
                 chat,
                 tool_call_ids,
+                usage_out=usage_out,
             )
             # Emit the recorded tool journal events, then the answer token.
             if chat is not None:
@@ -1339,6 +1409,7 @@ class KumaService:
             -self.MAX_HISTORY_MESSAGES :
         ]
         tools_enabled = True
+        usage_tracker: dict = {}
         for round_index in range(self.MAX_TOOL_ROUNDS + 1):
             if should_cancel is not None and should_cancel():
                 raise KumaCancelledError()
@@ -1349,6 +1420,7 @@ class KumaService:
                     messages,
                     tools=self.TOOL_DEFINITIONS if tools_enabled else None,
                     should_cancel=should_cancel,
+                    usage_out=usage_tracker,
                 )
             except KumaToolsUnsupportedError:
                 if not tools_enabled:
@@ -1401,6 +1473,20 @@ class KumaService:
 
             if not content or not content.strip():
                 raise KumaProviderError("Ollama returned an empty response.")
+            prompt_tokens = usage_tracker.get("prompt_tokens", 0)
+            completion_tokens = usage_tracker.get("completion_tokens", 0)
+            if usage_out is not None:
+                usage_out["prompt_tokens"] = prompt_tokens
+                usage_out["completion_tokens"] = completion_tokens
+            self._safe_record_usage(
+                workspace,
+                user,
+                chat,
+                model,
+                operation,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+            )
             return
 
         raise KumaProviderError(
@@ -1413,8 +1499,13 @@ class KumaService:
         model: str,
         user_message: str,
         answer: str,
+        user=None,
+        chat: Optional[AssistantChat] = None,
     ) -> str:
         fallback = " ".join((user_message or "").split())[:60] or "Untitled"
+        if user is None and chat is not None:
+            user = getattr(chat, "user", None)
+        record_title_usage = user is not None or chat is not None
         provider, model_name = self.parse_model_id(model)
         title_prompt = (
             "Generate a concise title for this support chat conversation. "
@@ -1449,6 +1540,26 @@ class KumaService:
                     return fallback
                 data = response.json()
                 raw_title = (data.get("message") or {}).get("content", "") or ""
+                if record_title_usage:
+                    try:
+                        title_prompt_tokens = max(
+                            0, int(data.get("prompt_eval_count") or 0)
+                        )
+                    except (TypeError, ValueError):
+                        title_prompt_tokens = 0
+                    try:
+                        title_completion_tokens = max(0, int(data.get("eval_count") or 0))
+                    except (TypeError, ValueError):
+                        title_completion_tokens = 0
+                    self._safe_record_usage(
+                        workspace,
+                        user,
+                        chat,
+                        model,
+                        "title",
+                        prompt_tokens=title_prompt_tokens,
+                        completion_tokens=title_completion_tokens,
+                    )
             else:
                 model_type = self.get_model_type(provider)
                 if not model_type.is_enabled(workspace):
@@ -1462,6 +1573,10 @@ class KumaService:
                     )
                     or ""
                 )
+                if record_title_usage:
+                    self._safe_record_usage(
+                        workspace, user, chat, model, "title"
+                    )
             title = " ".join(str(raw_title).replace('"', " ").split()).strip(" .:-\t\n")
             title = re.sub(r"^(title|titre)\s*:\s*", "", title, flags=re.IGNORECASE)
             title = title[: self.TITLE_MAX_LENGTH].strip()
@@ -1576,7 +1691,12 @@ class KumaService:
                 ).update(message=ai_message)
             if not chat.title:
                 chat.title = self.generate_title(
-                    workspace, model, human_message.content, answer
+                    workspace,
+                    model,
+                    human_message.content,
+                    answer,
+                    user=getattr(chat, "user", None),
+                    chat=chat,
                 )[:255]
                 chat.save(update_fields=["title", "updated_on"])
         chat.refresh_from_db()
