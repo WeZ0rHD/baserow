@@ -113,7 +113,24 @@ class KumaService:
     TITLE_MAX_LENGTH = 80
     KNOWN_PROVIDERS = ("ollama", "openai", "anthropic", "mistral", "openrouter")
     CLOUD_PROVIDERS = ("openai", "anthropic", "mistral", "openrouter")
-    CONFIRMATION_TOOLS = ("create_rows", "update_rows")
+    CONFIRMATION_TOOLS = (
+        "create_rows",
+        "update_rows",
+        "create_fields",
+        "create_view",
+        "create_dashboard",
+        "create_database_schema",
+    )
+    SUPPORTED_VIEW_TYPES = (
+        "grid",
+        "gallery",
+        "form",
+        "kanban",
+        "calendar",
+        "timeline",
+    )
+    MAX_SCHEMA_TABLES = 20
+    MAX_SCHEMA_FIELDS_PER_TABLE = 80
     LANGUAGE_NAMES = {
         "cs": "Czech",
         "de": "German",
@@ -346,6 +363,144 @@ class KumaService:
                 },
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "create_fields",
+                "description": (
+                    "Propose adding one or more fields to an existing table. Each field "
+                    "needs a name and a supported type (such as text, long_text, "
+                    "number, date, boolean, single_select, multiple_select, email, url "
+                    "or link_row) plus optional type-specific options. The action is NOT "
+                    "executed immediately: it is returned to the user for explicit "
+                    "confirmation in the interface."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "table_id": {"type": "integer", "description": "Table id."},
+                        "fields": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {"type": "string"},
+                                    "type": {"type": "string"},
+                                },
+                                "required": ["name", "type"],
+                            },
+                            "description": (
+                                "Fields to add, each with name, type and optional "
+                                "type-specific options."
+                            ),
+                        },
+                    },
+                    "required": ["table_id", "fields"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "create_view",
+                "description": (
+                    "Propose creating a view in a table. Supported types: grid, "
+                    "gallery, form, kanban, calendar or timeline. The action is NOT "
+                    "executed immediately: it is returned to the user for explicit "
+                    "confirmation in the interface."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "table_id": {"type": "integer", "description": "Table id."},
+                        "name": {
+                            "type": "string",
+                            "description": "Name of the new view.",
+                        },
+                        "type": {
+                            "type": "string",
+                            "description": (
+                                "View type: grid, gallery, form, kanban, calendar or "
+                                "timeline."
+                            ),
+                        },
+                    },
+                    "required": ["table_id", "name", "type"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "create_dashboard",
+                "description": (
+                    "Propose creating a dashboard application in the current "
+                    "workspace. The action is NOT executed immediately: it is returned "
+                    "to the user for explicit confirmation in the interface."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "string",
+                            "description": "Name of the new dashboard.",
+                        }
+                    },
+                    "required": ["name"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "create_database_schema",
+                "description": (
+                    "Propose creating a new database application with one or more "
+                    "tables and their fields in the current workspace. Each table gets "
+                    "a primary 'Name' field automatically; the provided fields are "
+                    "additional fields and must not include 'Name'. Use this single "
+                    "proposal when the user asks to create an application, a database "
+                    "or several tables from a description. The action is NOT executed "
+                    "immediately: it is returned to the user for explicit confirmation "
+                    "in the interface."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "string",
+                            "description": "Name of the new database.",
+                        },
+                        "tables": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {"type": "string"},
+                                    "fields": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "name": {"type": "string"},
+                                                "type": {"type": "string"},
+                                            },
+                                            "required": ["name", "type"],
+                                        },
+                                    },
+                                },
+                                "required": ["name", "fields"],
+                            },
+                            "description": (
+                                "Tables to create in the new database, each with a "
+                                "name and a list of additional fields."
+                            ),
+                        },
+                    },
+                    "required": ["name", "tables"],
+                },
+            },
+        },
     ]
 
     def check_access(self, user, workspace: Workspace):
@@ -500,19 +655,26 @@ class KumaService:
             "are not sure, say so.\n"
             f"Always answer in {language_name} (interface language code: {language}). "
             "If the user explicitly asks for another language, you may use it.\n"
-            "You have read-only tools to inspect the current workspace and two "
-            "write-proposal tools (create_rows, update_rows). Use the live tools "
-            "whenever the user asks about existing databases, tables, fields, views "
-            "or rows. Use semantic_search_rows for conceptual or fuzzy questions "
-            "across workspace rows and cite the table name and row id from the "
-            "results. Never invent table ids, field names or row values.\n"
+            "You have read-only tools to inspect the current workspace and "
+            "write-proposal tools (create_rows, update_rows, create_fields, "
+            "create_view, create_dashboard, create_database_schema). Use the live "
+            "tools whenever the user asks about existing databases, tables, fields, "
+            "views or rows. Use semantic_search_rows for conceptual or fuzzy "
+            "questions across workspace rows and cite the table name and row id from "
+            "the results. Never invent table ids, field names or row values.\n"
+            "When the user asks to create an application, a database or a set of "
+            "tables from a description, use create_database_schema once with all the "
+            "tables and fields in a single proposal instead of splitting it into "
+            "multiple proposals. Use create_fields to add fields to an existing "
+            "table, create_view to add a view (grid, gallery, form, kanban, calendar "
+            "or timeline) and create_dashboard to add a dashboard.\n"
             "Use remember_fact to store a durable shared fact in the workspace memory "
             "when the user explicitly asks you to remember it or when a stable fact "
             "is clearly worth keeping for future conversations. Use search_documents "
             "to semantically search the text documents uploaded to this workspace "
             "when the answer may be in them, and cite the document name from the "
             "results.\n"
-            "create_rows and update_rows do NOT execute immediately: they create a "
+            "These write-proposal tools do NOT execute immediately: they create a "
             "proposal that the user must explicitly confirm in the interface. Never "
             "claim that a write is done before the user confirms it; tell the user "
             "to confirm the proposed action. Deleting data is not available.\n"
@@ -876,6 +1038,229 @@ class KumaService:
             ),
         }
 
+    def _require_arguments_dict(self, arguments: Any) -> dict:
+        if not isinstance(arguments, dict):
+            raise ValueError("The tool arguments must be an object.")
+        return arguments
+
+    def _require_int(self, arguments: dict, key: str) -> int:
+        value = arguments.get(key)
+        if value is None or value == "":
+            raise ValueError(f"Missing required argument '{key}'.")
+        try:
+            return int(value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"The '{key}' argument must be an integer.") from exc
+
+    def _validate_name(self, value: Any, label: str, max_length: int = 255) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"The '{label}' argument must be a non-empty string.")
+        name = value.strip()
+        if len(name) > max_length:
+            raise ValueError(
+                f"The '{label}' argument must be at most {max_length} characters "
+                "long."
+            )
+        return name
+
+    def _get_table_for_action(self, user, workspace: Workspace, table_id: int):
+        from baserow.contrib.database.mcp import services as mcp
+
+        try:
+            return mcp.get_table(user, workspace, table_id)
+        except Exception as exc:
+            raise ValueError(
+                f"Table {table_id} was not found in this workspace or is not "
+                "accessible."
+            ) from exc
+
+    def _normalize_field_specs(
+        self,
+        fields: Any,
+        existing_names: Optional[Iterable[str]] = None,
+        reserved_names: Iterable[str] = (),
+        allow_empty: bool = False,
+        context: str = "fields",
+    ) -> List[dict]:
+        from baserow.contrib.database.fields.registries import field_type_registry
+
+        if not isinstance(fields, list) or (not fields and not allow_empty):
+            raise ValueError(f"The '{context}' argument must be a non-empty list.")
+        if len(fields) > self.MAX_SCHEMA_FIELDS_PER_TABLE:
+            raise ValueError(
+                f"At most {self.MAX_SCHEMA_FIELDS_PER_TABLE} fields are allowed "
+                "per table."
+            )
+        existing = {
+            str(name).strip().lower() for name in (existing_names or []) if name
+        }
+        reserved = {str(name).strip().lower() for name in reserved_names if name}
+        seen = set()
+        normalized = []
+        for index, raw in enumerate(fields):
+            if not isinstance(raw, dict):
+                raise ValueError(
+                    f"Field #{index + 1} in '{context}' must be an object."
+                )
+            spec = dict(raw)
+            raw_name = spec.get("name")
+            if not isinstance(raw_name, str) or not raw_name.strip():
+                raise ValueError(
+                    f"Field #{index + 1} in '{context}' must have a non-empty "
+                    "'name'."
+                )
+            field_name = raw_name.strip()
+            raw_type = spec.get("type")
+            if not isinstance(raw_type, str) or not raw_type.strip():
+                raise ValueError(
+                    f"Field '{field_name}' must have a non-empty 'type'."
+                )
+            field_type = raw_type.strip()
+            try:
+                field_type_registry.get(field_type)
+            except Exception as exc:
+                raise ValueError(
+                    f"Unsupported field type '{field_type}' for field "
+                    f"'{field_name}'."
+                ) from exc
+            if len(field_name) > 255:
+                raise ValueError(
+                    f"Field name '{field_name[:40]}...' is too long (max 255 "
+                    "characters)."
+                )
+            key = field_name.lower()
+            if key in seen:
+                raise ValueError(f"Duplicate field name '{field_name}'.")
+            if key in existing:
+                raise ValueError(
+                    f"A field named '{field_name}' already exists in the table."
+                )
+            if key in reserved:
+                raise ValueError(
+                    f"The field name '{field_name}' is reserved for the primary "
+                    "field."
+                )
+            if spec.get("primary"):
+                raise ValueError(
+                    f"Field '{field_name}' cannot set 'primary' in a proposal."
+                )
+            seen.add(key)
+            spec["name"] = field_name
+            spec["type"] = field_type
+            normalized.append(spec)
+        return normalized
+
+    def _prepare_create_fields(self, user, workspace: Workspace, arguments: Any):
+        from baserow.contrib.database.mcp import services as mcp
+
+        arguments = self._require_arguments_dict(arguments)
+        table_id = self._require_int(arguments, "table_id")
+        table = self._get_table_for_action(user, workspace, table_id)
+        existing_names = [
+            field.get("name")
+            for field in mcp.list_fields(user, workspace, table_id)
+            if field.get("name")
+        ]
+        fields = self._normalize_field_specs(
+            arguments.get("fields"), existing_names=existing_names
+        )
+        return {"table_id": table_id, "table": table, "fields": fields}
+
+    def _prepare_create_view(self, user, workspace: Workspace, arguments: Any):
+        arguments = self._require_arguments_dict(arguments)
+        table_id = self._require_int(arguments, "table_id")
+        table = self._get_table_for_action(user, workspace, table_id)
+        name = self._validate_name(arguments.get("name"), "name")
+        view_type = arguments.get("type")
+        if not isinstance(view_type, str) or view_type.strip() not in (
+            self.SUPPORTED_VIEW_TYPES
+        ):
+            raise ValueError(
+                "The view 'type' must be one of: "
+                f"{', '.join(self.SUPPORTED_VIEW_TYPES)}."
+            )
+        return {
+            "table_id": table_id,
+            "table": table,
+            "name": name,
+            "type": view_type.strip(),
+        }
+
+    def _prepare_create_dashboard(self, user, workspace: Workspace, arguments: Any):
+        from baserow.contrib.database.mcp import services as mcp
+
+        arguments = self._require_arguments_dict(arguments)
+        mcp.get_workspace(user, workspace)
+        name = self._validate_name(arguments.get("name"), "name", max_length=160)
+        return {"name": name}
+
+    def _prepare_create_database_schema(
+        self, user, workspace: Workspace, arguments: Any
+    ):
+        from baserow.contrib.database.mcp import services as mcp
+
+        arguments = self._require_arguments_dict(arguments)
+        mcp.get_workspace(user, workspace)
+        database_name = self._validate_name(
+            arguments.get("name"), "name", max_length=160
+        )
+        raw_tables = arguments.get("tables")
+        if not isinstance(raw_tables, list) or not raw_tables:
+            raise ValueError("The 'tables' argument must be a non-empty list.")
+        if len(raw_tables) > self.MAX_SCHEMA_TABLES:
+            raise ValueError(
+                f"At most {self.MAX_SCHEMA_TABLES} tables are allowed per action."
+            )
+        seen_tables = set()
+        tables = []
+        for index, raw_table in enumerate(raw_tables):
+            if not isinstance(raw_table, dict):
+                raise ValueError(f"Table #{index + 1} must be an object.")
+            raw_name = raw_table.get("name")
+            if not isinstance(raw_name, str) or not raw_name.strip():
+                raise ValueError(
+                    f"Table #{index + 1} must have a non-empty 'name'."
+                )
+            table_name = raw_name.strip()
+            key = table_name.lower()
+            if key in seen_tables:
+                raise ValueError(f"Duplicate table name '{table_name}'.")
+            seen_tables.add(key)
+            raw_fields = raw_table.get("fields")
+            if raw_fields is None:
+                raw_fields = []
+            fields = self._normalize_field_specs(
+                raw_fields,
+                reserved_names=("Name",),
+                allow_empty=True,
+                context=f"tables[{index}].fields",
+            )
+            tables.append({"name": table_name, "fields": fields})
+        return {"name": database_name, "tables": tables}
+
+    def _delete_application_for_action(
+        self, user, workspace: Workspace, application_id: int, expected_type: str
+    ):
+        from baserow.core.actions import DeleteApplicationActionType
+        from baserow.core.models import Application
+        from baserow.core.registries import application_type_registry
+
+        application = Application.objects.filter(
+            id=application_id, workspace=workspace, trashed=False
+        ).first()
+        if application is None:
+            raise KumaActionError(
+                f"Application {application_id} was not found in this workspace."
+            )
+        application_type = application_type_registry.get_by_model(
+            application.specific_class
+        )
+        if application_type.type != expected_type:
+            raise KumaActionError(
+                f"Application {application_id} is not a {expected_type}."
+            )
+        DeleteApplicationActionType.do(user, application)
+
     def _validate_write_arguments(
         self, user, workspace: Workspace, name: str, arguments: Any
     ) -> Tuple[int, list, Any]:
@@ -924,47 +1309,109 @@ class KumaService:
 
         if name in self.CONFIRMATION_TOOLS:
             try:
-                table_id, rows, table = self._validate_write_arguments(
-                    user, workspace, name, arguments
-                )
-                if name == "create_rows":
-                    summary = f"Create {len(rows)} row(s) in table '{table.name}'"
+                if name in ("create_rows", "update_rows"):
+                    table_id, rows, table = self._validate_write_arguments(
+                        user, workspace, name, arguments
+                    )
+                    if name == "create_rows":
+                        summary = f"Create {len(rows)} row(s) in table '{table.name}'"
+                        undo_data = {"table_id": table_id}
+                        result = {
+                            "table_name": table.name,
+                            "rows": rows,
+                            "preview": True,
+                        }
+                    else:
+                        previous_rows = []
+                        previous_map = {}
+                        for row in rows:
+                            row_id = int(row["id"])
+                            previous = mcp.get_row(user, workspace, table_id, row_id)
+                            previous_rows.append(previous)
+                            previous_map[row_id] = previous
+                        restored_rows = []
+                        for row in rows:
+                            row_id = int(row["id"])
+                            previous = previous_map[row_id]
+                            restore = {"id": row_id}
+                            for key in row.keys():
+                                if key == "id":
+                                    continue
+                                if key in previous:
+                                    restore[key] = previous[key]
+                            restored_rows.append(restore)
+                        summary = (
+                            f"Update {len(rows)} row(s) in table '{table.name}'"
+                        )
+                        undo_data = {
+                            "table_id": table_id,
+                            "previous_rows": restored_rows,
+                        }
+                        result = {
+                            "table_name": table.name,
+                            "rows": rows,
+                            "previous_rows": previous_rows,
+                            "preview": True,
+                        }
+                elif name == "create_fields":
+                    prepared = self._prepare_create_fields(user, workspace, arguments)
+                    table = prepared["table"]
+                    table_id = prepared["table_id"]
+                    fields = prepared["fields"]
+                    summary = f"Create {len(fields)} field(s) in table '{table.name}'"
                     undo_data = {"table_id": table_id}
                     result = {
                         "table_name": table.name,
-                        "rows": rows,
+                        "fields": fields,
+                        "preview": True,
+                    }
+                elif name == "create_view":
+                    prepared = self._prepare_create_view(user, workspace, arguments)
+                    table = prepared["table"]
+                    table_id = prepared["table_id"]
+                    view_name = prepared["name"]
+                    view_type = prepared["type"]
+                    summary = (
+                        f"Create view '{view_name}' ({view_type}) in table "
+                        f"'{table.name}'"
+                    )
+                    undo_data = {"table_id": table_id, "view_type": view_type}
+                    result = {
+                        "table_name": table.name,
+                        "view": {"name": view_name, "type": view_type},
+                        "preview": True,
+                    }
+                elif name == "create_dashboard":
+                    prepared = self._prepare_create_dashboard(
+                        user, workspace, arguments
+                    )
+                    dashboard_name = prepared["name"]
+                    summary = f"Create dashboard '{dashboard_name}'"
+                    undo_data = {"application_type": "dashboard"}
+                    result = {
+                        "name": dashboard_name,
+                        "type": "dashboard",
+                        "preview": True,
+                    }
+                elif name == "create_database_schema":
+                    prepared = self._prepare_create_database_schema(
+                        user, workspace, arguments
+                    )
+                    database_name = prepared["name"]
+                    tables = prepared["tables"]
+                    table_names = ", ".join(table["name"] for table in tables)
+                    summary = (
+                        f"Create database '{database_name}' with {len(tables)} "
+                        f"table(s): {table_names}"
+                    )
+                    undo_data = {"database_name": database_name}
+                    result = {
+                        "database_name": database_name,
+                        "tables": tables,
                         "preview": True,
                     }
                 else:
-                    previous_rows = []
-                    previous_map = {}
-                    for row in rows:
-                        row_id = int(row["id"])
-                        previous = mcp.get_row(user, workspace, table_id, row_id)
-                        previous_rows.append(previous)
-                        previous_map[row_id] = previous
-                    restored_rows = []
-                    for row in rows:
-                        row_id = int(row["id"])
-                        previous = previous_map[row_id]
-                        restore = {"id": row_id}
-                        for key in row.keys():
-                            if key == "id":
-                                continue
-                            if key in previous:
-                                restore[key] = previous[key]
-                        restored_rows.append(restore)
-                    summary = f"Update {len(rows)} row(s) in table '{table.name}'"
-                    undo_data = {
-                        "table_id": table_id,
-                        "previous_rows": restored_rows,
-                    }
-                    result = {
-                        "table_name": table.name,
-                        "rows": rows,
-                        "previous_rows": previous_rows,
-                        "preview": True,
-                    }
+                    raise KumaActionError("Unsupported action type.")
                 tool_call = AssistantToolCall.objects.create(
                     chat=chat,
                     name=name,
@@ -1079,21 +1526,120 @@ class KumaService:
         ):
             raise KumaActionError("This action is not pending confirmation.")
         workspace = chat.workspace
-        table_id = int(tool_call.arguments.get("table_id"))
-        rows = tool_call.arguments.get("rows") or []
+        arguments = tool_call.arguments or {}
         try:
-            if tool_call.name == "create_rows":
-                created = mcp.create_rows(user, workspace, table_id, rows)
-                row_ids = [row.get("id") for row in created if row.get("id")]
-                tool_call.result = {"rows": created}
+            if tool_call.name in ("create_rows", "update_rows"):
+                table_id = int(arguments.get("table_id"))
+                rows = arguments.get("rows") or []
+                if tool_call.name == "create_rows":
+                    created = mcp.create_rows(user, workspace, table_id, rows)
+                    row_ids = [row.get("id") for row in created if row.get("id")]
+                    tool_call.result = {"rows": created}
+                    tool_call.undo_data = {
+                        **(tool_call.undo_data or {}),
+                        "table_id": table_id,
+                        "row_ids": row_ids,
+                    }
+                else:
+                    updated = mcp.update_rows(user, workspace, table_id, rows)
+                    tool_call.result = {"rows": updated}
+            elif tool_call.name == "create_fields":
+                from baserow.contrib.database.mcp import services as mcp
+
+                table_id = int(arguments.get("table_id"))
+                fields = arguments.get("fields") or []
+                created = mcp.create_fields(user, workspace, table_id, fields)
+                field_ids = [field.get("id") for field in created if field.get("id")]
+                tool_call.result = {"fields": created}
                 tool_call.undo_data = {
                     **(tool_call.undo_data or {}),
                     "table_id": table_id,
-                    "row_ids": row_ids,
+                    "field_ids": field_ids,
                 }
-            elif tool_call.name == "update_rows":
-                updated = mcp.update_rows(user, workspace, table_id, rows)
-                tool_call.result = {"rows": updated}
+            elif tool_call.name == "create_view":
+                from baserow.contrib.database.views.actions import (
+                    CreateViewActionType,
+                )
+
+                table_id = int(arguments.get("table_id"))
+                view_name = arguments.get("name")
+                view_type = arguments.get("type")
+                table = self._get_table_for_action(user, workspace, table_id)
+                view = CreateViewActionType.do(
+                    user, table, view_type, name=view_name
+                )
+                tool_call.result = {
+                    "id": view.id,
+                    "name": view.name,
+                    "type": view_type,
+                    "table_id": table_id,
+                }
+                tool_call.undo_data = {
+                    **(tool_call.undo_data or {}),
+                    "table_id": table_id,
+                    "view_id": view.id,
+                    "view_type": view_type,
+                    "name": view.name,
+                }
+            elif tool_call.name == "create_dashboard":
+                from baserow.core.actions import CreateApplicationActionType
+
+                dashboard_name = arguments.get("name")
+                application = CreateApplicationActionType.do(
+                    user, workspace, "dashboard", name=dashboard_name
+                )
+                tool_call.result = {
+                    "id": application.id,
+                    "name": application.name,
+                    "type": "dashboard",
+                }
+                tool_call.undo_data = {
+                    **(tool_call.undo_data or {}),
+                    "application_type": "dashboard",
+                    "application_id": application.id,
+                }
+            elif tool_call.name == "create_database_schema":
+                from baserow.core.actions import DeleteApplicationActionType
+                from baserow.core.models import Application
+
+                database_name = arguments.get("name")
+                table_specs = arguments.get("tables") or []
+                database = mcp.create_database(user, workspace, database_name)
+                application = Application.objects.get(id=database.id)
+                created_tables = []
+                try:
+                    for table_spec in table_specs:
+                        created_tables.append(
+                            mcp.create_table(
+                                user,
+                                workspace,
+                                database.id,
+                                table_spec["name"],
+                                table_spec.get("fields") or [],
+                            )
+                        )
+                except Exception:
+                    try:
+                        DeleteApplicationActionType.do(user, application)
+                    except Exception:
+                        logger.warning(
+                            "Could not clean up the partially created database %s.",
+                            application.id,
+                            exc_info=True,
+                        )
+                    raise
+                tool_call.result = {
+                    "database": {"id": database.id, "name": database.name},
+                    "tables": created_tables,
+                }
+                tool_call.undo_data = {
+                    **(tool_call.undo_data or {}),
+                    "database_id": database.id,
+                    "tables": [
+                        {"id": table["id"], "name": table["name"]}
+                        for table in created_tables
+                    ],
+                }
             else:
                 raise KumaActionError("Unsupported action type.")
         except KumaActionError:
@@ -1125,20 +1671,65 @@ class KumaService:
             raise KumaActionError("Only a confirmed action can be undone.")
         workspace = chat.workspace
         undo_data = tool_call.undo_data or {}
-        table_id = int(undo_data.get("table_id") or tool_call.arguments.get("table_id"))
+        arguments = tool_call.arguments or {}
         try:
-            if tool_call.name == "create_rows":
-                row_ids = undo_data.get("row_ids") or [
-                    row.get("id")
-                    for row in (tool_call.result or {}).get("rows", [])
-                    if row.get("id")
+            if tool_call.name in ("create_rows", "update_rows"):
+                table_id = int(undo_data.get("table_id") or arguments.get("table_id"))
+                if tool_call.name == "create_rows":
+                    row_ids = undo_data.get("row_ids") or [
+                        row.get("id")
+                        for row in (tool_call.result or {}).get("rows", [])
+                        if row.get("id")
+                    ]
+                    if row_ids:
+                        mcp.delete_rows(user, workspace, table_id, row_ids)
+                else:
+                    previous_rows = undo_data.get("previous_rows") or []
+                    if previous_rows:
+                        mcp.update_rows(user, workspace, table_id, previous_rows)
+            elif tool_call.name == "create_fields":
+                table_id = int(undo_data.get("table_id") or arguments.get("table_id"))
+                field_ids = undo_data.get("field_ids") or [
+                    field.get("id")
+                    for field in (tool_call.result or {}).get("fields", [])
+                    if field.get("id")
                 ]
-                if row_ids:
-                    mcp.delete_rows(user, workspace, table_id, row_ids)
-            elif tool_call.name == "update_rows":
-                previous_rows = undo_data.get("previous_rows") or []
-                if previous_rows:
-                    mcp.update_rows(user, workspace, table_id, previous_rows)
+                if field_ids:
+                    mcp.delete_fields(user, workspace, field_ids)
+            elif tool_call.name == "create_view":
+                from baserow.contrib.database.views.actions import (
+                    DeleteViewActionType,
+                )
+                from baserow.contrib.database.views.models import View
+
+                view_id = int(
+                    undo_data.get("view_id") or (tool_call.result or {}).get("id")
+                )
+                view = View.objects.filter(
+                    id=view_id, table__database__workspace=workspace
+                ).first()
+                if view is None:
+                    raise KumaActionError(
+                        f"View {view_id} was not found in this workspace."
+                    )
+                mcp.get_table(user, workspace, view.table_id)
+                DeleteViewActionType.do(user, view)
+            elif tool_call.name == "create_dashboard":
+                application_id = int(
+                    undo_data.get("application_id")
+                    or (tool_call.result or {}).get("id")
+                )
+                self._delete_application_for_action(
+                    user, workspace, application_id, "dashboard"
+                )
+            elif tool_call.name == "create_database_schema":
+                database_id = int(
+                    undo_data.get("database_id")
+                    or (tool_call.result or {}).get("database", {}).get("id")
+                )
+                self._delete_application_for_action(
+                    user, workspace, database_id, "database"
+                )
             else:
                 raise KumaActionError("Unsupported action type.")
         except KumaActionError:
@@ -1378,17 +1969,49 @@ class KumaService:
                 "update_rows", {"table_id": table_id, "rows": rows}
             )
 
+        def _create_fields(
+            ctx: RunContext[KumaToolDeps], table_id: int, fields: list[dict]
+        ) -> str:
+            """Propose adding fields to a table; the user must confirm in the interface."""
+            return ctx.deps.run_tool(
+                "create_fields", {"table_id": table_id, "fields": fields}
+            )
+
+        def _create_view(
+            ctx: RunContext[KumaToolDeps], table_id: int, name: str, type: str
+        ) -> str:
+            """Propose creating a view; the user must confirm in the interface."""
+            return ctx.deps.run_tool(
+                "create_view", {"table_id": table_id, "name": name, "type": type}
+            )
+
+        def _create_dashboard(ctx: RunContext[KumaToolDeps], name: str) -> str:
+            """Propose creating a dashboard; the user must confirm in the interface."""
+            return ctx.deps.run_tool("create_dashboard", {"name": name})
+
+        def _create_database_schema(
+            ctx: RunContext[KumaToolDeps], name: str, tables: list[dict]
+        ) -> str:
+            """Propose creating a database with tables and fields; the user must confirm in the interface."""
+            return ctx.deps.run_tool(
+                "create_database_schema", {"name": name, "tables": tables}
+            )
+
         tools = [
-            Tool(_list_databases),
-            Tool(_list_tables),
-            Tool(_list_fields),
-            Tool(_list_views),
-            Tool(_list_rows),
-            Tool(_semantic_search_rows),
-            Tool(_remember_fact),
-            Tool(_search_documents),
-            Tool(_create_rows),
-            Tool(_update_rows),
+            Tool(_list_databases, name="list_databases"),
+            Tool(_list_tables, name="list_tables"),
+            Tool(_list_fields, name="list_fields"),
+            Tool(_list_views, name="list_views"),
+            Tool(_list_rows, name="list_rows"),
+            Tool(_semantic_search_rows, name="semantic_search_rows"),
+            Tool(_remember_fact, name="remember_fact"),
+            Tool(_search_documents, name="search_documents"),
+            Tool(_create_rows, name="create_rows"),
+            Tool(_update_rows, name="update_rows"),
+            Tool(_create_fields, name="create_fields"),
+            Tool(_create_view, name="create_view"),
+            Tool(_create_dashboard, name="create_dashboard"),
+            Tool(_create_database_schema, name="create_database_schema"),
         ]
         agent = Agent(
             ai_model,

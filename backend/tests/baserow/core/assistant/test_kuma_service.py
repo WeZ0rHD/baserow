@@ -216,6 +216,10 @@ def test_send_message_streams_tokens_generates_title_and_uses_workspace_context(
         "search_documents",
         "create_rows",
         "update_rows",
+        "create_fields",
+        "create_view",
+        "create_dashboard",
+        "create_database_schema",
     }
     system_prompt = payload["messages"][0]["content"]
     assert "French" in system_prompt
